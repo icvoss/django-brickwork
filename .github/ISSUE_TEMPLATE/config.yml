@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Brickwork frontend (icvoss/brickwork)
+    url: https://github.com/icvoss/brickwork/issues/new
+    about: "Tokens, CSS, component templates (HTML), frontend JS and the @bwui/* npm packages."
+  - name: brickworkui.com site (icvoss/brickworkui.com)
+    url: https://github.com/icvoss/brickworkui.com/issues/new
+    about: "The brickworkui.com site itself: pages, docs, content and deploy."
