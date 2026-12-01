@@ -5,46 +5,59 @@ rail. Private render target of {% bw_flyout %} (load brickwork_nav): call the
 tag, never include this partial.
 
 Contract:
-  Consumption  panels arrive as an ordered sequence of {key, links} where each
-               link is {href, label, badge?}. The tag prepares that shape from
-               a panels mapping or from menu_trigger NavItems with children.
+  Consumption  panels arrive as an ordered sequence of {key, label?, links}
+               (label is optional; it names the panel's <nav>) where each
+               link is {href, label, badge?}. The tag prepares that shape
+               from a panels mapping or from menu_trigger NavItems with children.
   PE           Root carries x-data="bwNavFlyout()" (semver-public Alpine name).
                With registration, clicks on [data-bw-nav-menu-trigger] toggle
                the matching panel and sync aria-expanded. Without JS the root
                stays hidden (x-cloak / x-show); the no-JS floor keeps children
                reachable via {% bw_nav %} in the mobile drawer (BR-BW-HTMX-001).
-  Placement    CSS anchors the root beside --bw-density-rail-width at
-               --bw-z-overlay. Host may keep its own Alpine wiring instead of
+  Placement    The root is rendered ONCE per page, away from the rail, so the
+               panel does not follow its trigger in DOM order. CSS anchors
+               the root beside --bw-density-rail-width at --bw-z-overlay. Host may keep its own Alpine wiring instead of
                bwNavFlyout when the flyout must share state with host chrome
                (for example a command palette); document that choice.
-  A11y         Each panel is role="menu"; links are role="menuitem". Triggers
-               already emit aria-haspopup="menu" from the rail renderer.
+  A11y         WAI-ARIA APG Disclosure (navigation) pattern, not Menu: the
+               panel is a list of navigation links, so no menu roles are
+               rendered. Each panel is a <nav> landmark (id bw-flyout-<key>,
+               the aria-controls target of its trigger) labelled by
+               panel.label when the host supplies one, else the panel key,
+               holding a plain <ul> of <a> links. Keyboard: Enter/Space on
+               the trigger opens (focus stays on the trigger); while open,
+               bwNavFlyout bridges the Tab order: Tab on the trigger goes to
+               the first panel link, Shift+Tab on the first link returns to
+               the trigger, Tab on the last link closes and moves to the
+               element after the trigger. No arrow-key roving. Escape closes
+               and returns focus to the trigger (unless another handler
+               already consumed it); focus leaving trigger and panel closes.
 {% endcomment %}
 <div
   class="bw-flyout"
   x-data="bwNavFlyout()"
   x-cloak
   x-show="isOpen"
-  @keydown.escape.window="close('escape')"
+  @keydown.escape.window="if (!$event.defaultPrevented) close('escape')"
 >
   {% for panel in panels %}
-  <div
+  <nav
     class="bw-flyout__panel"
     x-show="activeKey === '{{ panel.key|escapejs }}'"
     id="bw-flyout-{{ panel.key }}"
-    role="menu"
+    aria-label="{{ panel.label|default:panel.key }}"
     data-bw-flyout-panel="{{ panel.key }}"
   >
-    <ul class="bw-flyout__list" role="list">
+    <ul class="bw-flyout__list">
       {% for link in panel.links %}
-      <li role="none">
-        <a class="bw-flyout__link" href="{{ link.href }}" role="menuitem">
+      <li>
+        <a class="bw-flyout__link" href="{{ link.href }}">
           {{ link.label }}
           {% if link.badge is not None %}<span class="bw-flyout__badge">{{ link.badge }}</span>{% endif %}
         </a>
       </li>
       {% endfor %}
     </ul>
-  </div>
+  </nav>
   {% endfor %}
 </div>

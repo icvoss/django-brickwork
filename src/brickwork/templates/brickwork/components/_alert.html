@@ -33,6 +33,23 @@ ahead of the fallback, so its output is byte-identical to 1.x. The chain sits
 at the template's top level on purpose: an `{% ... as %}` assignment made
 inside an `{% if %}` body would fall out of scope before the icon line.
 
+Action (icvoss/brickwork#264, tag half icvoss/django-brickwork#778): the
+optional action_label + action_href PAIR renders one small ghost link-button
+in a <div class="bw-alert__action"> INSIDE .bw-alert__body, after the message
+and any filled body block. It therefore always sits under the text in the body
+column, at every width and for any message length, while the icon and the
+dismiss control keep their own columns: no row wrapping or media query is
+involved (a nowrap .bw-btn in the row itself squeezed the body, brickwork#52).
+Both keys must be present; either alone renders nothing. The link is written
+out here with the exact classes {% bw_button size="sm" variant="ghost" href=...
+%} emits, so action_href goes through {% bw_attr %} (ADR-084/097). action_href
+is emitted as given: brickwork does not validate URL schemes, so callers
+passing user-supplied URLs must validate them first. With neither supplied the
+output is byte-identical to before the option existed.
+TRAP: a bare {% include %} inherits action_label/action_href from the page
+context; pass them explicitly empty (action_label="" action_href="") or use
+`only` on any alert that should not carry the action.
+
 Named blocks (semver-public, BR-BW-TPL-001):
   body:       Empty by default; a filled block adds extra content under the
               title/message lines. Prefixed alert_body was removed in 4.0.0.
@@ -70,7 +87,8 @@ Responsive: no breakpoint switch; no width-dependent CSS on any
   <div class="bw-alert__body">
     {% if title %}<p class="bw-alert__title">{{ title }}</p>{% endif %}
     {% if message %}<p class="bw-alert__message">{{ message }}</p>{% endif %}
-    {% block body %}{% endblock %}
+    {% block body %}{% endblock %}{% if action_label and action_href %}
+    <div class="bw-alert__action"><a class="bw-btn bw-btn--ghost bw-btn--size-sm" {% bw_attr "href" action_href %}><span class="bw-btn__label">{{ action_label }}</span></a></div>{% endif %}
   </div>
 {% if dismissible %}{% translate "Dismiss" as bw_alert_close_label %}  <button class="bw-alert__close bw-btn bw-btn--ghost bw-btn--size-sm bw-btn--icon-only"
           type="button"

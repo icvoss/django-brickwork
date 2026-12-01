@@ -319,10 +319,17 @@ inside a labelled `<nav>` landmark (the shells already provide one per slot).
 - **`{% bw_nav_rail %}`**: the compact icon+label rail, tier one of the
   capability-rail + contextual-sidebar (two-tier) layout. Navigable entries
   are real links; `menu_trigger=True` items render as
-  `<button aria-haspopup="menu" aria-expanded="false">` (brickwork#702). Pair
-  with the optional `{% bw_flyout %}` companion (brickwork#758) for the panel,
-  or keep host Alpine wiring; `bwNavFlyout` syncs `aria-expanded` against
-  `data-bw-nav-menu-trigger`. Children are never rendered by the rail: they
+  `<button aria-expanded="false" aria-controls="bw-flyout-<key>">` (brickwork#702;
+  a disclosure control, not a menu, so no `aria-haspopup`, icvoss/brickwork#289).
+  Pair with the optional `{% bw_flyout %}` companion (brickwork#758)
+  for the panel, or keep host Alpine wiring; `bwNavFlyout` syncs `aria-expanded`
+  against `data-bw-nav-menu-trigger`. Each flyout panel is a `<nav>` landmark
+  named by the trigger's label (`items=` form) or by the `label` of a
+  `{key: {"label": ..., "links": [...]}}` panel mapping (`panels=` form); a
+  panel key must be non-empty and contain no whitespace (it becomes the DOM id). Keyboard: Enter or Space opens (focus stays on the trigger),
+  Tab moves into the panel links, Shift+Tab on the first link returns to the
+  trigger, Tab on the last link closes and moves on, Escape closes and returns
+  focus to the trigger. Children are never rendered by the rail: they
   belong to the contextual second tier / mobile tree / flyout panels.
   `variant` defaults to `"labelled"` (caption labels always visible); pass
   `variant="icons"` for an icon-only resting rail that expands on

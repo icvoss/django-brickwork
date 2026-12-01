@@ -1071,20 +1071,22 @@
       }
     },
     "icon": {
+      "$description": "OQ-SZ-3: display and standalone icon ramp. Base is sm (1rem), shared with control-icon md. Other steps are that base times --bw-icon-scale-<step>. Not --bw-size-step-* (those stay in the tight control band 0.75 to 1.25rem); density does not change it. Public Icon size vocabulary is sm to 2xl; sm is the base step on this axis.",
       "sm": {
-        "$value": "1rem"
+        "$value": "1rem",
+        "$description": "Display icon base. Control icon md is this token; retune one place to move both axes together."
       },
       "md": {
-        "$value": "1.25rem"
+        "$value": "calc(var(--bw-component-icon-size-sm) * var(--bw-icon-scale-md))"
       },
       "lg": {
-        "$value": "1.5rem"
+        "$value": "calc(var(--bw-component-icon-size-sm) * var(--bw-icon-scale-lg))"
       },
       "xl": {
-        "$value": "2rem"
+        "$value": "calc(var(--bw-component-icon-size-sm) * var(--bw-icon-scale-xl))"
       },
       "2xl": {
-        "$value": "2.5rem"
+        "$value": "calc(var(--bw-component-icon-size-sm) * var(--bw-icon-scale-2xl))"
       }
     },
     "step": {
@@ -1197,7 +1199,7 @@
       }
     },
     "inset": {
-      "$description": "ADR-126 sections 5 and 6 / SIZE-COVERAGE gate 5: container inset scale. md is --bw-density-card-padding; other steps start from the shared control multipliers (OQ-SZ-4 provisional). Re-emitted inside every [data-density] block. The bw-inset primitive reads these; card, stat and chip adopt in gate 6 (#43).",
+      "$description": "ADR-126 sections 5 and 6 / SIZE-COVERAGE gate 5: container inset scale. md is --bw-density-card-padding; other steps use the shared control multipliers (OQ-SZ-4 settled 2026-11-22: keep). Re-emitted inside every [data-density] block. The bw-inset primitive reads these; card, stat and chip adopt in gate 6 (#43).",
       "xs": {
         "$value": "calc(var(--bw-density-card-padding) * var(--bw-size-step-xs))"
       },

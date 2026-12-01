@@ -2374,13 +2374,14 @@ def test_beautiful_default_marketing_surfaces_have_fg_mix_edge_and_ambient() -> 
         body = _rule_body(rules, selector)
         assert "color-mix(in oklab, var(--bw-color-fg)" in body
         assert "var(--bw-elevation-1)" in body
-        assert "0 4px 14px -4px oklch(0 0 0 / 0.1)" in body
+        assert "var(--bw-elevation-ambient-1)" in body
 
     highlighted = _rule_body(rules, ".bw-pricing-tier--highlighted")
     assert "var(--bw-elevation-3)" in highlighted
-    assert "0 12px 28px -8px" in highlighted
+    assert "var(--bw-elevation-ambient-3)" in highlighted
 
-    # Dist stays the published @bwui pin until the ambient token ships there.
+    # The shipped dist (@bwui 0.1.17) carries the ambient bridge too: the
+    # compiled rules must exist beside the source mirror's.
     dist = (_DIST / "brickwork.css").read_text(encoding="utf-8")
     assert ".bw-feature-grid>.bw-feature-card{" in dist.replace(" ", "")
     assert ".bw-testimonial{" in dist.replace(" ", "")

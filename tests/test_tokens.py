@@ -181,6 +181,30 @@ def test_tokens_css_uses_namespaced_bw_names_in_oklch() -> None:
         assert match.group(0).lower() in _PURE_BW_HEX, f"non-pure hex leaked into :root colours: {match.group(0)!r}"
 
 
+def test_shipped_sparkline_stroke_follows_chart_1_in_every_theme_block() -> None:
+    """icvoss/django-brickwork#781 (item 3, icvoss/brickwork#262): the neutral
+    sparkline stroke is DERIVED from the series palette, so a brand retint of
+    ``--bw-color-chart-1`` recolours sparklines with no per-component override.
+
+    The shipped ``tokens.css`` once authored a literal ``oklch(...)`` per theme
+    block beside ``chart-1``, which left sparklines orange after a chart-1
+    retint. Asserted against the shipped artefact because that is what a pip
+    consumer receives, and per block: every block that declares ``chart-1``
+    must pair it with the ``var()`` form, with no literal stroke anywhere.
+    """
+    css = (_DIST / "tokens.css").read_text()
+    chart_1 = re.findall(r"--bw-color-chart-1:\s*[^;]+;", css)
+    assert chart_1, "tokens.css declares no --bw-color-chart-1; the guard below would be vacuous"
+    strokes = re.findall(r"--bw-color-sparkline-stroke:\s*([^;]+);", css)
+    assert strokes, "tokens.css declares no --bw-color-sparkline-stroke"
+    assert all(value.strip() == "var(--bw-color-chart-1)" for value in strokes), (
+        f"sparkline stroke must be var(--bw-color-chart-1) in every block, got {strokes}"
+    )
+    # One stroke per chart-1 declaration: no theme block authors chart-1 and
+    # leaves the stroke behind.
+    assert len(strokes) == len(chart_1)
+
+
 def test_typography_tokens_are_shipped() -> None:
     # #7: a consumer must be able to rebrand typography token-first (the family
     # trio + a size/weight/line-height scale), the same way it rebrands colour.
@@ -712,10 +736,12 @@ def test_font_size_3xs_was_removed_at_4_0() -> None:
 def test_surface_ambient_shadow_still_pairs_with_elevation_on_light_surfaces() -> None:
     """Light surfaces keep elev-1 plus the soft ambient halo (icvoss/django-brickwork#734).
 
-    Tokenising the ambient into published @bwui/tokens waits on the craft-home
-    elevation-ambient pin; until then frontend and dist keep the shared literal.
+    The ambient halo is the tokenised ``--bw-elevation-ambient-<n>`` bridge
+    (@bwui 0.1.17, icvoss/brickwork#290); the frontend source mirror no longer
+    carries the shared literal.
     """
     components = (_FRONTEND_SRC / "components.css").read_text()
     assert "var(--bw-elevation-1)" in components
-    assert "0 4px 14px -4px oklch(0 0 0 / 0.1)" in components
+    assert "var(--bw-elevation-ambient-1)" in components
+    assert "0 4px 14px -4px oklch(0 0 0 / 0.1)" not in components
     assert "--bw-component-surface-ambient-shadow" not in components

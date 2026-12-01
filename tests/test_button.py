@@ -272,3 +272,40 @@ def test_css_mirror_label_reads_the_font_size_role_variable() -> None:
     base = re.search(r"\n\.bw-btn \{([^}]*)\}", block).group(1)
     assert "font-size: var(--bw-control-font-size);" in base
     assert "--bw-text-label-size" not in base
+
+
+# --- icvoss/django-brickwork#777: form= rides to the template as form_id ----
+
+
+def test_bw_button_form_emits_the_html_form_attribute_on_the_button() -> None:
+    tag = _root_tag(_render('{% bw_button "Save" type="submit" form="profile-form" %}'))
+    assert tag.startswith("<button")
+    assert 'form="profile-form"' in tag
+    assert 'type="submit"' in tag
+
+
+def test_bw_button_form_is_stripped_and_a_blank_value_emits_nothing() -> None:
+    assert 'form="profile-form"' in _render('{% bw_button "Save" form="  profile-form  " %}')
+    for blank in ('""', '"   "'):
+        out = _render(f'{{% bw_button "Save" form={blank} %}}')
+        assert " form=" not in out
+
+
+def test_bw_button_without_form_is_byte_identical_to_an_empty_form() -> None:
+    assert _render('{% bw_button "Save" type="submit" %}') == _render('{% bw_button "Save" type="submit" form="" %}')
+
+
+def test_bw_button_form_value_is_escaped_into_the_attribute() -> None:
+    out = _render('{% bw_button "Save" form=f %}', f='x" onclick="alert(1)')
+    assert 'onclick="alert(1)"' not in out
+    assert "&quot;" in out
+
+
+@pytest.mark.parametrize("extra", ["", "disabled=True", "loading=True"])
+def test_bw_button_rejects_form_combined_with_href(extra: str) -> None:
+    with pytest.raises(TemplateSyntaxError, match="form="):
+        _render(f'{{% bw_button "Go" href="/x/" form="profile-form" {extra} %}}')
+
+
+def test_bw_button_blank_form_with_href_is_not_an_error() -> None:
+    assert "<a" in _render('{% bw_button "Go" href="/x/" form="  " %}')

@@ -52,6 +52,10 @@ _PER_INSTANCE_VAR_HOOKS = frozenset(
         "--bw-overlay-frost",
         "--bw-overlay-line",
         "--bw-overlay-ink",
+        # Optional zebra-fill override hook on the data table (@bwui 0.1.17);
+        # deliberately not declared by default, the rule falls back to
+        # --bw-color-surface-sunken.
+        "--bw-component-table-stripe-bg",
         # Local track widths for [data-layout="regions"] empty-suppression
         # (brickwork#700 / #703); set on .bw-app, not emitted as design tokens.
         "--bw-shell-rail-track",

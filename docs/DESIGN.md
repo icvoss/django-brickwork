@@ -65,10 +65,11 @@ A brand authors these; base-theme derives the rest.
 
 Also brand-authorable but rarely: `--bw-color-info` (base-theme ships a
 distinct cyan; a 3-role brand sets `--bw-color-info: var(--bw-color-accent)`
-in one line), `--bw-color-fg-on-accent` (contrast pick; verify at 4.5:1),
+in one line), `--bw-color-fg-on-accent` and `--bw-color-danger-on-fg`
+(contrast picks; verify each at 4.5:1),
 the font families (`--bw-font-family-sans/-display/-mono`). Dark mode doubles
 the authored set (dark values are authored, never computed from light,
-BR-BW-TOK-002). Full brand light+dark: ~14-16 values.
+BR-BW-TOK-002). Full brand light+dark: ~14-18 values.
 
 **The load-bearing set is machine-readable** (brickwork#39): the DTCG source
 carries `$extensions.bw.loadBearing` plus constraint metadata (contrast

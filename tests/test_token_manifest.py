@@ -23,7 +23,7 @@ from brickwork.services.token_manifest import (
 _DIST = Path(__file__).resolve().parent.parent / "src" / "brickwork" / "static" / "brickwork" / "dist"
 
 # The core seven every brand authors, plus the conditional / authored-per-theme
-# entries (surface-inverse, fg-on-accent, info) the manifest also carries.
+# entries (surface-inverse, fg-on-accent, info, danger-on-fg) the manifest also carries.
 _CORE_SEVEN = {
     "--bw-color-surface",
     "--bw-color-fg",
@@ -41,7 +41,8 @@ def test_load_bearing_returns_the_core_seven_plus_conditional_entries() -> None:
     assert "--bw-color-surface-inverse" in names
     assert "--bw-color-info" in names
     assert "--bw-color-fg-on-accent" in names
-    assert len(names) == 10, f"expected 7 core + surface-inverse/info/fg-on-accent, got {sorted(names)}"
+    assert "--bw-color-danger-on-fg" in names
+    assert len(names) == 11, f"expected 7 core + surface-inverse/info/fg-on-accent/danger-on-fg, got {sorted(names)}"
 
 
 def test_fg_on_accent_carries_the_contrast_constraint() -> None:

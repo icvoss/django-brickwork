@@ -1453,13 +1453,10 @@
   --bw-shell-sidebar-track: 0px;
 }
 
-/* The icon rail's renderer grows on hover and focus-within. Grow this grid
- * track to the documented expanded rail token too; the list owns its own
- * resting-state clipping, while the parent remains visible at the edge. */
-.bw-app[data-layout="regions"]:has(.bw-nav-rail__list--icons:hover),
-.bw-app[data-layout="regions"]:has(.bw-nav-rail__list--icons:focus-within) {
-  --bw-shell-rail-track: var(--bw-density-rail-width-expanded);
-}
+/* The icon rail expands as an OVERLAY on the workspace, never by growing the
+ * grid track: the track stays at the resting rail width so hovering or
+ * focusing the rail does not reflow the page (brickwork#259, #260). The
+ * expand rules and overlay seating live with the icon rail in nav.css. */
 
 /* Collapsed contextual sidebar still narrows its track in regions mode. */
 .bw-app[data-layout="regions"]:has(.bw-sidebar[data-bw-collapsed]) {
