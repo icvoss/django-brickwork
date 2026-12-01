@@ -8189,11 +8189,23 @@ a.bw-chip[aria-disabled="true"] {
 
 .bw-token-specimen__heading {
   margin: 0;
-  font-family: var(--bw-font-family-sans);
-  font-size: var(--bw-font-size-2xl);
-  font-weight: var(--bw-font-weight-semibold);
+  font-family: var(--bw-text-heading-md-family);
+  font-size: var(--bw-text-heading-md-size);
+  font-weight: var(--bw-text-heading-md-weight);
+  line-height: var(--bw-text-heading-md-line-height);
   color: var(--bw-color-fg);
-  line-height: var(--bw-font-line-height-snug);
+}
+.bw-token-specimen__heading--lg {
+  font-family: var(--bw-text-heading-lg-family);
+  font-size: var(--bw-text-heading-lg-size);
+  font-weight: var(--bw-text-heading-lg-weight);
+  line-height: var(--bw-text-heading-lg-line-height);
+}
+.bw-token-specimen__heading--sm {
+  font-family: var(--bw-text-heading-sm-family);
+  font-size: var(--bw-text-heading-sm-size);
+  font-weight: var(--bw-text-heading-sm-weight);
+  line-height: var(--bw-text-heading-sm-line-height);
 }
 
 .bw-token-specimen__panes {
