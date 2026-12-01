@@ -59,7 +59,7 @@ _SKELETON_VARIANTS = {"text", "title", "row", "block"}
 # enforcement, so a typo emitted a .bw-badge--<typo> class that does not exist
 # and failed silently. brickworkui.com shipped variant="error" against it for
 # exactly that reason.
-_BADGE_VARIANTS = {"neutral", "info", "success", "warning", "danger"}
+_BADGE_VARIANTS = {"neutral", "outline", "info", "success", "warning", "danger"}
 _DATA_ATTRIBUTE_NAME_RE = re.compile(r"^data-[a-z][a-z0-9_.:-]*$")
 
 
