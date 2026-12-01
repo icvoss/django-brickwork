@@ -435,3 +435,27 @@ def test_every_chrome_referenced_name_is_registered_in_the_seed() -> None:
     # hard-references resolves against the seed with no consumer registration.
     for name in sorted(_chrome_names_from_templates()):
         assert get_icon(name)
+
+
+# --- refresh-cw, clock, undo, circle-check (#786) ---------------------------
+
+_ISSUE_786_NAMES = ("refresh-cw", "clock", "undo", "circle-check")
+
+
+@pytest.mark.parametrize("name", _ISSUE_786_NAMES)
+def test_786_icon_is_registered_and_renders(name: str) -> None:
+    assert name in icons.ICON_NAMES
+    out = _render(f'{{% bw_icon "{name}" label="{name}" %}}')
+    assert 'role="img"' in out
+    assert get_icon(name) in out
+
+
+def test_circle_check_shares_the_success_artwork() -> None:
+    assert get_icon("circle-check") == get_icon("success")
+
+
+def test_undo_flips_under_rtl_and_the_others_do_not() -> None:
+    assert is_directional("undo")
+    assert "bw-icon-directional" in _render('{% bw_icon "undo" decorative=True %}')
+    for name in ("refresh-cw", "clock", "circle-check"):
+        assert not is_directional(name)

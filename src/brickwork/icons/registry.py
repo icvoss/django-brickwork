@@ -44,6 +44,8 @@ _SEED: dict[str, str] = {
     "settings": "settings",
     "close": "x",
     "check": "check",
+    "refresh-cw": "refresh-cw",
+    "undo": "undo",
     # chevrons / arrows (directional ones flip under RTL, see _DIRECTIONAL)
     "chevron-down": "chevron-down",
     "chevron-up": "chevron-up",
@@ -59,6 +61,9 @@ _SEED: dict[str, str] = {
     "alert-triangle": "triangle-alert",
     "info": "info",
     "success": "circle-check",
+    # Lucide's own name for the success glyph, aliased like "document"/"file".
+    "circle-check": "circle-check",
+    "clock": "clock",
     "error": "circle-x",
     "help": "circle-help",
     # navigation / chrome
@@ -107,6 +112,7 @@ _DIRECTIONAL: frozenset[str] = frozenset(
         "external-link",
         "log-out",
         "log-in",
+        "undo",
     }
 )
 
