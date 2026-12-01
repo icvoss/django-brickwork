@@ -73,14 +73,16 @@ embedded-document link, which a template tag on the first include cannot see.
 
 **Counting note (icvoss/django-brickwork#246).** This section's "seven" is the
 core colour set base-theme derives fine tokens from. The machine-readable
-manifest (`token-manifest.json`, gated in `docs/POSITIONING.md`) records **10
-load-bearing** names in total, of which **8 are unconditional**:
-the seven below plus `--bw-color-fg-on-accent` (always verify at 4.5:1), with
+manifest (`token-manifest.json`, gated in `docs/POSITIONING.md`) records **11
+load-bearing** names in total, of which **9 are unconditional**:
+the seven below plus `--bw-color-fg-on-accent` and `--bw-color-danger-on-fg`
+(each authored per theme and verified at 4.5:1; `danger-on-fg` is the ink on
+the `danger` fill), with
 two **conditional** entries (`--bw-color-surface-inverse` when ink is not the
 inverse surface; `--bw-color-info` when a three-role brand collapses info onto
 accent). A minimum light plus dark brand is **14 CSS lines** (seven colours x
-two themes); a complete brand that authors `--bw-color-fg-on-accent` in both
-themes is **16 lines** (eight unconditional x two themes).
+two themes); a complete brand that authors `--bw-color-fg-on-accent` and
+`--bw-color-danger-on-fg` in both themes is **18 lines** (nine unconditional x two themes).
 
 base-theme derives everything else from seven load-bearing colour tokens per
 theme (DESIGN.md section 2 is the authoritative list):
@@ -94,9 +96,9 @@ theme (DESIGN.md section 2 is the authoritative list):
 7. `--bw-color-warning`
 
 Plus, conditionally, `--bw-color-surface-inverse` when your ink is not the
-inverse surface (it defaults to `fg`). Two more are authored rather than
+inverse surface (it defaults to `fg`). Three more are authored rather than
 derived where a formula cannot make the call for you: `--bw-color-fg-on-accent`
-(verify at 4.5:1) and, for a three-role brand,
+and `--bw-color-danger-on-fg` (verify each at 4.5:1) and, for a three-role brand,
 `--bw-color-info: var(--bw-color-accent)` collapses info onto the accent in one
 line (base-theme ships a distinct cyan by default).
 
