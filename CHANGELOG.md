@@ -8,6 +8,49 @@ versioning contract).
 
 ## Unreleased
 
+## [4.8.0] - 2026-12-01
+
+Lockstep with `@bwui` 0.1.17. This is a minor release, not a patch, because the nav flyout drops its ARIA menu roles, which is visible to consumers. It also carries two changes that merged ahead of the pin: the `bw_badge` outline variant (#780) and four new icons (#786).
+
+### Visible on upgrade from 4.7.4
+
+- **The nav flyout is a disclosure, not a menu.** `role="menu"`, `role="menuitem"` and `aria-haspopup="menu"` are gone. Panels are `<nav id="bw-flyout-<key>">` landmarks of plain links, and `{% bw_nav_rail %}` menu triggers carry `aria-controls` and `aria-expanded`. CSS selectors or tests that target the removed attributes must be updated.
+- **`{% bw_flyout %}` panel keys are validated.** A key that is empty or contains whitespace now raises `TemplateSyntaxError`, because the key becomes a DOM id and an `aria-controls` target. Keys such as `"12"`, `"sales.orders"` and `"app:orders"` are accepted.
+- **`.bw-btn--danger` reads `--bw-color-danger-on-fg`.** It is a new load-bearing token, contrast-paired with `--bw-color-danger`. Default values are unchanged. A brand that overrode `--bw-color-fg-on-accent` to recolour danger button labels must override `--bw-color-danger-on-fg` instead.
+- **The neutral sparkline follows `--bw-color-chart-1`** (`--bw-color-sparkline-stroke: var(--bw-color-chart-1)`), so a brand retint of chart-1 now recolours it.
+- **Rail and layout CSS changes from `@bwui` 0.1.17:** the icon rail expands as an overlay instead of reflowing the page, grouped form fields wrap below `sm`, and the page header description keeps its own line.
+
+### Added
+
+- `{% bw_button %}` accepts `form="<form-id>"`, rendered as the HTML `form` attribute on the `<button>`, so a primary submit can live in a layout slot such as `page_actions` outside its `<form>`. The value is stripped, a blank value emits nothing, and `form=` combined with `href=` raises `TemplateSyntaxError` (a link cannot submit a form). Backed by `@bwui` 0.1.17 (icvoss/django-brickwork#777).
+
+- `{% bw_alert %}` accepts `action_label=` and `action_href=`, rendering one follow-up link (for example "Upgrade") inside the alert's body column under the message. The two are a pair: supplying one without the other raises `TemplateSyntaxError`, values are stripped, and with neither the output is unchanged. Backed by `@bwui` 0.1.17 (icvoss/django-brickwork#778).
+
+- Icon registry gains `refresh-cw`, `clock`, `undo` and `circle-check`. `circle-check` aliases the artwork already used by `success`; the other three are vendored from `lucide-static` v1.28.0, the version the rest of the set is pinned to. `undo` flips under RTL (icvoss/django-brickwork#786).
+
+### Changed
+
+- Consumer-visible: the nav flyout no longer uses menu semantics. `role="menu"`, `role="menuitem"` and `aria-haspopup="menu"` are gone; it is now a disclosure (icvoss/brickwork#289, icvoss/django-brickwork#791), so CSS or tests that target those must update.
+- `{% bw_flyout %}` panels are labelled `<nav id="bw-flyout-<key>">` landmarks of plain links, and `{% bw_nav_rail %}` menu-trigger buttons carry `aria-controls` and `aria-expanded`. The landmark is named by the trigger's `NavItem.label` (`items=` form) or by a `label` in a `{key: {"label": ..., "links": [...]}}` panel mapping (`panels=` form); a plain `{key: [links]}` mapping still works and falls back to the key.
+- A `bw_flyout` panel key is now validated because it becomes a DOM id: an empty or whitespace-bearing key raises `TemplateSyntaxError`. Keys such as `"12"`, `"sales.orders"` and `"app:orders"` are accepted.
+- `bwNavFlyout` gains the Tab bridge between trigger and panel, Escape focus return and a `focusout` close, covered by a new Playwright keyboard spec.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.1.17** (source mirror synced from icvoss/brickwork 43ec59f). Pip consumers get these through `{% static %}`, with no npm step of their own. Visible on upgrade:
+  - **New load-bearing token `--bw-color-danger-on-fg`.** `.bw-btn--danger` now reads it, it is contrast-paired (4.5:1) with `--bw-color-danger`, and the brand gate checks it. Default values are unchanged. A brand that overrode `--bw-color-fg-on-accent` to recolour danger button labels must now override `--bw-color-danger-on-fg` instead. The manifest records 11 load-bearing names, 9 of them unconditional.
+  - **New template options, byte-identical output when unset:** `_account_menu.html` `trigger_icon="none"` drops the leading icon; `_data_table.html` `caption_hidden` hides the caption visually; `_stat.html` `chrome="bordered"`; `_empty_state.html` `secondary_action_href` + `secondary_action_label` (rendered only with the primary pair).
+  - **New optional hook `--bw-component-table-stripe-bg`** for the data table zebra fill. It is not declared by default; the rule falls back to `--bw-color-surface-sunken`.
+  - **CSS fixes from icvoss/brickwork#290:** the rail icon no longer paints the raised tile, the icon rail expands as an overlay instead of reflowing the page, grouped form fields wrap below `sm`, the page header description keeps its own line, `[x-cloak]` ships, and the neutral sparkline follows `--bw-color-chart-1`.
+  - **Not carried by this sync:** `{% bw_command %}`, filter bar `submit_variant` and token specimen `heading_level` / `show_heading` have no upstream source yet and stay as local mirror edits.
+  - **Token source baselines:** semantic token source `$value` baselines regenerated from their `color-mix` derivations (icvoss/brickwork#303, #307). Rendered CSS is unchanged; tools reading `src/brickwork/tokens/source/*.tokens.json` see the corrected values, and some stale `{primitive.*}` aliases there are now literals.
+
+### Fixed
+
+- `{% bw_badge %}` now accepts `variant="outline"`. The template and the shipped `.bw-badge--outline` rule already documented it, but the closed variant set rejected it with a `TemplateSyntaxError` (icvoss/django-brickwork#780).
+
+- A brand retint of `--bw-color-chart-1` now recolours neutral sparklines: `@bwui` 0.1.17 emits `--bw-color-sparkline-stroke: var(--bw-color-chart-1)` in every theme block (icvoss/brickwork#262). This repo adds a test that guards the shipped `tokens.css` for it (icvoss/django-brickwork#781, item 3).
+
+- `{% bw_token_specimen %}` panes now carry `data-bw-brand`, so a brand pack scoped on `[data-bw-brand]` resolves inside each pane and the specimen shows the active brand's tokens rather than the package defaults. The brand is read from the `bw_brand` context variable the shell already uses, and an explicit `brand="<slug>"` overrides it (`brand=""` suppresses it); an explicit value must be an attribute-safe slug. With no brand the output is unchanged. Backed by `@bwui` 0.1.17 (icvoss/django-brickwork#787).
+
 ## [4.7.4] - 2026-11-28
 
 Lockstep with `@bwui` 0.1.16. Pip consumers get forge chrome flyout/notifications
