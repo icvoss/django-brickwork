@@ -187,9 +187,8 @@ class NavItem:
     menu_trigger: bool = False
     """True marks this a menu-trigger control (brickwork#702): rendered by
     ``{% bw_nav_rail %}`` as a ``<button type="button">`` with
-    ``aria-expanded="false"`` and, when it has children (so ``{% bw_flyout %}``
-    builds a panel for it), ``aria-controls="bw-flyout-<key>"``, never as a
-    link. It is a disclosure control, not a menu: no ``aria-haspopup``
+    ``aria-expanded="false"`` and ``aria-controls="bw-flyout-<key>"``, never as
+    a link. It is a disclosure control, not a menu: no ``aria-haspopup``
     (icvoss/brickwork#289).
     Mutually exclusive with every URL source and with ``section_header``.
     The flyout panel itself is consumer-owned progressive enhancement

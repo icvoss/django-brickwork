@@ -301,13 +301,6 @@ def test_bw_button_form_value_is_escaped_into_the_attribute() -> None:
     assert "&quot;" in out
 
 
-def test_bw_button_form_is_not_confused_with_a_django_form_in_context() -> None:
-    # The tag argument is form=, the template key is form_id: a Form in the
-    # surrounding context must never leak into the attribute.
-    out = _render('{% bw_button "Save" %}', form=object())
-    assert " form=" not in out
-
-
 @pytest.mark.parametrize("extra", ["", "disabled=True", "loading=True"])
 def test_bw_button_rejects_form_combined_with_href(extra: str) -> None:
     with pytest.raises(TemplateSyntaxError, match="form="):

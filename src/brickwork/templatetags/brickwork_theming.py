@@ -513,7 +513,7 @@ def bw_token_specimen(
     if tokens is not None and level is not None:
         raise TemplateSyntaxError("bw_token_specimen accepts tokens= or level=, not both.")
     if brand is None:
-        brand = str(context.get("bw_brand") or "")
+        brand = str(context.get("bw_brand") or "").strip()
     else:
         brand = str(brand).strip()
         if brand and not BRAND_SLUG_RE.match(brand):

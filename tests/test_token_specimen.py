@@ -154,6 +154,15 @@ def test_unsafe_explicit_brand_raises(bad: str) -> None:
         _render("{% bw_token_specimen brand=brand %}", brand=bad)
 
 
+def test_whitespace_only_context_brand_is_unset() -> None:
+    assert "data-bw-brand" not in _render("{% bw_token_specimen %}", bw_brand="   ")
+
+
+def test_context_brand_is_stripped() -> None:
+    panes = _panes(_render("{% bw_token_specimen %}", bw_brand=" vendably "))
+    assert all('data-bw-brand="vendably"' in pane for pane in panes)
+
+
 def test_context_brand_is_escaped_into_the_attribute() -> None:
     html = _render("{% bw_token_specimen %}", bw_brand='a" onclick="b')
     assert 'onclick="b"' not in html

@@ -396,18 +396,16 @@ def test_bw_flyout_requires_panels_or_items() -> None:
         Template("{% load brickwork_nav %}{% bw_flyout %}").render(Context())
 
 
-def test_rail_childless_menu_trigger_has_no_aria_controls() -> None:
-    # icvoss/django-brickwork#791: bw_flyout builds a panel only for a trigger
-    # with children, so aria-controls on a childless trigger would name an id
-    # that does not exist.
+def test_rail_menu_trigger_always_carries_aria_controls() -> None:
+    # The mirrored rail template emits aria-controls unconditionally, so a
+    # trigger whose panel comes from the panels= form (no NavItem children)
+    # still points at its panel.
     out = _render(
         "bw_nav_rail",
         (NavItem(key="channels", label="Channels", menu_trigger=True, icon="folder"),),
     )
-    assert "<button" in out
-    assert "aria-controls" not in out
+    assert 'aria-controls="bw-flyout-channels"' in out
     assert "aria-haspopup" not in out
-    assert 'aria-expanded="false"' in out
 
 
 def test_rail_aria_controls_targets_the_id_the_flyout_renders() -> None:
@@ -471,24 +469,49 @@ def test_bw_flyout_childless_menu_trigger_builds_no_panel() -> None:
     assert 'id="bw-flyout-a"' in out
 
 
-@pytest.mark.parametrize("key", ["has space", 'quo"te', "1st", "a.b", "a'b", ""])
-def test_bw_flyout_rejects_a_panel_key_that_is_not_id_safe(key: str) -> None:
+@pytest.mark.parametrize("key", ["has space", "", "   ", "a\tb"])
+def test_bw_flyout_rejects_a_panel_key_that_is_empty_or_has_whitespace(key: str) -> None:
     with pytest.raises(TemplateSyntaxError, match="not id-safe"):
         Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
             Context({"panels": {key: ({"href": "/x/", "label": "X"},)}})
         )
 
 
-def test_bw_flyout_rejects_an_id_unsafe_menu_trigger_key() -> None:
+@pytest.mark.parametrize("key", ["12", "sales.orders", "app:orders", "a_b-c"])
+def test_bw_flyout_accepts_any_whitespace_free_panel_key(key: str) -> None:
+    out = Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
+        Context({"panels": {key: ({"href": "/x/", "label": "X"},)}})
+    )
+    assert f'id="bw-flyout-{key}"' in out
+    assert f'data-bw-flyout-panel="{key}"' in out
+
+
+def test_bw_flyout_panel_key_is_stripped() -> None:
+    out = Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
+        Context({"panels": {" channels ": ({"href": "/x/", "label": "X"},)}})
+    )
+    assert 'id="bw-flyout-channels"' in out
+
+
+def test_bw_flyout_blank_panel_label_falls_back_to_the_key() -> None:
+    out = Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
+        Context({"panels": {"channels": {"label": "   ", "links": ({"href": "/x/", "label": "X"},)}}})
+    )
+    assert 'aria-label="channels"' in out
+
+
+def test_bw_flyout_rejects_a_whitespace_menu_trigger_key() -> None:
     child = NavItem(key="email", label="Email", href="/channels/email/")
     parent = NavItem(key="has space", label="Channels", menu_trigger=True, children=(child,))
     with pytest.raises(TemplateSyntaxError, match="not id-safe"):
         _render("bw_flyout", (parent,))
 
 
-def test_bw_flyout_rejects_a_malformed_panel_mapping() -> None:
-    for bad in ({"label": "Channels"}, {"links": (), "title": "x"}):
-        with pytest.raises(TemplateSyntaxError, match="label"):
-            Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
-                Context({"panels": {"channels": bad}})
-            )
+@pytest.mark.parametrize(
+    "bad",
+    [{"label": "Channels"}, {"links": (), "title": "x"}],
+    ids=["missing-links", "unknown-key"],
+)
+def test_bw_flyout_rejects_a_malformed_panel_mapping(bad: dict) -> None:
+    with pytest.raises(TemplateSyntaxError, match=r"takes exactly the keys label \(optional\) and links \(required\)"):
+        Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(Context({"panels": {"channels": bad}}))

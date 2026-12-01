@@ -321,14 +321,12 @@ inside a labelled `<nav>` landmark (the shells already provide one per slot).
   are real links; `menu_trigger=True` items render as
   `<button aria-expanded="false" aria-controls="bw-flyout-<key>">` (brickwork#702;
   a disclosure control, not a menu, so no `aria-haspopup`, icvoss/brickwork#289).
-  `aria-controls` is emitted only when the item has children for a panel to be
-  built from. Pair with the optional `{% bw_flyout %}` companion (brickwork#758)
+  Pair with the optional `{% bw_flyout %}` companion (brickwork#758)
   for the panel, or keep host Alpine wiring; `bwNavFlyout` syncs `aria-expanded`
   against `data-bw-nav-menu-trigger`. Each flyout panel is a `<nav>` landmark
   named by the trigger's label (`items=` form) or by the `label` of a
   `{key: {"label": ..., "links": [...]}}` panel mapping (`panels=` form); a
-  panel key must be id-safe (a letter, then letters, digits, hyphens or
-  underscores). Keyboard: Enter or Space opens (focus stays on the trigger),
+  panel key must be non-empty and contain no whitespace (it becomes the DOM id). Keyboard: Enter or Space opens (focus stays on the trigger),
   Tab moves into the panel links, Shift+Tab on the first link returns to the
   trigger, Tab on the last link closes and moves on, Escape closes and returns
   focus to the trigger. Children are never rendered by the rail: they

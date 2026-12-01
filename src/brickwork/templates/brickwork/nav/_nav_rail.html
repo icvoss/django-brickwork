@@ -41,9 +41,6 @@ Contract:
   Menu trigger menu_trigger=True items render as
                <button type="button" aria-controls="bw-flyout-<key>"
                aria-expanded="false">
-               (aria-controls only when the trigger has children to build a
-               panel from, icvoss/django-brickwork#791; a childless trigger
-               has no panel to control)
                (brickwork#702). Pair with the optional package-owned
                {% bw_flyout %} companion (brickwork#758) for the panel, or keep
                host wiring; bwNavFlyout syncs aria-expanded against
@@ -70,8 +67,8 @@ Contract:
       {% if item.is_menu_trigger %}
         <button type="button"
                 class="bw-nav-rail__link bw-nav-rail__trigger{% if item.is_active %} bw-nav-rail__link--active{% endif %}{% if item.is_active_ancestor %} bw-nav-rail__link--active-ancestor{% endif %}"
-                {% if item.has_panel %}aria-controls="bw-flyout-{{ item.key }}"
-                {% endif %}aria-expanded="false"
+                aria-controls="bw-flyout-{{ item.key }}"
+                aria-expanded="false"
                 data-bw-nav-menu-trigger="{{ item.key }}">
           {% if item.icon %}{% bw_icon item.icon decorative=True css_class="bw-nav-rail__icon" %}{% endif %}
           <span class="bw-nav-rail__label">{{ item.label }}</span>
