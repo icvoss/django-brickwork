@@ -6,7 +6,9 @@ filled body renders, and an unfilled body block emits no extra markup.
 
 from __future__ import annotations
 
+import pytest
 from django.template import Context, Template
+from django.template.exceptions import TemplateSyntaxError
 
 
 def _extend(blocks: str, **ctx: object) -> str:
@@ -82,3 +84,49 @@ def test_include_path_unrecognised_variant_omits_class() -> None:
 def test_include_path_success_variant_still_emits_its_literal() -> None:
     out = _include_alert(variant="success", title="t", message="m")
     assert "bw-alert--success" in out
+
+
+# --- icvoss/django-brickwork#778: action_label + action_href pair -----------
+
+
+def _tag(snippet: str, **ctx: object) -> str:
+    return Template("{% load brickwork_components %}" + snippet).render(Context(ctx))
+
+
+def test_alert_action_renders_one_link_inside_the_body_column() -> None:
+    out = _tag('{% bw_alert "Usage is high." action_label="Upgrade" action_href="/billing/plans/" %}')
+    assert out.count('class="bw-alert__action"') == 1
+    assert 'href="/billing/plans/"' in out
+    assert '<span class="bw-btn__label">Upgrade</span>' in out
+    body = out[out.index('class="bw-alert__body"') :]
+    assert body.index("Usage is high.") < body.index("bw-alert__action")
+
+
+def test_alert_without_an_action_emits_none_of_its_markup() -> None:
+    out = _tag('{% bw_alert "Usage is high." %}')
+    assert "bw-alert__action" not in out
+    assert out == _tag('{% bw_alert "Usage is high." action_label="" action_href="" %}')
+
+
+def test_alert_action_values_are_stripped_and_a_blank_pair_is_neither() -> None:
+    assert 'href="/up/"' in _tag('{% bw_alert "m" action_label="  Upgrade " action_href=" /up/ " %}')
+    assert "bw-alert__action" not in _tag('{% bw_alert "m" action_label="  " action_href=" " %}')
+
+
+def test_alert_action_href_is_escaped_into_the_attribute() -> None:
+    out = _tag('{% bw_alert "m" action_label="Go" action_href=u %}', u='/x/" onclick="alert(1)')
+    assert 'onclick="alert(1)"' not in out
+    assert "&quot;" in out
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "given", "missing"),
+    [
+        ('action_label="Upgrade"', "action_label", "action_href"),
+        ('action_href="/plans/"', "action_href", "action_label"),
+        ('action_label="Upgrade" action_href="  "', "action_label", "action_href"),
+    ],
+)
+def test_alert_action_pair_must_be_both_or_neither(kwargs: str, given: str, missing: str) -> None:
+    with pytest.raises(TemplateSyntaxError, match=f"{given}= was given without {missing}="):
+        _tag(f'{{% bw_alert "m" {kwargs} %}}')

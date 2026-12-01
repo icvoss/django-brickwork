@@ -635,16 +635,49 @@ def bw_avatar_group(
 
 
 @register.inclusion_tag("brickwork/components/_alert.html")
-def bw_alert(message: str = "", *, variant: str = "info", title: str = "", dismissible: bool = False) -> dict:
+def bw_alert(
+    message: str = "",
+    *,
+    variant: str = "info",
+    title: str = "",
+    dismissible: bool = False,
+    action_label: str = "",
+    action_href: str = "",
+) -> dict:
     """A full-width banner alert (role=alert), the loud-surface for errors and
     other page-level status (STA-008/009). dismissible=True (04-interfaces 4b
     Dismissible section, CMP-010) adds the bwDismissible wiring and a
     hidden-until-init close control; False renders byte-identical to the
-    pre-0.9.0 output."""
+    pre-0.9.0 output.
+
+    ``action_label`` + ``action_href`` (icvoss/django-brickwork#778) add one
+    follow-up link ("Upgrade", "Choose a plan") inside the alert's body column,
+    under the message. They are a PAIR: both or neither, because a label with
+    no destination is a dead control and a destination with no label is an
+    unnamed link (WCAG 2.4.4). Values are stripped, so a whitespace-only pair
+    counts as neither. With neither supplied the output is unchanged. The href
+    is emitted as given: callers passing a user-supplied URL must validate its
+    scheme first."""
     if variant not in _ALERT_VARIANTS:
         raise TemplateSyntaxError(f"bw_alert variant must be one of {sorted(_ALERT_VARIANTS)}, got {variant!r}")
+    action_label = "" if action_label is None else str(action_label).strip()
+    action_href = "" if action_href is None else str(action_href).strip()
+    if bool(action_label) != bool(action_href):
+        given, missing = ("action_label", "action_href") if action_label else ("action_href", "action_label")
+        raise TemplateSyntaxError(
+            f"bw_alert {given}= was given without {missing}=. The action is a pair: "
+            "supply both a label and a destination, or neither."
+        )
     icon = {"info": "info", "success": "success", "warning": "alert-triangle", "danger": "alert-circle"}[variant]
-    return {"message": message, "variant": variant, "title": title, "icon": icon, "dismissible": bool(dismissible)}
+    return {
+        "message": message,
+        "variant": variant,
+        "title": title,
+        "icon": icon,
+        "dismissible": bool(dismissible),
+        "action_label": action_label,
+        "action_href": action_href,
+    }
 
 
 @register.inclusion_tag("brickwork/components/_notifications.html")
