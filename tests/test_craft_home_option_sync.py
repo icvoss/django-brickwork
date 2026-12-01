@@ -1,7 +1,7 @@
-"""The sync proof for the craft home's ``{% bw_options %}`` calls.
+"""The sync proof for the icvoss/brickwork ``{% bw_options %}`` calls.
 
-icvoss/django-brickwork#800, the Python half of icvoss/brickwork#320. The craft
-home validates every documented closed option inside its own template:
+icvoss/django-brickwork#800, the Python half of icvoss/brickwork#320. icvoss/brickwork
+validates every documented closed option inside its own template:
 
     {% firstof x '' as x %}{% bw_options component="<its own path>" x=x %}
 
@@ -10,7 +10,7 @@ known to ``appearance.validate_options``, or the vendored template raises
 "unknown appearance axis" or "declares no size subset" at render time.
 
 ``tests/fixtures/craft_home_option_calls.json`` records every such pair with the
-closed set the template header documents, and the craft-home commit it was read
+closed set the template header documents, and the icvoss/brickwork commit it was read
 from. It is a checked-in fixture rather than a read of the sibling repository
 because that checkout is not available on the CI runner. The vendor PR
 regenerates it (``scripts/refresh_craft_home_option_calls.py`` lists what
@@ -45,7 +45,7 @@ def _is_divergent(template: str, axis: str) -> bool:
 
 
 def _call(template: str, axis: str, value: str) -> str:
-    # The axis name is a literal in the tag, exactly as the craft-home templates write it.
+    # The axis name is a literal in the tag, exactly as the icvoss/brickwork templates write it.
     source = "{% load brickwork_components %}{% bw_options component=template " + axis + "=value %}"
     return Template(source).render(Context({"template": template, "value": value}))
 
@@ -64,7 +64,7 @@ def test_the_fixture_is_not_vacuous_and_records_its_source() -> None:
 @pytest.mark.parametrize(("template", "axis"), _PAIRS, ids=_IDS)
 def test_every_craft_home_pair_is_registered(template: str, axis: str) -> None:
     assert _registered(template, axis), (
-        f"{template} {axis}= is validated by the craft home but unknown here; "
+        f"{template} {axis}= is validated by icvoss/brickwork but unknown here; "
         "register it in appearance.COMPONENT_OPTIONS (or OPTION_VOCABULARIES)"
     )
 

@@ -281,6 +281,10 @@ def bw_nav(
     ``collapsible_open_inactive`` when no section in the tree is an active
     ancestor so top-level routes keep every section expanded.
     """
+    # An empty or unset orientation means "omitted" (the default), as it does
+    # for validate_options; only a non-empty value outside the set raises.
+    if orientation is None or (isinstance(orientation, str) and not orientation.strip()):
+        orientation = "vertical"
     if orientation not in NAV_ORIENTATIONS:
         raise TemplateSyntaxError(f"bw_nav orientation must be one of {sorted(NAV_ORIENTATIONS)}, got {orientation!r}")
     resolved = orientation

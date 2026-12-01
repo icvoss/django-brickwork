@@ -18,4 +18,4 @@
   upgrade: none for a valid call. An invalid value passed to one of these
   templates through a plain `{% include %}` now raises `TemplateSyntaxError`
   naming the allowed set instead of rendering a class with no CSS. The chip
-  `size` set stays `sm`, `md` until the craft home's `xs` to `xl` is adopted.
+  `size` set stays `sm`, `md` until icvoss/brickwork's `xs` to `xl` is adopted.

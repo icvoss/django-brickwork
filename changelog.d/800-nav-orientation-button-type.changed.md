@@ -5,5 +5,6 @@
   it now raises `TemplateSyntaxError` naming the allowed set
   (`horizontal`, `vertical`). `{% bw_button "Save" type="bogus" %}` used to emit
   `type="bogus"`; it now raises, and only `button`, `submit` and `reset` are
-  accepted. Any template passing another value must be corrected; `orientation`
+  accepted. An empty or unset `orientation` still means the default (vertical), as
+  for every other option. Any template passing another value must be corrected; `orientation`
   and `type` left at their defaults are unaffected.

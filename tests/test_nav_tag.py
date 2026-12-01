@@ -275,6 +275,26 @@ def test_orientation_outside_the_closed_set_raises_instead_of_coercing() -> None
         )
 
 
+@pytest.mark.parametrize("omitted", ["", "  ", None], ids=["empty", "blank", "none"])
+def test_empty_or_none_orientation_is_omitted_and_renders_vertical(omitted: object) -> None:
+    # An omitted option is skipped, as validate_options skips it; only a
+    # non-empty value outside the set raises (icvoss/django-brickwork#800).
+    items = (NavItem(key="home", label="Home", external_url="https://example.com/"),)
+    html = Template("{% load brickwork_nav %}{% bw_nav items=items orientation=orientation %}").render(
+        Context({"items": items, "orientation": omitted})
+    )
+    assert "bw-nav__list--horizontal" not in html
+    assert 'class="bw-nav__list"' in html
+
+
+def test_an_unset_orientation_variable_renders_vertical() -> None:
+    items = (NavItem(key="home", label="Home", external_url="https://example.com/"),)
+    html = Template("{% load brickwork_nav %}{% bw_nav items=items orientation=missing %}").render(
+        Context({"items": items})
+    )
+    assert 'class="bw-nav__list"' in html
+
+
 # --- label ellipsis width constraint (icvoss/django-brickwork#623) -------------
 
 _ROOT = Path(__file__).resolve().parent.parent

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Compare tests/fixtures/craft_home_option_calls.json with a craft-home template tree.
+"""Compare tests/fixtures/craft_home_option_calls.json with an icvoss/brickwork template tree.
 
-Run when vendoring a new craft-home release (icvoss/django-brickwork#800):
+Run when vendoring a new icvoss/brickwork release (icvoss/django-brickwork#800):
 
     python scripts/refresh_craft_home_option_calls.py /path/to/django/templates
 
-The craft home validates every documented closed option inside its own template
+icvoss/brickwork validates every documented closed option inside its own template
 through ``{% bw_options component="<own path>" axis=axis %}``. Each (template,
 axis) it validates must be registered in ``appearance.COMPONENT_OPTIONS`` (or
 served by a shared ``OPTION_VOCABULARIES`` axis), or the vendored template raises

@@ -21,9 +21,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from django.template import Context, Template
+from django.template import Context, Template, engines
 from django.template.exceptions import TemplateSyntaxError
 from django.template.loader import get_template, render_to_string
+from django.test import override_settings
 
 from brickwork.appearance import (
     COMPONENT_OPTIONS,
@@ -276,3 +277,43 @@ def test_synced_template_calls_reject_an_unknown_value(component: str, args: str
         axis, variable = pair.split("=")
         with pytest.raises(TemplateSyntaxError, match=axis):
             Template(source).render(Context({**context, variable: "bogus"}))
+
+
+# --- omitted values and string_if_invalid ------------------------------------
+
+_MARKER_ENGINE = override_settings(
+    TEMPLATES=[
+        {
+            "BACKEND": "django.template.backends.django.DjangoTemplates",
+            "APP_DIRS": True,
+            "DIRS": [],
+            "OPTIONS": {"string_if_invalid": "INVALID_VARIABLE: %s"},
+        }
+    ]
+)
+
+
+@pytest.mark.parametrize(("component", "args", "context"), _SYNCED_CALLS, ids=["alert", "button", "badge", "toast"])
+@_MARKER_ENGINE
+def test_shipped_templates_normalise_an_unset_option_before_calling_bw_options(
+    component: str, args: str, context: dict[str, object]
+) -> None:
+    # The shipped templates write `{% firstof x '' as x %}` before the call, so
+    # an unset variable arrives as "" (omitted) even when the engine's
+    # string_if_invalid would otherwise substitute a marker string, which is
+    # outside every closed set. icvoss/brickwork#331 brings _badge, _button and
+    # _toast in line with that; without the normalisation the marker raises.
+    variables = [pair.split("=")[1] for pair in args.split()]
+    normalise = "".join(f"{{% firstof {name} '' as {name} %}}" for name in variables)
+    source = f'{{% load brickwork_components %}}{normalise}{{% bw_options component="{component}" {args} %}}'
+    assert engines["django"].from_string(source).render({}) == ""
+    bare = f'{{% load brickwork_components %}}{{% bw_options component="{component}" {args} %}}'
+    with pytest.raises(TemplateSyntaxError, match="INVALID_VARIABLE"):
+        engines["django"].from_string(bare).render({})
+
+
+@_MARKER_ENGINE
+def test_bw_badge_renders_under_string_if_invalid_with_the_vendored_template() -> None:
+    html = engines["django"].from_string('{% load brickwork_components %}{% bw_badge "x" %}').render({})
+    assert "INVALID_VARIABLE" not in html
+    assert "bw-badge" in html

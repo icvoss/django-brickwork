@@ -90,7 +90,7 @@ PLACEMENTS: Final[frozenset[str]] = frozenset({"start", "end"})
 # bw_nav orientation: a closed choice, not a coerced one.
 NAV_ORIENTATIONS: Final[frozenset[str]] = frozenset({"horizontal", "vertical"})
 
-# Closed sets the craft home's templates validate through {% bw_options %}
+# Closed sets the icvoss/brickwork templates validate through {% bw_options %}
 # (icvoss/brickwork#320, registered here under icvoss/django-brickwork#800).
 # Where a tag keeps the same axis it reads the set from here too, so a tag and
 # an ``{% include %}`` of the same template cannot disagree.
