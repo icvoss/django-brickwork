@@ -39,7 +39,7 @@ from django import template
 from django.template import TemplateSyntaxError
 from django.utils.functional import Promise
 
-from brickwork.appearance import NAV_ORIENTATIONS
+from brickwork.appearance import NAV_LABELS, NAV_ORIENTATIONS, RAIL_VARIANTS
 from brickwork.conf import get_setting
 from brickwork.icons.registry import IconNotFoundError, _suggest, has_icon
 from brickwork.services.navigation import is_ancestor_of_active, safe_reverse
@@ -239,10 +239,10 @@ def _prepare_tree(
     )
 
 
-_NAV_LABELS = frozenset({"truncate", "wrap"})
+_NAV_LABELS = NAV_LABELS
 # ADR-125 (django-brickwork#745): the rail's labelled-or-icons choice is a
 # component variant, not the global density axis (comfortable|compact|spacious).
-_RAIL_VARIANTS = frozenset({"labelled", "icons"})
+_RAIL_VARIANTS = RAIL_VARIANTS
 
 
 @register.inclusion_tag("brickwork/nav/_nav.html", takes_context=True)

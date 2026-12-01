@@ -33,8 +33,12 @@ from brickwork.appearance import (
     BUTTON_SIZES,
     BUTTON_TYPES,
     BUTTON_VARIANTS,
+    CHART_DATA_TABLE_MODES,
     GAUGE_SIZES,
+    GAUGE_THRESHOLD_TOKENS,
     PLACEMENTS,
+    SKELETON_VARIANTS,
+    SPARKLINE_TONES,
     validate_options,
 )
 
@@ -66,7 +70,7 @@ _BUTTON_VARIANTS = BUTTON_VARIANTS
 _BUTTON_FITS = BUTTON_FITS
 _BUTTON_TYPES = BUTTON_TYPES
 _ALERT_VARIANTS = ALERT_VARIANTS
-_SKELETON_VARIANTS = {"text", "title", "row", "block"}
+_SKELETON_VARIANTS = SKELETON_VARIANTS
 # ADR-060 rule 2: bw_badge was the one tag with a documented closed set and no
 # enforcement, so a typo emitted a .bw-badge--<typo> class that does not exist
 # and failed silently. brickworkui.com shipped variant="error" against it for
@@ -1320,7 +1324,7 @@ def _shape_ranked_list_row(raw: Mapping, *, amount: Decimal, denominator: Decima
 # and .bw-ranked-list__bar__before both key off --bw-color-accent), so this
 # component ships no new colour token at all (colour tokens are semantic-tier
 # and per-theme-authored; this closed set already exists in both themes).
-_GAUGE_THRESHOLD_TOKENS = {"accent", "success", "warning", "danger"}
+_GAUGE_THRESHOLD_TOKENS = GAUGE_THRESHOLD_TOKENS
 # A full circle's centre-to-edge angle in a 0-100 viewBox: r=40 leaves enough
 # margin inside a 100x100 box for the stroke width without clipping (VIZ-010
 # sizes only change the box's rendered diameter via CSS, never this radius,
@@ -2137,7 +2141,7 @@ def bw_chart_mount(
 # earlier check makes an interpolation harmless is exactly the analysis that
 # fails silently when someone later widens the set, moves the check, or copies
 # the interpolation to a site with no check at all.
-_CHART_DATA_TABLE_MODES = frozenset({"hidden", "toggle", "visible"})
+_CHART_DATA_TABLE_MODES = CHART_DATA_TABLE_MODES
 
 
 @register.simple_tag
@@ -2559,7 +2563,7 @@ def bw_ranked_list(
     }
 
 
-_SPARKLINE_TONES = {"neutral", "trend"}
+_SPARKLINE_TONES = SPARKLINE_TONES
 # Beyond a few hundred points a sparkline path has more vertices than pixels;
 # cap here rather than silently shipping six-figure path strings (icvoss/django-brickwork#333).
 _SPARKLINE_MAX_POINTS = 400

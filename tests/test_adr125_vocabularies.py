@@ -71,7 +71,9 @@ def test_no_shared_size_vocabulary_so_no_component_inherits_the_full_set() -> No
 
 # Button earns every step (owner ruling 2026-11-16, see appearance.BUTTON_SIZES);
 # it declares the five steps explicitly rather than inheriting them.
-_EARNS_THE_FULL_GRAMMAR = frozenset({"brickwork/components/_button.html"})
+# Combobox earns every step too (appearance.COMBOBOX_SIZES, CMP-002 in
+# icvoss/brickwork), now registered for its own render target (#800).
+_EARNS_THE_FULL_GRAMMAR = frozenset({"brickwork/components/_button.html", "brickwork/components/_combobox.html"})
 
 
 def test_every_declared_size_is_a_subset_of_the_grammar_and_not_the_full_set() -> None:

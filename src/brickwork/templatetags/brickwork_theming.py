@@ -85,7 +85,7 @@ from django import template
 from django.template.exceptions import TemplateSyntaxError
 from django.utils.translation import gettext
 
-from brickwork.appearance import PLACEMENTS
+from brickwork.appearance import PLACEMENTS, THEME_SWITCH_LAYOUTS
 from brickwork.services.token_manifest import is_overridable, load_bearing
 from brickwork.services.tokens import BRAND_SLUG_RE
 from brickwork.templatetags.brickwork_components import bw_data_attrs
@@ -142,7 +142,7 @@ _AXIS_CONTEXT_VARS = {
 # evidence: a content-heavy header cannot fit the full three-fieldset control
 # until roughly 1240px, and phone-width targets measured 53x21..100x21 px,
 # both well under the 44px floor).
-_LAYOUTS = ("inline", "compact", "cycle")
+_LAYOUTS = THEME_SWITCH_LAYOUTS
 
 # Which edge the compact disclosure's panel aligns to, the same vocabulary
 # and default ("end") bw_dropdown/_account_menu already use. Only meaningful

@@ -24,14 +24,14 @@ from django.forms.widgets import CheckboxInput, CheckboxSelectMultiple, RadioSel
 from django.template.exceptions import TemplateSyntaxError
 from django.utils.safestring import SafeString
 
-from brickwork.appearance import DENSITIES
+from brickwork.appearance import DENSITIES, FORM_LAYOUTS
 
 if TYPE_CHECKING:
     from django.forms import BoundField, Form
 
 register = template.Library()
 
-_FORM_LAYOUTS = {"stacked", "grid"}
+_FORM_LAYOUTS = FORM_LAYOUTS
 # ADR-060 rule 2: density reached data-density unvalidated while its two sibling
 # arguments on this same tag validated. The set is the global density axis's,
 # shared with {% bw_options %} (ADR-125): one constant, not a second copy.
