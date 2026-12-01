@@ -484,6 +484,7 @@ def bw_button(
     aria_label: str = "",
     name: str = "",
     value: str = "",
+    form: str = "",
 ) -> dict:
     """A button or link-button.
 
@@ -504,6 +505,15 @@ def bw_button(
     ``<a>`` are meaningless, so pairing them with ``href`` is a render error
     rather than a silent drop, which is the failure mode that let #119 sit
     undetected.
+
+    ``form`` (icvoss/django-brickwork#777) is the id of the ``<form>`` the
+    button submits, rendered as the HTML ``form`` attribute, so a primary Save
+    can sit in a layout slot (a page-header ``page_actions``, a modal footer)
+    outside its form in the DOM. It is handed to the template as ``form_id``
+    because an include inherits the parent context, where ``form`` is
+    conventionally a Django ``Form``. Like ``name``/``value`` it applies to the
+    ``<button>`` branch only, so pairing it with ``href`` is a render error.
+    The value is stripped; a blank value emits no attribute.
     """
     if variant not in _BUTTON_VARIANTS:
         raise TemplateSyntaxError(f"bw_button variant must be one of {sorted(_BUTTON_VARIANTS)}, got {variant!r}")
@@ -540,6 +550,16 @@ def bw_button(
             "was given, which renders an <a>. A link carries its data in the URL, "
             "so drop name/value or drop href."
         )
+    # Stripped so a whitespace-only id is the same as no id: it would render
+    # form=" " and point at no form. Escaping is the template's job
+    # ({% bw_attr "form" form_id %}), so the tag does not pre-escape.
+    form_id = "" if form is None else str(form).strip()
+    if href and form_id:
+        raise TemplateSyntaxError(
+            "bw_button form= applies to the <button> branch only, but href= was "
+            "given, which renders an <a>. A link cannot submit a form, so drop "
+            "form or drop href."
+        )
     if value and not name:
         raise TemplateSyntaxError(
             "bw_button value= requires name= (a submit value with no name is "
@@ -559,6 +579,7 @@ def bw_button(
         "aria_label": aria_label,
         "name": name,
         "value": value,
+        "form_id": form_id,
     }
 
 
