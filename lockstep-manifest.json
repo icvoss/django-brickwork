@@ -17,8 +17,8 @@
       "density.spacious.tokens.json": "53649c92cab8e52e2d14e508aef6f779ba0b5775fe853fb868b5203a029187d4",
       "motion.tokens.json": "5b0f3771b0a812abcba4c2b0d6ccf0cbd2c36bd5fc8d128d24080bddd5b27584",
       "primitive.tokens.json": "f1fb6b8fc68a15da07a57f6f293d6308cb4a45c2c6ebcaaf9879972263710870",
-      "semantic.dark.tokens.json": "56a9aa799c16a0e1c57c0caa03704ae77444fa139df13516c4492aefbf83236d",
-      "semantic.light.tokens.json": "acde3e4d39f1a37e9e27b42bb5e168111980c3d53c64be6e266c17e880408f1e",
+      "semantic.dark.tokens.json": "ca168957788b6bd856ccdfc43a6b66e4fcc30fb64515ba83ba84ad86229ac801",
+      "semantic.light.tokens.json": "a7799fa819636f23ac1de7b101f58064371eb135e32ebc444770d315cbc55e60",
       "typography.tokens.json": "18a5124590eb82ee49f6f10d81f62a33269dae574014ebaaccdbcaaf7c7fc004"
     },
     "css": {
