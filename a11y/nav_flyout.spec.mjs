@@ -92,6 +92,10 @@ for (const theme of THEMES) {
     }) => {
       await trigger(page).focus();
       await page.keyboard.press("Enter");
+      // The panel's links only take focus once Alpine has un-hidden the panel
+      // (x-show applies on the next microtask, not inside the click handler),
+      // so wait on what a user can see before tabbing into it.
+      await expect(panelLink(page, "Email")).toBeVisible();
       await page.keyboard.press("Tab");
       await expect(panelLink(page, "Email")).toBeFocused();
       // the panel stays open while focus moves within it
@@ -105,6 +109,10 @@ for (const theme of THEMES) {
     }) => {
       await trigger(page).focus();
       await page.keyboard.press("Enter");
+      // The panel's links only take focus once Alpine has un-hidden the panel
+      // (x-show applies on the next microtask, not inside the click handler),
+      // so wait on what a user can see before tabbing into it.
+      await expect(panelLink(page, "Email")).toBeVisible();
       await page.keyboard.press("Tab");
       await expect(panelLink(page, "Email")).toBeFocused();
       await page.keyboard.press("Shift+Tab");
@@ -118,6 +126,10 @@ for (const theme of THEMES) {
     }) => {
       await trigger(page).focus();
       await page.keyboard.press("Enter");
+      // The panel's links only take focus once Alpine has un-hidden the panel
+      // (x-show applies on the next microtask, not inside the click handler),
+      // so wait on what a user can see before tabbing into it.
+      await expect(panelLink(page, "Email")).toBeVisible();
       await page.keyboard.press("Tab");
       await page.keyboard.press("Tab");
       await page.keyboard.press("Tab");
@@ -146,6 +158,10 @@ for (const theme of THEMES) {
     }) => {
       await trigger(page).focus();
       await page.keyboard.press("Enter");
+      // The panel's links only take focus once Alpine has un-hidden the panel
+      // (x-show applies on the next microtask, not inside the click handler),
+      // so wait on what a user can see before tabbing into it.
+      await expect(panelLink(page, "Email")).toBeVisible();
       await page.keyboard.press("Tab");
       await expect(panelLink(page, "Email")).toBeFocused();
       await page.keyboard.press("Escape");
