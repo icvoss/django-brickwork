@@ -414,10 +414,22 @@ def test_badge_invalid_variant_raises() -> None:
         _render('{% bw_badge "Active" variant="error" %}')
 
 
-@pytest.mark.parametrize("variant", ["neutral", "info", "success", "warning", "danger"])
+@pytest.mark.parametrize("variant", ["neutral", "outline", "info", "success", "warning", "danger"])
 def test_badge_every_valid_variant_renders_its_class(variant: str) -> None:
     out = _render(f'{{% bw_badge "Active" variant="{variant}" %}}')
     assert f"bw-badge--{variant}" in out
+
+
+def test_badge_outline_variant_renders_its_class() -> None:
+    # #780: the template documents outline and .bw-badge--outline ships in the
+    # CSS, but the closed set rejected it.
+    out = _render('{% bw_badge "Sample" variant="outline" %}')
+    assert "bw-badge--outline" in out and "Sample" in out
+
+
+def test_badge_unknown_variant_still_raises_with_outline_in_the_set() -> None:
+    with pytest.raises(TemplateSyntaxError, match="outline"):
+        _render('{% bw_badge "Active" variant="solid" %}')
 
 
 # --- alert ----------------------------------------------------------------

@@ -104,13 +104,15 @@ _LIST_SOURCE = (
     '{% include "brickwork/components/_alert.html" with variant="warning"'
     ' title="Planned maintenance" message="Widget exports are paused while'
     ' storage is upgraded. Existing widgets are unaffected." %}'
-    # the widget lifecycle legend: all four intent badges, so the gate sees
-    # every badge tint pair against both theme backgrounds
+    # the widget lifecycle legend: all four intent badges plus the outline
+    # variant, so the gate sees every badge tint pair (and the outline's
+    # muted ink on the card surface) against both theme backgrounds
     '<p class="widget-status-legend">'
     '{% bw_badge "Active" variant="success" icon="check" %}'
     '{% bw_badge "Draft" variant="info" %}'
     '{% bw_badge "Archived" variant="warning" %}'
     '{% bw_badge "Deprecated" variant="danger" %}'
+    '{% bw_badge "Internal" variant="outline" %}'
     "</p>"
     # the records table in a card: the pattern's old default table card,
     # inlined here as the card element wrapping the real _data_table.html
