@@ -39,6 +39,7 @@ from django import template
 from django.template import TemplateSyntaxError
 from django.utils.functional import Promise
 
+from brickwork.appearance import NAV_ORIENTATIONS
 from brickwork.conf import get_setting
 from brickwork.icons.registry import IconNotFoundError, _suggest, has_icon
 from brickwork.services.navigation import is_ancestor_of_active, safe_reverse
@@ -264,7 +265,7 @@ def bw_nav(
 
     ``orientation`` is ``"vertical"`` (default, sidebar column) or
     ``"horizontal"`` (wrapping row with block-end active marker). Any other
-    value falls back to vertical. App-shell horizontal chrome for the recursive
+    value raises ``TemplateSyntaxError`` (icvoss/django-brickwork#800). App-shell horizontal chrome for the recursive
     sidebar renderer (icvoss/django-brickwork#430, NAV-024); marketing header
     rows stay on ``{% bw_nav_header %}``. The topbar shell layout still forces
     a horizontal band via its own layout CSS when ``data-layout="topbar"``.
@@ -280,7 +281,9 @@ def bw_nav(
     ``collapsible_open_inactive`` when no section in the tree is an active
     ancestor so top-level routes keep every section expanded.
     """
-    resolved = orientation if orientation == "horizontal" else "vertical"
+    if orientation not in NAV_ORIENTATIONS:
+        raise TemplateSyntaxError(f"bw_nav orientation must be one of {sorted(NAV_ORIENTATIONS)}, got {orientation!r}")
+    resolved = orientation
     if labels not in _NAV_LABELS:
         raise TemplateSyntaxError(f"bw_nav labels must be one of {sorted(_NAV_LABELS)}, got {labels!r}")
     tree = _prepare_tree(context, items, active, resolver_match)

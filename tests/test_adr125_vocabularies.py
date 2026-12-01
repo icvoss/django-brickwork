@@ -69,6 +69,11 @@ def test_no_shared_size_vocabulary_so_no_component_inherits_the_full_set() -> No
     assert "size" not in OPTION_VOCABULARIES
 
 
+# Button earns every step (owner ruling 2026-11-16, see appearance.BUTTON_SIZES);
+# it declares the five steps explicitly rather than inheriting them.
+_EARNS_THE_FULL_GRAMMAR = frozenset({"brickwork/components/_button.html"})
+
+
 def test_every_declared_size_is_a_subset_of_the_grammar_and_not_the_full_set() -> None:
     full = frozenset(SIZE_STEPS)
     for component, axes in COMPONENT_OPTIONS.items():
@@ -76,6 +81,9 @@ def test_every_declared_size_is_a_subset_of_the_grammar_and_not_the_full_set() -
             continue
         steps = axes["size"] - {"full"}
         assert steps <= full, component
+        if component in _EARNS_THE_FULL_GRAMMAR:
+            assert steps == full, f"{component} is listed as earning every step"
+            continue
         assert steps != full, f"{component} inherits the full set; declare what it renders"
 
 

@@ -66,6 +66,30 @@ AVATAR_SIZES: Final[frozenset[str]] = size_subset("sm", "md", "lg")
 # chips, rows, chevron and clear control all follow the control role variables.
 COMBOBOX_SIZES: Final[frozenset[str]] = size_subset("xs", "sm", "md", "lg", "xl")
 
+# Closed sets for the tag render targets (icvoss/django-brickwork#800, the
+# Python half of icvoss/brickwork#320). Each set is referenced by both the tag
+# that validates it and its COMPONENT_OPTIONS entry below, so a tag and an
+# ``{% include %}`` of the same template cannot disagree about a value.
+BUTTON_VARIANTS: Final[frozenset[str]] = frozenset({"primary", "secondary", "ghost", "danger"})
+# ADR-126 section 3: width is a closed choice. "auto" sizes to the content and
+# emits no class; "fill" takes the width of the container (bw-btn--fit-fill).
+BUTTON_FITS: Final[frozenset[str]] = frozenset({"auto", "fill"})
+BUTTON_TYPES: Final[frozenset[str]] = frozenset({"button", "submit", "reset"})
+ALERT_VARIANTS: Final[frozenset[str]] = frozenset({"info", "success", "warning", "danger"})
+# ADR-060 rule 2: every documented badge variant has a .bw-badge--<variant> rule.
+BADGE_VARIANTS: Final[frozenset[str]] = frozenset({"neutral", "outline", "info", "success", "warning", "danger"})
+# The closed inset subset the badge template documents (docs/components/badge.md).
+BADGE_SIZES: Final[frozenset[str]] = size_subset("sm", "md")
+# CMP-022: "neutral" is deliberately NOT a toast variant; a toast always
+# carries a real outcome.
+TOAST_VARIANTS: Final[frozenset[str]] = frozenset({"success", "warning", "danger", "info"})
+TOAST_DURATIONS: Final[frozenset[str]] = frozenset({"short", "normal", "long", "persistent"})
+# ADR-060 rule 1: `placement` is the settled name for edge anchoring. One set
+# for bw_dropdown, bw_version_switch and bw_theme_switch.
+PLACEMENTS: Final[frozenset[str]] = frozenset({"start", "end"})
+# bw_nav orientation: a closed choice, not a coerced one.
+NAV_ORIENTATIONS: Final[frozenset[str]] = frozenset({"horizontal", "vertical"})
+
 # The two components whose stylesheet renders only comfortable and compact.
 DENSITIES_COMFORTABLE_COMPACT: Final[frozenset[str]] = frozenset({"comfortable", "compact"})
 
@@ -92,6 +116,26 @@ OPTION_VOCABULARIES: Final[dict[str, frozenset[str]]] = {
 # ``{% bw_options %}``. An axis listed here overrides the shared vocabulary
 # for that component only; ``variant`` has no shared set.
 COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
+    # Tag render targets (icvoss/django-brickwork#800). The tags validate from
+    # these same sets, and the templates call {% bw_options %} on them
+    # (icvoss/brickwork#320), so tag and include share one source.
+    "brickwork/components/_alert.html": {
+        "variant": ALERT_VARIANTS,
+    },
+    "brickwork/components/_button.html": {
+        "variant": BUTTON_VARIANTS,
+        "size": BUTTON_SIZES,
+        "fit": BUTTON_FITS,
+        "type": BUTTON_TYPES,
+    },
+    "brickwork/components/_badge.html": {
+        "variant": BADGE_VARIANTS,
+        "size": BADGE_SIZES,
+    },
+    "brickwork/components/_toast.html": {
+        "variant": TOAST_VARIANTS,
+        "duration": TOAST_DURATIONS,
+    },
     "brickwork/components/_chip.html": {
         "variant": frozenset({"neutral", "info", "success", "warning", "danger"}),
         "size": size_subset("sm", "md"),

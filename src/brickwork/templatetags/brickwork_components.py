@@ -25,7 +25,18 @@ from django.utils.html import conditional_escape, escape, format_html
 from django.utils.safestring import SafeData, SafeString, mark_safe
 from django.utils.translation import gettext
 
-from brickwork.appearance import AVATAR_SIZES, BUTTON_SIZES, GAUGE_SIZES, validate_options
+from brickwork.appearance import (
+    ALERT_VARIANTS,
+    AVATAR_SIZES,
+    BADGE_VARIANTS,
+    BUTTON_FITS,
+    BUTTON_SIZES,
+    BUTTON_TYPES,
+    BUTTON_VARIANTS,
+    GAUGE_SIZES,
+    PLACEMENTS,
+    validate_options,
+)
 
 register = template.Library()
 
@@ -49,17 +60,18 @@ def list_item(sequence, index):
         return ""
 
 
-_BUTTON_VARIANTS = {"primary", "secondary", "ghost", "danger"}
-# ADR-126 section 3: width is a closed choice. "auto" sizes to the content and
-# emits no class; "fill" takes the width of the container (bw-btn--fit-fill).
-_BUTTON_FITS = {"auto", "fill"}
-_ALERT_VARIANTS = {"info", "success", "warning", "danger"}
+# The button, alert and badge closed sets live in brickwork.appearance
+# (COMPONENT_OPTIONS), shared with their render targets (icvoss/django-brickwork#800).
+_BUTTON_VARIANTS = BUTTON_VARIANTS
+_BUTTON_FITS = BUTTON_FITS
+_BUTTON_TYPES = BUTTON_TYPES
+_ALERT_VARIANTS = ALERT_VARIANTS
 _SKELETON_VARIANTS = {"text", "title", "row", "block"}
 # ADR-060 rule 2: bw_badge was the one tag with a documented closed set and no
 # enforcement, so a typo emitted a .bw-badge--<typo> class that does not exist
 # and failed silently. brickworkui.com shipped variant="error" against it for
 # exactly that reason.
-_BADGE_VARIANTS = {"neutral", "outline", "info", "success", "warning", "danger"}
+_BADGE_VARIANTS = BADGE_VARIANTS
 _DATA_ATTRIBUTE_NAME_RE = re.compile(r"^data-[a-z][a-z0-9_.:-]*$")
 
 
@@ -521,6 +533,8 @@ def bw_button(
         raise TemplateSyntaxError(f"bw_button size must be one of {sorted(BUTTON_SIZES)}, got {size!r}")
     if fit not in _BUTTON_FITS:
         raise TemplateSyntaxError(f"bw_button fit must be one of {sorted(_BUTTON_FITS)}, got {fit!r}")
+    if type not in _BUTTON_TYPES:
+        raise TemplateSyntaxError(f"bw_button type must be one of {sorted(_BUTTON_TYPES)}, got {type!r}")
     if fit == "fill" and icon_only:
         raise TemplateSyntaxError(
             'bw_button fit="fill" cannot be combined with icon_only=True: an icon-only '
@@ -881,7 +895,7 @@ def bw_command(
 
 
 _VERSION_STATUSES = frozenset({"", "latest", "deprecated"})
-_VERSION_SWITCH_PLACEMENTS = frozenset({"start", "end"})
+_VERSION_SWITCH_PLACEMENTS = PLACEMENTS
 
 
 @dataclass(frozen=True)
