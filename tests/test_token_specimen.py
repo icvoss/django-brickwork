@@ -107,3 +107,54 @@ def test_heading_level_lg_emits_modifier() -> None:
 def test_invalid_heading_level_raises() -> None:
     with pytest.raises(TemplateSyntaxError, match="heading_level="):
         _render('{% bw_token_specimen heading_level="xl" %}')
+
+
+# --- icvoss/django-brickwork#787: brand on the panes -------------------------
+
+
+def _panes(html: str) -> list[str]:
+    import re
+
+    return re.findall(r'<div class="bw-token-specimen__pane"[^>]*>', html)
+
+
+def test_panes_carry_the_context_brand_by_default() -> None:
+    panes = _panes(_render("{% bw_token_specimen %}", bw_brand="vendably"))
+    assert len(panes) == 2
+    assert all('data-bw-brand="vendably"' in pane for pane in panes)
+    assert 'data-theme="light"' in panes[0]
+    assert 'data-theme="dark"' in panes[1]
+
+
+def test_explicit_brand_overrides_the_context_brand() -> None:
+    panes = _panes(_render('{% bw_token_specimen brand="folio" %}', bw_brand="vendably"))
+    assert all('data-bw-brand="folio"' in pane for pane in panes)
+    assert not any("vendably" in pane for pane in panes)
+
+
+def test_no_brand_anywhere_emits_no_brand_attribute() -> None:
+    html = _render("{% bw_token_specimen %}")
+    assert "data-bw-brand" not in html
+    # Byte-identical to an explicit empty brand.
+    assert html == _render('{% bw_token_specimen brand="" %}')
+
+
+def test_empty_explicit_brand_suppresses_the_context_brand() -> None:
+    assert "data-bw-brand" not in _render('{% bw_token_specimen brand="" %}', bw_brand="vendably")
+
+
+def test_explicit_brand_is_stripped() -> None:
+    panes = _panes(_render('{% bw_token_specimen brand=" folio " %}'))
+    assert all('data-bw-brand="folio"' in pane for pane in panes)
+
+
+@pytest.mark.parametrize("bad", ['x" onclick="y', "1brand", "a b", "a<b"])
+def test_unsafe_explicit_brand_raises(bad: str) -> None:
+    with pytest.raises(TemplateSyntaxError, match="attribute-safe slug"):
+        _render("{% bw_token_specimen brand=brand %}", brand=bad)
+
+
+def test_context_brand_is_escaped_into_the_attribute() -> None:
+    html = _render("{% bw_token_specimen %}", bw_brand='a" onclick="b')
+    assert 'onclick="b"' not in html
+    assert "&quot;" in html

@@ -476,14 +476,16 @@ def _rows_from_level(level: str) -> list[dict[str, object]]:
     return _rows_from_token_names(names)
 
 
-@register.inclusion_tag("brickwork/components/_token_specimen.html")
+@register.inclusion_tag("brickwork/components/_token_specimen.html", takes_context=True)
 def bw_token_specimen(
+    context,
     tokens: object | None = None,
     *,
     heading: str | None = None,
     show_heading: bool = True,
     heading_level: str = "md",
     level: str | None = None,
+    brand: str | None = None,
 ) -> dict[str, object]:
     """Live visual specimen for brand token values (THM-016, #268).
 
@@ -496,9 +498,29 @@ def bw_token_specimen(
     Pass ``show_heading=False`` when a page header already titles the surface
     (icvoss/django-brickwork#736). ``heading_level`` is ``sm`` / ``md`` (default) /
     ``lg`` and sizes the specimen heading one step under the page title at ``md``.
+
+    ``brand`` (icvoss/django-brickwork#787) stamps ``data-bw-brand`` on each
+    pane, next to its ``data-theme``, so a brand pack scoped on
+    ``[data-bw-brand]`` resolves inside the pane. A pane is its own theme
+    scope and does not see the ``<html data-bw-brand>`` the shell sets, so
+    without it a branded site's specimen would show the package default
+    values. When ``brand`` is omitted it is read from the ``bw_brand`` context
+    variable the shell itself reads; an explicit ``brand=`` overrides it, and
+    ``brand=""`` suppresses the attribute. An explicit value must be an
+    attribute-safe slug (the rule ``resolve_theme_attributes`` applies to
+    ``bw_brand``).
     """
     if tokens is not None and level is not None:
         raise TemplateSyntaxError("bw_token_specimen accepts tokens= or level=, not both.")
+    if brand is None:
+        brand = str(context.get("bw_brand") or "")
+    else:
+        brand = str(brand).strip()
+        if brand and not BRAND_SLUG_RE.match(brand):
+            raise TemplateSyntaxError(
+                f"bw_token_specimen brand= must be an attribute-safe slug (letters, digits, hyphen, underscore, "
+                f"starting with a letter), got {brand!r}."
+            )
     normalised_level = heading_level.strip().lower()
     if normalised_level not in _SPECIMEN_HEADING_LEVELS:
         raise TemplateSyntaxError(
@@ -524,4 +546,5 @@ def bw_token_specimen(
         "heading_level": normalised_level,
         "rows": rows,
         "themes": _TOKEN_SPECIMEN_THEMES,
+        "brand": brand,
     }
