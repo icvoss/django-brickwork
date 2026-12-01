@@ -114,7 +114,7 @@ def test_tags_validate_from_the_registered_objects_not_private_copies() -> None:
 
 
 def test_one_placements_set_serves_every_placement_tag() -> None:
-    assert PLACEMENTS == frozenset({"start", "end"})
+    assert frozenset({"start", "end"}) == PLACEMENTS
     assert brickwork_interactions._DROPDOWN_PLACEMENTS is PLACEMENTS
     assert brickwork_components._VERSION_SWITCH_PLACEMENTS is PLACEMENTS
     assert brickwork_theming._PLACEMENTS is PLACEMENTS
