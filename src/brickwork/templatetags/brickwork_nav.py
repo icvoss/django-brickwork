@@ -29,6 +29,7 @@ resolve_active_item)::
 
 from __future__ import annotations
 
+import re
 import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -65,11 +66,22 @@ class RenderedNavItem:
     is_active: bool  # this exact item is the current route
     is_active_ancestor: bool  # a descendant is the current route (NAV-008)
     is_section_header: bool
-    is_menu_trigger: bool  # rail button with aria-haspopup (brickwork#702)
+    is_menu_trigger: bool  # rail disclosure button (brickwork#702, #289)
     is_external: bool
     is_disabled: bool  # a bad url_name under the "disabled" fallback
     opens_in_new_tab: bool  # target=_blank, independent of is_external (NAV-020)
     children: tuple[RenderedNavItem, ...]
+
+    @property
+    def has_panel(self) -> bool:
+        """True when this menu trigger has a flyout panel to control.
+
+        The rail emits ``aria-controls`` only then (icvoss/django-brickwork#791):
+        a childless trigger builds no panel in ``{% bw_flyout items= %}``, so an
+        ``aria-controls`` would name an id that does not exist. Same predicate
+        ``_panels_from_menu_triggers`` uses to build a panel.
+        """
+        return self.is_menu_trigger and bool(self.children)
 
 
 def _walk_rendered(tree: tuple[RenderedNavItem, ...]):
@@ -374,11 +386,44 @@ def _normalise_flyout_link(link: object, *, panel_key: str, index: int) -> dict[
     }
 
 
+# A panel key becomes the panel's DOM id (``bw-flyout-<key>``, the trigger's
+# aria-controls target), a data attribute value and a quoted JS string in the
+# template's x-show. Letter first, then letters, digits, hyphen and underscore:
+# no whitespace, quote or selector metacharacter can reach any of those sites.
+_FLYOUT_KEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
+
+
+def _check_flyout_key(key: str) -> str:
+    if not _FLYOUT_KEY_RE.match(key):
+        raise TemplateSyntaxError(
+            f"bw_flyout panel key {key!r} is not id-safe: it becomes the DOM id bw-flyout-<key>, so it "
+            "must start with a letter and contain only letters, digits, hyphens and underscores"
+        )
+    return key
+
+
 def _panels_from_mapping(panels: Mapping[object, object]) -> list[dict[str, Any]]:
-    """Turn a key -> links mapping into ordered panel dicts for the template."""
+    """Turn a key -> links mapping into ordered panel dicts for the template.
+
+    A value is either a sequence of link mappings, or a mapping
+    ``{"label": <accessible name>, "links": <sequence>}`` when the panel's
+    ``<nav>`` landmark needs a human name (icvoss/django-brickwork#791). With
+    no label the landmark falls back to the key, which is rarely prose.
+    """
     out: list[dict[str, Any]] = []
-    for key, links in panels.items():
-        panel_key = str(key)
+    for key, value in panels.items():
+        panel_key = _check_flyout_key(str(key))
+        label: object = ""
+        links = value
+        if isinstance(value, Mapping):
+            unknown = set(value) - {"label", "links"}
+            if unknown or "links" not in value:
+                raise TemplateSyntaxError(
+                    f"bw_flyout panels[{panel_key!r}] as a mapping takes exactly the keys label (optional) "
+                    f"and links (required), got {sorted(map(str, value))}"
+                )
+            label = value.get("label") or ""
+            links = value["links"]
         if isinstance(links, (str, bytes)) or not isinstance(links, Sequence):
             raise TemplateSyntaxError(
                 f"bw_flyout panels[{panel_key!r}] must be a sequence of link mappings, got {type(links).__name__}"
@@ -386,6 +431,7 @@ def _panels_from_mapping(panels: Mapping[object, object]) -> list[dict[str, Any]
         out.append(
             {
                 "key": panel_key,
+                "label": label,
                 "links": tuple(
                     _normalise_flyout_link(link, panel_key=panel_key, index=i) for i, link in enumerate(links)
                 ),
@@ -406,10 +452,11 @@ def _panels_from_menu_triggers(
 
     def walk(nodes: tuple[RenderedNavItem, ...]) -> None:
         for node in nodes:
-            if node.is_menu_trigger and node.children:
+            if node.has_panel:
                 out.append(
                     {
-                        "key": node.key,
+                        "key": _check_flyout_key(node.key),
+                        "label": node.label,
                         "links": tuple(
                             {
                                 "href": child.href or "#",
@@ -442,13 +489,20 @@ def bw_flyout(
 
     - ``panels``: a mapping of trigger key -> sequence of
       ``{href, label, badge?}`` link dicts (the host-prepared shape used by
-      ui_studio), or
+      ui_studio), or key -> ``{"label": ..., "links": [...]}`` to name the
+      panel's ``<nav>`` landmark, or
     - ``items``: the same NavItem tree as ``{% bw_nav_rail %}``; panels are
       derived from ``menu_trigger=True`` entries that have children.
 
     Passing both raises. Passing neither raises. Pair with
     ``{% bw_nav_rail %}`` buttons that emit ``data-bw-nav-menu-trigger``;
     ``bwNavFlyout`` (or host Alpine) toggles visibility and ``aria-expanded``.
+
+    Each panel is a labelled ``<nav id="bw-flyout-<key>">`` (the WAI-ARIA
+    disclosure navigation pattern, not a menu; icvoss/brickwork#289). Its
+    label is the trigger's ``NavItem.label`` in the ``items=`` form, and the
+    ``label`` entry of a panel mapping in the ``panels=`` form (falling back to
+    the key). A key that is not id-safe raises ``TemplateSyntaxError``.
     The no-JS floor is the drawer ``{% bw_nav %}`` tree, not this panel.
     """
     if panels is not None and items is not None:

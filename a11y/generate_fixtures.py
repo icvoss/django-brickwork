@@ -4989,6 +4989,76 @@ def render_command(theme: str) -> str:
     )
 
 
+# --- nav flyout keyboard fixture (icvoss/django-brickwork#791) ----------------
+#
+# nav-flyout-js-<theme>.html is the JS leg for the rail flyout's disclosure
+# keyboard model (icvoss/brickwork#289): the REAL {% bw_nav_rail %} trigger and
+# {% bw_flyout %} companion, booted with real Alpine + bwNavFlyout (_JS_BOOT),
+# on a page where the flyout root is rendered AFTER the rail and the main
+# content, as the docs prescribe ("once per page, away from the rail"), so the
+# Tab bridge between trigger and panel is genuinely load-bearing. A link
+# precedes the rail and the rail carries a link after its trigger, so Shift+Tab
+# off the trigger and Tab past the last panel link both have a real DOM
+# neighbour to land on. a11y/nav_flyout.spec.mjs drives it.
+
+_NAV_FLYOUT_PAGE = """<!doctype html>
+<html lang="en" data-theme="__THEME__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nav flyout (__THEME__)</title>
+__CSS__
+</head>
+<body class="bw-body">
+<a id="before-rail" href="#before-rail">Before the rail</a>
+<nav aria-label="Primary">
+__RAIL__
+</nav>
+<main>
+  <h1>Nav flyout</h1>
+  <a id="in-main" href="#in-main">A link in main</a>
+</main>
+__FLYOUT__
+__JS_BOOT__
+</body>
+</html>
+"""
+
+
+def render_nav_flyout_js(theme: str) -> str:
+    from django.template import Context, Template
+
+    from brickwork.models import NavItem
+
+    items = (
+        NavItem(key="fx-nf-home", label="Home", href="/", icon="home"),
+        NavItem(
+            key="fx-nf-channels",
+            label="Channels",
+            menu_trigger=True,
+            icon="folder",
+            children=(
+                NavItem(key="fx-nf-email", label="Email", href="/channels/email/"),
+                NavItem(key="fx-nf-sms", label="SMS", href="/channels/sms/"),
+                NavItem(key="fx-nf-push", label="Push", href="/channels/push/"),
+            ),
+        ),
+        NavItem(key="fx-nf-settings", label="Settings", href="/settings/", icon="settings"),
+    )
+    tags = "{% load brickwork_nav %}"
+    ctx = Context({"items": items})
+    rail = Template(tags + "{% bw_nav_rail items=items %}").render(ctx)
+    flyout = Template(tags + "{% bw_flyout items=items %}").render(ctx)
+    css = (ROOT / "src/brickwork/static/brickwork/dist/brickwork.css").read_text()
+    return (
+        _NAV_FLYOUT_PAGE.replace("__THEME__", theme)
+        .replace("__CSS__", f"<style>{css}</style>")
+        .replace("__RAIL__", rail)
+        .replace("__FLYOUT__", flyout)
+        .replace("__JS_BOOT__", _JS_BOOT)
+    )
+
+
 # --- @bwui 0.1.11 lockstep surfaces (banner, media_text, number_stepper, popover) ---
 #
 # lockstep-components-<theme>.html covers the four catalogue components that
@@ -5744,6 +5814,9 @@ def main() -> None:
         _emit(OUT / f"search-{theme}.html", render_search(theme), written)
         # command palette (#156): bw_command kit chrome beside bw_search floor
         _emit(OUT / f"command-{theme}.html", render_command(theme), written)
+        # nav flyout disclosure keyboard model (#791): real rail trigger + bw_flyout
+        # under real Alpine, driven by a11y/nav_flyout.spec.mjs
+        _emit(OUT / f"nav-flyout-js-{theme}.html", render_nav_flyout_js(theme), written)
         # @bwui 0.1.11 lockstep catalogue surfaces (#757): banner, media_text,
         # number_stepper, popover — none previously resolved by any fixture
         _emit(OUT / f"lockstep-components-{theme}.html", render_lockstep_components(theme), written)

@@ -175,8 +175,10 @@ test.describe("no-JS floor", () => {
 
     // Three-region app shell (#700/#701/#702): full-width topbar, sibling
     // icon rail (links + menu-trigger button seam), contextual sidebar.
-    // Flyout panel is not shipped; the trigger stays a real button with
-    // aria-haspopup. Menu-trigger children remain reachable in mobile_nav.
+    // This fixture renders no flyout panel; the trigger stays a real button,
+    // a disclosure control (aria-controls + aria-expanded, no aria-haspopup,
+    // icvoss/brickwork#289). Menu-trigger children remain reachable in
+    // mobile_nav.
     test(`regions shell exposes rail, sidebar and menu-trigger seam with JS disabled (${theme})`, async ({
       page,
     }) => {
@@ -184,9 +186,13 @@ test.describe("no-JS floor", () => {
       await expect(page.locator('.bw-app[data-layout="regions"]')).toHaveCount(1);
       await expect(page.locator(".bw-topbar")).toBeVisible();
       await expect(page.locator("#bw-rail a.bw-nav-rail__link").first()).toBeVisible();
-      await expect(page.locator("#bw-rail button.bw-nav-rail__trigger")).toHaveAttribute(
+      await expect(page.locator("#bw-rail button.bw-nav-rail__trigger")).not.toHaveAttribute(
         "aria-haspopup",
-        "menu",
+        /.*/,
+      );
+      await expect(page.locator("#bw-rail button.bw-nav-rail__trigger")).toHaveAttribute(
+        "aria-controls",
+        "bw-flyout-fx-ar-channels",
       );
       await expect(page.locator("#bw-rail button.bw-nav-rail__trigger")).toHaveAttribute(
         "aria-expanded",

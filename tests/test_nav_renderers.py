@@ -12,6 +12,8 @@ test at the bottom pins that no new class vocabulary leaks into it.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from django.template import Context, Template, TemplateSyntaxError
 from django.test import RequestFactory, override_settings
@@ -283,14 +285,25 @@ def test_rail_variant_and_conflicting_density_raises() -> None:
         )
 
 
-def test_rail_menu_trigger_renders_button_with_aria_haspopup() -> None:
-    # brickwork#702: menu triggers are buttons, not links; pair with {% bw_flyout %}
+def test_rail_menu_trigger_renders_a_disclosure_button_without_menu_semantics() -> None:
+    # brickwork#702: menu triggers are buttons, not links; pair with {% bw_flyout %}.
+    # icvoss/brickwork#289: the flyout is a disclosure (aria-controls +
+    # aria-expanded), so the trigger promises no menu.
     out = _render(
         "bw_nav_rail",
-        (NavItem(key="channels", label="Channels", menu_trigger=True, icon="folder"),),
+        (
+            NavItem(
+                key="channels",
+                label="Channels",
+                menu_trigger=True,
+                icon="folder",
+                children=(NavItem(key="email", label="Email", href="/channels/email/"),),
+            ),
+        ),
     )
     assert "<button" in out
-    assert 'aria-haspopup="menu"' in out
+    assert 'aria-controls="bw-flyout-channels"' in out
+    assert "aria-haspopup" not in out
     assert 'aria-expanded="false"' in out
     assert "bw-nav-rail__trigger" in out
     assert 'data-bw-nav-menu-trigger="channels"' in out
@@ -381,3 +394,101 @@ def test_bw_flyout_rejects_both_panels_and_items() -> None:
 def test_bw_flyout_requires_panels_or_items() -> None:
     with pytest.raises(TemplateSyntaxError, match="requires panels"):
         Template("{% load brickwork_nav %}{% bw_flyout %}").render(Context())
+
+
+def test_rail_childless_menu_trigger_has_no_aria_controls() -> None:
+    # icvoss/django-brickwork#791: bw_flyout builds a panel only for a trigger
+    # with children, so aria-controls on a childless trigger would name an id
+    # that does not exist.
+    out = _render(
+        "bw_nav_rail",
+        (NavItem(key="channels", label="Channels", menu_trigger=True, icon="folder"),),
+    )
+    assert "<button" in out
+    assert "aria-controls" not in out
+    assert "aria-haspopup" not in out
+    assert 'aria-expanded="false"' in out
+
+
+def test_rail_aria_controls_targets_the_id_the_flyout_renders() -> None:
+    child = NavItem(key="email", label="Email", href="/channels/email/")
+    parent = NavItem(key="channels", label="Channels", menu_trigger=True, children=(child,))
+    rail = _render("bw_nav_rail", (parent,))
+    flyout = _render("bw_flyout", (parent,))
+    assert 'aria-controls="bw-flyout-channels"' in rail
+    assert 'id="bw-flyout-channels"' in flyout
+
+
+# --- {% bw_flyout %}: disclosure navigation pattern (icvoss/brickwork#289) ---
+
+
+def test_bw_flyout_panel_is_a_labelled_nav_with_no_menu_roles() -> None:
+    out = Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
+        Context({"panels": {"channels": ({"href": "/channels/email/", "label": "Email"},)}})
+    )
+    assert re.search(r'<nav\s+class="bw-flyout__panel"', out)
+    assert 'id="bw-flyout-channels"' in out
+    assert 'aria-label="channels"' in out
+    assert "<a " in out
+    assert 'role="menu"' not in out
+    assert 'role="menuitem"' not in out
+    assert 'role="none"' not in out
+    assert "aria-haspopup" not in out
+
+
+def test_bw_flyout_panels_mapping_label_names_the_landmark() -> None:
+    out = Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
+        Context(
+            {
+                "panels": {
+                    "channels": {
+                        "label": "Channels",
+                        "links": ({"href": "/channels/email/", "label": "Email"},),
+                    }
+                }
+            }
+        )
+    )
+    assert 'aria-label="Channels"' in out
+    assert 'data-bw-flyout-panel="channels"' in out
+    assert 'href="/channels/email/"' in out
+
+
+def test_bw_flyout_menu_trigger_label_names_the_landmark_not_the_key() -> None:
+    child = NavItem(key="email", label="Email", href="/channels/email/")
+    parent = NavItem(key="chan-1", label="Customer channels", menu_trigger=True, children=(child,))
+    out = _render("bw_flyout", (parent,))
+    assert 'aria-label="Customer channels"' in out
+    assert 'aria-label="chan-1"' not in out
+    assert 'id="bw-flyout-chan-1"' in out
+
+
+def test_bw_flyout_childless_menu_trigger_builds_no_panel() -> None:
+    other = NavItem(key="a", label="A", menu_trigger=True, children=(NavItem(key="b", label="B", href="/b/"),))
+    bare = NavItem(key="bare", label="Bare", menu_trigger=True)
+    out = _render("bw_flyout", (bare, other))
+    assert 'id="bw-flyout-bare"' not in out
+    assert 'id="bw-flyout-a"' in out
+
+
+@pytest.mark.parametrize("key", ["has space", 'quo"te', "1st", "a.b", "a'b", ""])
+def test_bw_flyout_rejects_a_panel_key_that_is_not_id_safe(key: str) -> None:
+    with pytest.raises(TemplateSyntaxError, match="not id-safe"):
+        Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
+            Context({"panels": {key: ({"href": "/x/", "label": "X"},)}})
+        )
+
+
+def test_bw_flyout_rejects_an_id_unsafe_menu_trigger_key() -> None:
+    child = NavItem(key="email", label="Email", href="/channels/email/")
+    parent = NavItem(key="has space", label="Channels", menu_trigger=True, children=(child,))
+    with pytest.raises(TemplateSyntaxError, match="not id-safe"):
+        _render("bw_flyout", (parent,))
+
+
+def test_bw_flyout_rejects_a_malformed_panel_mapping() -> None:
+    for bad in ({"label": "Channels"}, {"links": (), "title": "x"}):
+        with pytest.raises(TemplateSyntaxError, match="label"):
+            Template("{% load brickwork_nav %}{% bw_flyout panels=panels %}").render(
+                Context({"panels": {"channels": bad}})
+            )
