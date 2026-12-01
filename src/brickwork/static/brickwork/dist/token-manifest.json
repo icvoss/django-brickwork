@@ -29,6 +29,12 @@
       "name": "--bw-color-danger"
     },
     {
+      "name": "--bw-color-danger-on-fg",
+      "authoredPerTheme": true,
+      "contrastPair": "--bw-color-danger",
+      "minContrast": 4.5
+    },
+    {
       "name": "--bw-color-warning"
     },
     {

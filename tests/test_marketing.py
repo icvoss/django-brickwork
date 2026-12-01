@@ -2380,7 +2380,8 @@ def test_beautiful_default_marketing_surfaces_have_fg_mix_edge_and_ambient() -> 
     assert "var(--bw-elevation-3)" in highlighted
     assert "var(--bw-elevation-ambient-3)" in highlighted
 
-    # Dist stays the published @bwui pin until the ambient token ships there.
+    # The shipped dist (@bwui 0.1.17) carries the ambient bridge too: the
+    # compiled rules must exist beside the source mirror's.
     dist = (_DIST / "brickwork.css").read_text(encoding="utf-8")
     assert ".bw-feature-grid>.bw-feature-card{" in dist.replace(" ", "")
     assert ".bw-testimonial{" in dist.replace(" ", "")
