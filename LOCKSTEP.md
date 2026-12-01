@@ -11,17 +11,19 @@ repository keeps a **release mirror** of source that still lives here, and
 mirrored files here and treat that as source: change the monorepo, then
 sync and, for tokens/CSS, publish `@bwui/*` and bump the pins below.
 
-## Shipped token and CSS artefacts (npm, 0.1.16 for django-brickwork 4.7.4)
+## Shipped token and CSS artefacts (npm, 0.1.17 for the next django-brickwork release)
 
 The wheel's `static/brickwork/dist/{tokens.css,tailwind-theme.css,tokens.js,token-manifest.json,brickwork.css}`
 are produced from published packages during `npm run build`. django-brickwork
-4.7.4 pins `@bwui` at 0.1.16, so pip consumers get forge chrome and nav section-fold styles plus the OQ-SZ-3 display icon
-ramp and wave-b density geometry that craft cut in that train.
+4.7.4 pinned `@bwui` at 0.1.16 (forge chrome, nav section-fold styles, the OQ-SZ-3 display icon
+ramp and wave-b density geometry). The 0.1.17 pin adds the nav flyout disclosure pattern
+(icvoss/brickwork#289), the CSS defect fixes (icvoss/brickwork#290, including
+`--bw-color-danger-on-fg`) and the component options (icvoss/brickwork#288).
 
 | Package | Pin | Dist files in the wheel |
 |---|---|---|
-| `@bwui/tokens` | `0.1.16` | `tokens.css`, `tailwind-theme.css`, `tokens.js`, `token-manifest.json` (copied) |
-| `@bwui/css` | `0.1.16` | `brickwork.css` (minified with lightningcss; includes index extras and document a11y from [icvoss/brickwork#11](https://github.com/icvoss/brickwork/issues/11), disclosure exit from 0.1.14, plus density / display-icon work from 0.1.15, forge chrome and `.bw-nav__section-fold` from 0.1.16) |
+| `@bwui/tokens` | `0.1.17` | `tokens.css`, `tailwind-theme.css`, `tokens.js`, `token-manifest.json` (copied) |
+| `@bwui/css` | `0.1.17` | `brickwork.css` (minified with lightningcss; includes index extras and document a11y from [icvoss/brickwork#11](https://github.com/icvoss/brickwork/issues/11), disclosure exit from 0.1.14, plus density / display-icon work from 0.1.15, forge chrome and `.bw-nav__section-fold` from 0.1.16, flyout disclosure, CSS defects and component options from 0.1.17) |
 
 Integrity: `src/brickwork/static/brickwork/dist/bwui-pin.json` records the
 installed versions. CI's frontend-build job runs `npm ci` then `npm run build`
