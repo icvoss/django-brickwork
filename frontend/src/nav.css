@@ -548,6 +548,20 @@
   flex-shrink: 0;
 }
 
+/* The rail glyph and external marker are bare icons, not the .bw-icon tile (brickwork#261). The
+ * global .bw-icon paints a raised surface and a radius; reset both here, at
+ * link-descendant specificity so the later wave-e .bw-icon rule cannot win. */
+.bw-nav-rail__link .bw-nav-rail__icon,
+.bw-nav-rail__link .bw-nav-rail__external {
+  background: transparent;
+  border-radius: 0;
+}
+/* The glyph takes the link ink; the external marker keeps its own muted
+ * resting colour and inherits only on hover and active (rules above). */
+.bw-nav-rail__link .bw-nav-rail__icon {
+  color: inherit;
+}
+
 .bw-nav-rail__list--icons .bw-nav-rail__label,
 .bw-nav-rail__list--icons .bw-nav-rail__external {
   position: absolute;
@@ -561,8 +575,14 @@
   border: 0;
 }
 
+/* Expand while the pointer or focus is anywhere in the rail region (the whole
+ * resting-width column, not only the list's own box, brickwork#259). The bare
+ * list selectors keep the two-tier sidebar layout, which has no .bw-rail,
+ * expanding as before. */
 .bw-nav-rail__list--icons:hover,
-.bw-nav-rail__list--icons:focus-within {
+.bw-nav-rail__list--icons:focus-within,
+.bw-rail:hover .bw-nav-rail__list--icons,
+.bw-rail:focus-within .bw-nav-rail__list--icons {
   inline-size: var(--bw-density-rail-width-expanded);
   min-inline-size: var(--bw-density-rail-width-expanded);
 }
@@ -570,7 +590,11 @@
 .bw-nav-rail__list--icons:hover .bw-nav-rail__label,
 .bw-nav-rail__list--icons:focus-within .bw-nav-rail__label,
 .bw-nav-rail__list--icons:hover .bw-nav-rail__external,
-.bw-nav-rail__list--icons:focus-within .bw-nav-rail__external {
+.bw-nav-rail__list--icons:focus-within .bw-nav-rail__external,
+.bw-rail:hover .bw-nav-rail__list--icons .bw-nav-rail__label,
+.bw-rail:focus-within .bw-nav-rail__list--icons .bw-nav-rail__label,
+.bw-rail:hover .bw-nav-rail__list--icons .bw-nav-rail__external,
+.bw-rail:focus-within .bw-nav-rail__list--icons .bw-nav-rail__external {
   position: static;
   inline-size: auto;
   block-size: auto;
@@ -578,6 +602,23 @@
   overflow: visible;
   clip-path: none;
   white-space: normal;
+}
+
+/* Regions mode: the expanded rail overlays the sidebar and workspace instead
+ * of widening the grid track (brickwork#259, #260). --bw-shell-rail-track
+ * stays at the resting width, so the page never reflows. Only the .bw-rail box
+ * widens: a grid item with an explicit inline-size overflows its fixed track
+ * sideways (regions mode sets .bw-rail to overflow: visible), and sits above
+ * the later sidebar and workspace columns at the overlay layer with its own
+ * surface. .bw-rail__nav stays the vertical scroller, so a long rail on a short
+ * viewport remains reachable. Scoped to the icons list; the labelled rail
+ * keeps its width. */
+.bw-app[data-layout="regions"] .bw-rail:has(.bw-nav-rail__list--icons):hover,
+.bw-app[data-layout="regions"] .bw-rail:has(.bw-nav-rail__list--icons):focus-within {
+  inline-size: var(--bw-density-rail-width-expanded);
+  position: relative;
+  z-index: var(--bw-z-overlay);
+  box-shadow: var(--bw-elevation-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

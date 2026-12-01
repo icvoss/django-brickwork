@@ -12,7 +12,18 @@ brickwork does not validate URL schemes and callers passing user-supplied
 URLs must validate them first. DEBUG: `{% bw_require body=body %}` always, and
 `{% bw_require heading=heading %}` when size is not "sm"
 (icvoss/django-brickwork#482); production emits nothing. Optional: variant ("no_data" default or "no_results"),
-icon (registry name), action_href, action_label.
+icon (registry name), action_href, action_label, secondary_action_href,
+secondary_action_label.
+  secondary_action_href + secondary_action_label (icvoss/brickwork#269): a
+        second action beside the primary, rendered only when BOTH are supplied
+        AND the primary pair is present too (a secondary alone renders
+        nothing). The pair is wrapped in <div class="bw-empty-state__actions">
+        only when a secondary is rendered; with no secondary supplied the
+        output is byte-identical to before the option existed. It mirrors the
+        primary per size: a bw-btn--secondary at md, a plain
+        bw-empty-state__action-link at sm. Same trust boundary as action_href.
+        There is no bw_empty_state tag: this is an include-only
+        component, so the keys are plain include context.
   variant ("no_data" | "no_results", default "no_data"): emitted as
         data-variant through {% bw_attr ... allow= %} (ADR-097). An absent
         value defaults to "no_data"; an unrecognised value omits the
@@ -101,12 +112,19 @@ Appearance (Beat Phase C, icvoss/django-brickwork#543):
   {% if size != "sm" or heading %}<{% if size == "sm" %}p{% else %}h2{% endif %} class="bw-empty-state__heading">{% block heading %}{{ heading }}{% endblock %}</{% if size == "sm" %}p{% else %}h2{% endif %}>{% endif %}
   <p class="bw-empty-state__body">{% block body %}{{ body }}{% endblock %}</p>
   {% block action %}
-  {% if action_href and action_label %}
+  {% if action_href and action_label %}{% if secondary_action_href and secondary_action_label %}
+  <div class="bw-empty-state__actions">{% endif %}
     {% if size == "sm" %}
     <a class="bw-empty-state__action-link" {% bw_attr "href" action_href %}>{{ action_label }}</a>
     {% else %}
     <a class="bw-btn bw-btn--primary bw-btn--size-md" {% bw_attr "href" action_href %}>{{ action_label }}</a>
+    {% endif %}{% if secondary_action_href and secondary_action_label %}
+    {% if size == "sm" %}
+    <a class="bw-empty-state__action-link" {% bw_attr "href" secondary_action_href %}>{{ secondary_action_label }}</a>
+    {% else %}
+    <a class="bw-btn bw-btn--secondary bw-btn--size-md" {% bw_attr "href" secondary_action_href %}>{{ secondary_action_label }}</a>
     {% endif %}
+  </div>{% endif %}
   {% endif %}
   {% endblock %}
 </div>

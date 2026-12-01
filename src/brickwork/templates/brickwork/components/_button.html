@@ -12,6 +12,20 @@ form with several submits can tell the server which one was pressed:
 read server-side as request.POST["bulk_action"]. bw_button rejects name/value
 alongside href rather than dropping them silently.
 
+form_id (icvoss/brickwork#263; the bw_button tag argument is pending
+icvoss/django-brickwork#777; until it lands the tag does not forward it) rides on the
+<button> branch only and renders the HTML `form` attribute, so a button that
+sits outside its <form> in the DOM (a page-header Save, a modal footer) still
+submits it, once the tag forwards it:
+
+  {% bw_button label="Save" type="submit" form_id="profile-form" %}
+
+The context key is form_id, never `form`: an include inherits the parent
+context, where `form` is conventionally a Django Form. The value is emitted
+through {% bw_attr %}, so it is escaped and an absent or empty form_id emits
+nothing (not even whitespace), leaving the default output byte-identical. The <a> and the disabled
+<span> branches never render it.
+
 btn_inner (private partial, dedup only, no consumer contract): the icon/
 spinner/label block is identical on all three root branches (the <a>, the
 disabled <span> from brickwork#135, and the <button>), so it is written once
@@ -77,7 +91,7 @@ unchanged, and aria-disabled keeps the state announced.
 {% endif %}
 {% else %}
 <button class="bw-btn bw-btn--{{ variant }} bw-btn--size-{{ size }}{% if icon_only %} bw-btn--icon-only{% endif %}{% if fit == "fill" %} bw-btn--fit-fill{% endif %}"
-        type="{{ type }}"{% if name %} name="{{ name }}"{% endif %}{% if value %} value="{{ value }}"{% endif %}
+        type="{{ type }}"{% if name %} name="{{ name }}"{% endif %}{% if value %} value="{{ value }}"{% endif %}{% if form_id %} {% bw_attr "form" form_id %}{% endif %}
         {% bw_attr "aria-label" aria_label %}
         {% if disabled %}disabled{% endif %}
         {% if loading %}aria-busy="true" disabled{% endif %}>

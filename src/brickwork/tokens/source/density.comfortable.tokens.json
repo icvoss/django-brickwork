@@ -29,7 +29,7 @@
     },
     "rail-width": {
       "$value": "3.25rem",
-      "$description": "Capability rail resting width for layout=regions and bw_nav_rail density=icons (brickwork#700/#701). 3.25rem = 52px."
+      "$description": "Capability rail resting width for layout=regions and bw_nav_rail variant=\"icons\" (brickwork#700/#701). 3.25rem = 52px."
     },
     "rail-width-expanded": {
       "$value": "13.75rem",
