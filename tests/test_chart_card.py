@@ -328,14 +328,12 @@ def test_no_legend_position_emits_no_modifier_class() -> None:
     assert "bw-chart-card--legend-" not in root_attrs
 
 
-def test_unrecognised_legend_position_emits_no_modifier_class() -> None:
-    # After icvoss/django-brickwork#481's closed-vocabulary constrain, an
-    # unrecognised legend_position no longer reaches the class attribute.
-    # Only bottom/side emit modifiers; anything else keeps the base layout.
-    out = _card(legend_position="diagonal")
-    root_attrs = _attrs_of(out, "bw-chart-card")
-    assert "bw-chart-card--legend-diagonal" not in root_attrs
-    assert "bw-chart-card--legend-" not in root_attrs
+def test_unrecognised_legend_position_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): legend_position is validated by the
+    # template itself, so an unrecognised value raises rather than being
+    # dropped from the class attribute (supersedes #481's silent constrain).
+    with pytest.raises(TemplateSyntaxError, match="legend_position="):
+        _card(legend_position="diagonal")
 
 
 # --- reservation: min_height/aspect_ratio reach the rendered element -------

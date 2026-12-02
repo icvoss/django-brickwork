@@ -27,6 +27,7 @@ from pathlib import Path
 
 import pytest
 from django.template import Context, Template
+from django.template.exceptions import TemplateSyntaxError
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
@@ -581,19 +582,15 @@ def test_hero_media_placement_is_css_only_and_adds_no_markup() -> None:
     assert strip_classes(below) == strip_classes(behind) == strip_classes(beside) == strip_classes(above)
 
 
-def test_hero_media_placement_unrecognised_value_falls_back_to_default() -> None:
-    # _hero.html is include-consumed (no tag), so an unrecognised value
-    # cannot raise (BR-BW-OPT-002); the CSS-contract test in
-    # test_option_vocabularies.py is the enforcement for documented values,
-    # and this pins the fallback behaviour for an undocumented one.
-    html = _include(
-        "brickwork_marketing/components/_hero.html",
-        heading="Ship faster",
-        media_placement="sideways",
-    )
-    assert "bw-hero--media-behind" not in html
-    assert "bw-hero--media-beside" not in html
-    assert "bw-hero--media-above" not in html
+def test_hero_media_placement_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="media_placement="):
+        _include(
+            "brickwork_marketing/components/_hero.html",
+            heading="Ship faster",
+            media_placement="sideways",
+        )
 
 
 # --- components/_hero.html: flat CTA kwargs (#98) ---------------------------
@@ -791,16 +788,16 @@ def test_hero_eyebrow_marker_rule_without_eyebrow_emits_nothing() -> None:
     assert "bw-hero__eyebrow--rule" not in html
 
 
-def test_hero_eyebrow_marker_unrecognised_value_falls_back_to_default() -> None:
-    # Include-consumed: unrecognised values cannot raise (BR-BW-OPT-002).
-    html = _include(
-        "brickwork_marketing/components/_hero.html",
-        eyebrow="Invoicing",
-        heading="Ship faster",
-        eyebrow_marker="dot",
-    )
-    assert "bw-hero__eyebrow--rule" not in html
-    assert 'class="bw-hero__eyebrow"' in html
+def test_hero_eyebrow_marker_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="eyebrow_marker="):
+        _include(
+            "brickwork_marketing/components/_hero.html",
+            eyebrow="Invoicing",
+            heading="Ship faster",
+            eyebrow_marker="dot",
+        )
 
 
 def test_hero_eyebrow_marker_composes_with_media_placement_and_decoration() -> None:
@@ -975,15 +972,16 @@ def test_hero_eyebrow_tone_sentence_composes_with_eyebrow_marker_rule() -> None:
     assert "bw-hero__eyebrow--sentence" in html
 
 
-def test_hero_eyebrow_tone_unrecognised_value_falls_back_to_default() -> None:
-    html = _include(
-        "brickwork_marketing/components/_hero.html",
-        heading="Ship faster",
-        eyebrow="New",
-        eyebrow_tone="loud",
-    )
-    assert "bw-hero__eyebrow--sentence" not in html
-    assert 'class="bw-hero__eyebrow"' in html
+def test_hero_eyebrow_tone_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="eyebrow_tone="):
+        _include(
+            "brickwork_marketing/components/_hero.html",
+            heading="Ship faster",
+            eyebrow="New",
+            eyebrow_tone="loud",
+        )
 
 
 def test_hero_media_shape_omitted_emits_no_modifier_class() -> None:
@@ -1023,14 +1021,16 @@ def test_hero_media_shape_default_is_byte_identical_to_omitted() -> None:
     assert "bw-hero--media-circle" not in explicit
 
 
-def test_hero_media_shape_unrecognised_value_falls_back_to_default() -> None:
-    html = _include(
-        "brickwork_marketing/components/_hero.html",
-        heading="Ship faster",
-        media=mark_safe("<img src='/hero.png' alt=''>"),  # noqa: S308 (test-authored trusted markup)
-        media_shape="square",
-    )
-    assert "bw-hero--media-circle" not in html
+def test_hero_media_shape_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="media_shape="):
+        _include(
+            "brickwork_marketing/components/_hero.html",
+            heading="Ship faster",
+            media=mark_safe("<img src='/hero.png' alt=''>"),  # noqa: S308 (test-authored trusted markup)
+            media_shape="square",
+        )
 
 
 def test_hero_align_start_actions_have_a_css_rule() -> None:
@@ -1285,14 +1285,15 @@ def test_feature_grid_variant_cards_is_explicitly_the_same_as_omitted() -> None:
     assert omitted == explicit
 
 
-def test_feature_grid_invalid_variant_falls_back_to_default() -> None:
-    html = _include(
-        "brickwork_marketing/components/_feature_grid.html",
-        items=[{"heading": "One", "body": "Body"}],
-        variant="mosaic",
-    )
-    assert "bw-feature-grid--bordered" not in html
-    assert "bw-feature-grid--mosaic" not in html
+def test_feature_grid_invalid_variant_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="variant="):
+        _include(
+            "brickwork_marketing/components/_feature_grid.html",
+            items=[{"heading": "One", "body": "Body"}],
+            variant="mosaic",
+        )
 
 
 # --- components/_pricing_tier.html -----------------------------------------
@@ -1555,9 +1556,11 @@ def test_cta_width_is_css_only_and_adds_no_markup() -> None:
     assert bleed.replace(" bw-cta--bleed", "") == contained
 
 
-def test_cta_width_unrecognised_value_falls_back_to_default() -> None:
-    html = _include("brickwork_marketing/components/_cta.html", heading="Ready?", width="nonsense")
-    assert "bw-cta--bleed" not in html
+def test_cta_width_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="width="):
+        _include("brickwork_marketing/components/_cta.html", heading="Ready?", width="nonsense")
 
 
 # --- components/_cta.html: align (icvoss/django-brickwork#697) ---------------
@@ -1600,9 +1603,11 @@ def test_cta_align_is_css_only_and_adds_no_markup() -> None:
     assert start.replace(" bw-cta--align-start", "") == contained
 
 
-def test_cta_align_unrecognised_value_falls_back_to_default() -> None:
-    html = _include("brickwork_marketing/components/_cta.html", heading="Ready?", align="nonsense")
-    assert "bw-cta--align-start" not in html
+def test_cta_align_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="align="):
+        _include("brickwork_marketing/components/_cta.html", heading="Ready?", align="nonsense")
 
 
 def test_cta_align_start_has_a_css_rule() -> None:
@@ -1981,14 +1986,16 @@ def test_stat_band_align_is_css_only_and_adds_no_markup() -> None:
     assert start.replace(" bw-stat-band-section--align-start", "") == centered
 
 
-def test_stat_band_align_unrecognised_value_falls_back_to_default() -> None:
-    html = _include(
-        "brickwork_marketing/components/_stat_band.html",
-        heading="By the numbers",
-        stats=[{"value": "99.9%", "label": "Uptime"}],
-        align="nonsense",
-    )
-    assert "bw-stat-band-section--align-start" not in html
+def test_stat_band_align_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="align="):
+        _include(
+            "brickwork_marketing/components/_stat_band.html",
+            heading="By the numbers",
+            stats=[{"value": "99.9%", "label": "Uptime"}],
+            align="nonsense",
+        )
 
 
 def test_stat_band_align_start_has_a_css_rule() -> None:
@@ -2010,9 +2017,11 @@ def test_stat_chrome_plain_emits_its_modifier_class() -> None:
     assert "bw-stat--chrome-plain" in html
 
 
-def test_stat_chrome_unrecognised_value_falls_back_to_default() -> None:
-    html = _include("brickwork/components/_stat.html", label="Uptime", value="99.9%", chrome="nonsense")
-    assert "bw-stat--chrome-plain" not in html
+def test_stat_chrome_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="chrome="):
+        _include("brickwork/components/_stat.html", label="Uptime", value="99.9%", chrome="nonsense")
 
 
 def test_stat_chrome_plain_has_a_css_rule() -> None:
@@ -2416,14 +2425,15 @@ def test_hero_atmosphere_soft_stage_emits_modifier_and_decorative_layer() -> Non
     assert '<div class="bw-stage" aria-hidden="true"></div>' in html
 
 
-def test_hero_atmosphere_unrecognised_value_falls_back_to_default() -> None:
-    html = _include(
-        "brickwork_marketing/components/_hero.html",
-        heading="Ship faster",
-        atmosphere="dark-wall",
-    )
-    assert "bw-hero--atmosphere-soft-stage" not in html
-    assert "bw-stage" not in html
+def test_hero_atmosphere_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="atmosphere="):
+        _include(
+            "brickwork_marketing/components/_hero.html",
+            heading="Ship faster",
+            atmosphere="dark-wall",
+        )
 
 
 def test_section_empty_output_is_byte_identical_to_pre_atmosphere_skeleton() -> None:
@@ -2449,10 +2459,11 @@ def test_section_atmosphere_soft_stage_emits_modifier_and_decorative_layer() -> 
     assert '<div class="bw-stage" aria-hidden="true"></div>' in html
 
 
-def test_section_atmosphere_unrecognised_value_falls_back_to_default() -> None:
-    html = _include("brickwork_marketing/components/_section.html", atmosphere="photographic")
-    assert "bw-section--atmosphere-soft-stage" not in html
-    assert "bw-stage" not in html
+def test_section_atmosphere_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="atmosphere="):
+        _include("brickwork_marketing/components/_section.html", atmosphere="photographic")
 
 
 def test_hero_soft_stage_composes_with_media_placement_behind() -> None:
@@ -2515,13 +2526,15 @@ def test_hero_width_bleed_emits_its_modifier_class() -> None:
     assert "bw-hero--bleed" in html
 
 
-def test_hero_width_unrecognised_value_falls_back_to_contained() -> None:
-    html = _include(
-        "brickwork_marketing/components/_hero.html",
-        heading="Ship faster",
-        width="full",
-    )
-    assert "bw-hero--bleed" not in html
+def test_hero_width_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="width="):
+        _include(
+            "brickwork_marketing/components/_hero.html",
+            heading="Ship faster",
+            width="full",
+        )
 
 
 def test_hero_width_is_css_only_and_adds_no_markup() -> None:
@@ -2701,13 +2714,15 @@ def test_hero_reveal_enter_emits_modifier_class() -> None:
     assert "bw-hero--reveal-enter" in html
 
 
-def test_hero_reveal_unrecognised_value_falls_back_to_default() -> None:
-    html = _include(
-        "brickwork_marketing/components/_hero.html",
-        heading="Ship faster",
-        reveal="slide",
-    )
-    assert "bw-hero--reveal-enter" not in html
+def test_hero_reveal_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="reveal="):
+        _include(
+            "brickwork_marketing/components/_hero.html",
+            heading="Ship faster",
+            reveal="slide",
+        )
 
 
 def test_section_reveal_omitted_is_byte_identical_to_no_reveal() -> None:
@@ -2722,9 +2737,11 @@ def test_section_reveal_enter_emits_modifier_class() -> None:
     assert "bw-section--reveal-enter" in html
 
 
-def test_section_reveal_unrecognised_value_falls_back_to_default() -> None:
-    html = _include("brickwork_marketing/components/_section.html", reveal="fade")
-    assert "bw-section--reveal-enter" not in html
+def test_section_reveal_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates this closed option itself,
+    # so an unrecognised value raises instead of falling back.
+    with pytest.raises(TemplateSyntaxError, match="reveal="):
+        _include("brickwork_marketing/components/_section.html", reveal="fade")
 
 
 def test_reveal_css_references_only_motion_tokens_for_timing() -> None:

@@ -1294,6 +1294,21 @@ for _component, _option, _value, _css_class in _VOCABULARIES:
             )
         )
         continue
+    if _component == "_cta":
+        # width and align are both closed options on the CTA band and share the
+        # spelling "start"/"bleed" only across axes. Since @bwui 0.1.18 the
+        # template validates itself, so binding every value as width= raises.
+        # Pass the real option name.
+        _COMPONENT_RENDERS[f"{_component} {_option}={_value!r} (vocabulary)"] = lambda option=_option, value=_value: (
+            _include(
+                "brickwork_marketing/components/_cta.html",
+                heading="Ready to get paid faster?",
+                primary_cta_label="Start free trial",
+                primary_cta_href="/signup/",
+                **{option: value},
+            )
+        )
+        continue
     if _component == "_slide_over":
         # size / placement / header_recipe / footer_recipe share value
         # spellings (md, end, muted, actions). Binding every non-size value

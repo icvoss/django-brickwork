@@ -7,7 +7,9 @@ and the 4.0.0 removal of deprecated title/description/empty_state_action fills.
 
 from __future__ import annotations
 
+import pytest
 from django.template import Context, Template
+from django.template.exceptions import TemplateSyntaxError
 from django.template.loader import render_to_string
 
 
@@ -238,28 +240,14 @@ def _on_star_attrs(html: str) -> list[tuple[str, str]]:
 
 def test_variant_mark_safed_payload_cannot_break_out_of_the_class_attribute() -> None:
     # The exact repro from icvoss/django-brickwork#391: a mark_safe'd variant
-    # closing an attribute quote and landing a live handler. Now routed through
-    # bw_attr allow=, which omits the attribute when the value is outside the
-    # closed vocabulary.
+    # closing an attribute quote and landing a live handler. @bwui 0.1.18
+    # (icvoss/brickwork#320): the template validates variant itself through
+    # {% bw_options %}, so the payload is refused before any markup is produced.
     from django.utils.safestring import mark_safe
 
     attack = mark_safe('a" onclick="alert(1)')
-    out = _render(variant=attack)
-
-    # Non-vacuity guard (ADR-084 section 7, #391's own recorded trap): a
-    # probe that never reached the render passes "no handler found" for
-    # free, proving nothing. The payload's marker text must actually be
-    # checked for presence, and the control test below proves the same
-    # payload DOES reach an unconstrained interpolation, so "not reached"
-    # here is evidence allow= rejected the value, not that the probe is inert.
-    reached = "alert(1)" in out
-    assert not reached, (
-        "the payload's own text landed in the rendered output, which means "
-        "variant reached attribute position unconstrained; _empty_state.html "
-        "must route variant through {% bw_attr ... allow= %}"
-    )
-    assert _on_star_attrs(out) == []
-    assert "data-variant" not in out
+    with pytest.raises(TemplateSyntaxError, match="variant="):
+        _render(variant=attack)
 
 
 def test_variant_control_known_bad_inline_payload_is_detected_by_the_parser() -> None:
@@ -279,12 +267,11 @@ def test_variant_control_known_bad_inline_payload_is_detected_by_the_parser() ->
     assert _on_star_attrs(control_html) == [("div", "onclick")]
 
 
-def test_variant_unrecognised_value_omits_data_variant() -> None:
-    # ADR-097 allow= semantics: an unrecognised value omits the attribute
-    # entirely rather than falling back to a guessed default.
-    out = _render(variant="not-a-real-variant")
-    assert "data-variant" not in out
-    assert "not-a-real-variant" not in out
+def test_variant_unrecognised_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): an unrecognised value raises rather
+    # than omitting data-variant.
+    with pytest.raises(TemplateSyntaxError, match="variant="):
+        _render(variant="not-a-real-variant")
 
 
 def test_variant_no_results_still_emits_its_own_literal_unchanged() -> None:

@@ -10,7 +10,9 @@ grouping rides the native <details name> attribute (CBH-016).
 
 from __future__ import annotations
 
+import pytest
 from django.template import Context, Template, engines
+from django.template.exceptions import TemplateSyntaxError
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
@@ -170,17 +172,13 @@ def _on_star_attrs(html: str) -> list[tuple[str, str]]:
 
 
 def test_variant_mark_safed_payload_cannot_break_out_of_the_class_attribute() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates variant itself,
+    # so the payload is refused before any markup is produced.
     attack = mark_safe('a" onclick="alert(1)')
-    out = _render(variant=attack)
-    assert "alert(1)" not in out
-    assert _on_star_attrs(out) == []
-    # allow= omits the whole class attribute for an out-of-vocab value
-    assert "bw-disclosure--" not in out
-    assert 'class="' not in _details_tag(out)
+    with pytest.raises(TemplateSyntaxError, match="variant="):
+        _render(variant=attack)
 
 
-def test_variant_unrecognised_value_omits_class() -> None:
-    out = _render(variant="not-a-real-variant")
-    assert "bw-disclosure--not-a-real-variant" not in out
-    assert "not-a-real-variant" not in out
-    assert 'class="' not in _details_tag(out)
+def test_variant_unrecognised_value_raises_template_syntax_error() -> None:
+    with pytest.raises(TemplateSyntaxError, match="variant="):
+        _render(variant="not-a-real-variant")
