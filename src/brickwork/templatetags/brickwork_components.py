@@ -25,7 +25,22 @@ from django.utils.html import conditional_escape, escape, format_html
 from django.utils.safestring import SafeData, SafeString, mark_safe
 from django.utils.translation import gettext
 
-from brickwork.appearance import AVATAR_SIZES, BUTTON_SIZES, GAUGE_SIZES, validate_options
+from brickwork.appearance import (
+    ALERT_VARIANTS,
+    AVATAR_SIZES,
+    BADGE_VARIANTS,
+    BUTTON_FITS,
+    BUTTON_SIZES,
+    BUTTON_TYPES,
+    BUTTON_VARIANTS,
+    CHART_DATA_TABLE_MODES,
+    GAUGE_SIZES,
+    GAUGE_THRESHOLD_TOKENS,
+    PLACEMENTS,
+    SKELETON_VARIANTS,
+    SPARKLINE_TONES,
+    validate_options,
+)
 
 register = template.Library()
 
@@ -49,17 +64,18 @@ def list_item(sequence, index):
         return ""
 
 
-_BUTTON_VARIANTS = {"primary", "secondary", "ghost", "danger"}
-# ADR-126 section 3: width is a closed choice. "auto" sizes to the content and
-# emits no class; "fill" takes the width of the container (bw-btn--fit-fill).
-_BUTTON_FITS = {"auto", "fill"}
-_ALERT_VARIANTS = {"info", "success", "warning", "danger"}
-_SKELETON_VARIANTS = {"text", "title", "row", "block"}
+# The button, alert and badge closed sets live in brickwork.appearance
+# (COMPONENT_OPTIONS), shared with their render targets (icvoss/django-brickwork#800).
+_BUTTON_VARIANTS = BUTTON_VARIANTS
+_BUTTON_FITS = BUTTON_FITS
+_BUTTON_TYPES = BUTTON_TYPES
+_ALERT_VARIANTS = ALERT_VARIANTS
+_SKELETON_VARIANTS = SKELETON_VARIANTS
 # ADR-060 rule 2: bw_badge was the one tag with a documented closed set and no
 # enforcement, so a typo emitted a .bw-badge--<typo> class that does not exist
 # and failed silently. brickworkui.com shipped variant="error" against it for
 # exactly that reason.
-_BADGE_VARIANTS = {"neutral", "outline", "info", "success", "warning", "danger"}
+_BADGE_VARIANTS = BADGE_VARIANTS
 _DATA_ATTRIBUTE_NAME_RE = re.compile(r"^data-[a-z][a-z0-9_.:-]*$")
 
 
@@ -521,6 +537,8 @@ def bw_button(
         raise TemplateSyntaxError(f"bw_button size must be one of {sorted(BUTTON_SIZES)}, got {size!r}")
     if fit not in _BUTTON_FITS:
         raise TemplateSyntaxError(f"bw_button fit must be one of {sorted(_BUTTON_FITS)}, got {fit!r}")
+    if type not in _BUTTON_TYPES:
+        raise TemplateSyntaxError(f"bw_button type must be one of {sorted(_BUTTON_TYPES)}, got {type!r}")
     if fit == "fill" and icon_only:
         raise TemplateSyntaxError(
             'bw_button fit="fill" cannot be combined with icon_only=True: an icon-only '
@@ -881,7 +899,7 @@ def bw_command(
 
 
 _VERSION_STATUSES = frozenset({"", "latest", "deprecated"})
-_VERSION_SWITCH_PLACEMENTS = frozenset({"start", "end"})
+_VERSION_SWITCH_PLACEMENTS = PLACEMENTS
 
 
 @dataclass(frozen=True)
@@ -1306,7 +1324,7 @@ def _shape_ranked_list_row(raw: Mapping, *, amount: Decimal, denominator: Decima
 # and .bw-ranked-list__bar__before both key off --bw-color-accent), so this
 # component ships no new colour token at all (colour tokens are semantic-tier
 # and per-theme-authored; this closed set already exists in both themes).
-_GAUGE_THRESHOLD_TOKENS = {"accent", "success", "warning", "danger"}
+_GAUGE_THRESHOLD_TOKENS = GAUGE_THRESHOLD_TOKENS
 # A full circle's centre-to-edge angle in a 0-100 viewBox: r=40 leaves enough
 # margin inside a 100x100 box for the stroke width without clipping (VIZ-010
 # sizes only change the box's rendered diameter via CSS, never this radius,
@@ -2123,7 +2141,7 @@ def bw_chart_mount(
 # earlier check makes an interpolation harmless is exactly the analysis that
 # fails silently when someone later widens the set, moves the check, or copies
 # the interpolation to a site with no check at all.
-_CHART_DATA_TABLE_MODES = frozenset({"hidden", "toggle", "visible"})
+_CHART_DATA_TABLE_MODES = CHART_DATA_TABLE_MODES
 
 
 @register.simple_tag
@@ -2545,7 +2563,7 @@ def bw_ranked_list(
     }
 
 
-_SPARKLINE_TONES = {"neutral", "trend"}
+_SPARKLINE_TONES = SPARKLINE_TONES
 # Beyond a few hundred points a sparkline path has more vertices than pixels;
 # cap here rather than silently shipping six-figure path strings (icvoss/django-brickwork#333).
 _SPARKLINE_MAX_POINTS = 400

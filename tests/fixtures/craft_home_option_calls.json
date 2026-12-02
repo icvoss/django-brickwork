@@ -1,0 +1,631 @@
+{
+  "source": {
+    "repo": "icvoss/brickwork",
+    "branch": "fix/render-target-validation",
+    "commit": "4a777580198e3753a8fffc5684fb7c62c057836e",
+    "templates_dir": "django/templates",
+    "option_calls_added_in": "7f0a75eca2ec421614c8cf925db9b5d68a544ef8",
+    "note": "calls: every (template, axis) validated through {% bw_options component=<own path> %} in that tree. Values: the closed set each template header documents (empty-string members omitted, they mean omitted). Regenerate the pairs with scripts/refresh_craft_home_option_calls.py when vendoring a new icvoss/brickwork release; the values are read from the headers by hand."
+  },
+  "calls": {
+    "brickwork/components/_account_menu.html": {
+      "placement": [
+        "end",
+        "start"
+      ]
+    },
+    "brickwork/components/_alert.html": {
+      "variant": [
+        "danger",
+        "info",
+        "success",
+        "warning"
+      ]
+    },
+    "brickwork/components/_avatar.html": {
+      "shape": [
+        "circle",
+        "square"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ]
+    },
+    "brickwork/components/_badge.html": {
+      "size": [
+        "md",
+        "sm"
+      ],
+      "variant": [
+        "danger",
+        "info",
+        "neutral",
+        "outline",
+        "success",
+        "warning"
+      ]
+    },
+    "brickwork/components/_banner.html": {
+      "edge": [
+        "bottom",
+        "top"
+      ],
+      "variant": [
+        "danger",
+        "info",
+        "neutral",
+        "success",
+        "warning"
+      ]
+    },
+    "brickwork/components/_button.html": {
+      "fit": [
+        "auto",
+        "fill"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm",
+        "xl",
+        "xs"
+      ],
+      "variant": [
+        "danger",
+        "ghost",
+        "primary",
+        "secondary"
+      ]
+    },
+    "brickwork/components/_button_group.html": {
+      "button_variant": [
+        "danger",
+        "ghost",
+        "primary",
+        "secondary"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "variant": [
+        "attached",
+        "segmented"
+      ]
+    },
+    "brickwork/components/_callout.html": {
+      "variant": [
+        "danger",
+        "info",
+        "neutral",
+        "note",
+        "success",
+        "warning"
+      ]
+    },
+    "brickwork/components/_card.html": {
+      "elevation": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "footer_recipe": [
+        "actions",
+        "muted",
+        "none",
+        "plain"
+      ],
+      "header_recipe": [
+        "accent",
+        "bordered",
+        "inverse",
+        "muted",
+        "none",
+        "plain"
+      ],
+      "media_recipe": [
+        "bleed",
+        "icon",
+        "inset",
+        "none"
+      ],
+      "radius": [
+        "default",
+        "lg",
+        "none",
+        "sm",
+        "xl"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "surface": [
+        "default",
+        "inverse",
+        "muted",
+        "raised",
+        "tint"
+      ]
+    },
+    "brickwork/components/_chart_card.html": {
+      "legend_position": [
+        "bottom",
+        "side",
+        "top"
+      ]
+    },
+    "brickwork/components/_chart_data_table.html": {
+      "mode": [
+        "hidden",
+        "toggle",
+        "visible"
+      ]
+    },
+    "brickwork/components/_chip.html": {
+      "size": [
+        "lg",
+        "md",
+        "sm",
+        "xl",
+        "xs"
+      ],
+      "variant": [
+        "danger",
+        "info",
+        "neutral",
+        "success",
+        "warning"
+      ]
+    },
+    "brickwork/components/_combobox.html": {
+      "filter_mode": [
+        "client",
+        "server"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm",
+        "xl",
+        "xs"
+      ]
+    },
+    "brickwork/components/_data_table.html": {
+      "density": [
+        "comfortable",
+        "compact"
+      ],
+      "responsive": [
+        "scroll",
+        "stack"
+      ],
+      "variant": [
+        "definition",
+        "records"
+      ],
+      "width": [
+        "full",
+        "prose"
+      ]
+    },
+    "brickwork/components/_disclosure.html": {
+      "variant": [
+        "bordered",
+        "divided"
+      ]
+    },
+    "brickwork/components/_divider.html": {
+      "label_align": [
+        "center",
+        "start"
+      ],
+      "spacing": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "tone": [
+        "muted",
+        "strong"
+      ]
+    },
+    "brickwork/components/_dropdown.html": {
+      "placement": [
+        "end",
+        "start"
+      ],
+      "trigger_mode": [
+        "click",
+        "hover"
+      ],
+      "trigger_variant": [
+        "danger",
+        "ghost",
+        "primary",
+        "secondary"
+      ]
+    },
+    "brickwork/components/_empty_state.html": {
+      "size": [
+        "md",
+        "sm"
+      ],
+      "surface": [
+        "framed",
+        "plain"
+      ],
+      "variant": [
+        "no_data",
+        "no_results"
+      ]
+    },
+    "brickwork/components/_gauge.html": {
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "threshold_token": [
+        "accent",
+        "danger",
+        "success",
+        "warning"
+      ]
+    },
+    "brickwork/components/_list_item.html": {
+      "density": [
+        "comfortable",
+        "compact"
+      ]
+    },
+    "brickwork/components/_modal.html": {
+      "footer_recipe": [
+        "actions",
+        "muted",
+        "plain"
+      ],
+      "header_recipe": [
+        "bordered",
+        "muted",
+        "plain"
+      ],
+      "size": [
+        "full",
+        "lg",
+        "md",
+        "sm"
+      ]
+    },
+    "brickwork/components/_page_header.html": {
+      "surface": [
+        "default",
+        "tint"
+      ]
+    },
+    "brickwork/components/_popover.html": {
+      "placement": [
+        "bottom",
+        "end",
+        "start",
+        "top"
+      ],
+      "trigger_variant": [
+        "danger",
+        "ghost",
+        "primary",
+        "secondary"
+      ]
+    },
+    "brickwork/components/_preview_frame.html": {
+      "scale": [
+        "card",
+        "full"
+      ]
+    },
+    "brickwork/components/_skeleton.html": {
+      "variant": [
+        "block",
+        "row",
+        "text",
+        "title"
+      ]
+    },
+    "brickwork/components/_slide_over.html": {
+      "footer_recipe": [
+        "actions",
+        "muted",
+        "plain"
+      ],
+      "header_recipe": [
+        "bordered",
+        "muted",
+        "plain"
+      ],
+      "placement": [
+        "end",
+        "start"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ]
+    },
+    "brickwork/components/_sparkline.html": {
+      "direction": [
+        "down",
+        "flat",
+        "up"
+      ],
+      "tone": [
+        "neutral",
+        "trend"
+      ]
+    },
+    "brickwork/components/_stat.html": {
+      "chrome": [
+        "bordered",
+        "card",
+        "plain"
+      ],
+      "sentiment": [
+        "bad",
+        "good"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "trend": [
+        "down",
+        "flat",
+        "up"
+      ]
+    },
+    "brickwork/components/_stat_comparison.html": {
+      "sentiment": [
+        "bad",
+        "good"
+      ],
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "trend": [
+        "down",
+        "flat",
+        "up"
+      ]
+    },
+    "brickwork/components/_stepper.html": {
+      "mode": [
+        "progress",
+        "sequence"
+      ],
+      "orientation": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "brickwork/components/_tabs.html": {
+      "variant": [
+        "pill",
+        "underline"
+      ]
+    },
+    "brickwork/components/_theme_switch.html": {
+      "layout": [
+        "compact",
+        "cycle",
+        "inline"
+      ],
+      "placement": [
+        "end",
+        "start"
+      ]
+    },
+    "brickwork/components/_toast.html": {
+      "duration": [
+        "long",
+        "normal",
+        "persistent",
+        "short"
+      ],
+      "variant": [
+        "danger",
+        "info",
+        "success",
+        "warning"
+      ]
+    },
+    "brickwork/components/_toast_region.html": {
+      "placement": [
+        "bottom-end",
+        "bottom-start",
+        "top-end",
+        "top-start"
+      ]
+    },
+    "brickwork/components/_tooltip.html": {
+      "placement": [
+        "bottom",
+        "end",
+        "start",
+        "top"
+      ]
+    },
+    "brickwork/components/_trend_indicator.html": {
+      "sentiment": [
+        "bad",
+        "good"
+      ],
+      "trend": [
+        "down",
+        "flat",
+        "up"
+      ]
+    },
+    "brickwork/components/_version_switch.html": {
+      "placement": [
+        "end",
+        "start"
+      ]
+    },
+    "brickwork/forms/_form.html": {
+      "density": [
+        "comfortable",
+        "compact",
+        "spacious"
+      ],
+      "layout": [
+        "grid",
+        "stacked"
+      ]
+    },
+    "brickwork/nav/_nav.html": {
+      "labels": [
+        "truncate",
+        "wrap"
+      ],
+      "orientation": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "brickwork/nav/_nav_rail.html": {
+      "variant": [
+        "icons",
+        "labelled"
+      ]
+    },
+    "brickwork/shell/app.html": {
+      "layout": [
+        "regions",
+        "sidebar",
+        "topbar"
+      ]
+    },
+    "brickwork_marketing/components/_cta.html": {
+      "align": [
+        "center",
+        "start"
+      ],
+      "band": [
+        "plain",
+        "tint"
+      ],
+      "width": [
+        "bleed",
+        "contained"
+      ]
+    },
+    "brickwork_marketing/components/_feature_grid.html": {
+      "variant": [
+        "bordered",
+        "cards"
+      ]
+    },
+    "brickwork_marketing/components/_hero.html": {
+      "align": [
+        "center",
+        "end",
+        "start"
+      ],
+      "atmosphere": [
+        "none",
+        "soft-stage"
+      ],
+      "eyebrow_marker": [
+        "none",
+        "rule"
+      ],
+      "eyebrow_tone": [
+        "accent",
+        "sentence"
+      ],
+      "media_placement": [
+        "above",
+        "behind",
+        "below",
+        "beside"
+      ],
+      "media_shape": [
+        "circle",
+        "default"
+      ],
+      "reveal": [
+        "enter",
+        "none"
+      ],
+      "width": [
+        "bleed",
+        "contained"
+      ]
+    },
+    "brickwork_marketing/components/_portrait.html": {
+      "align": [
+        "end",
+        "start"
+      ]
+    },
+    "brickwork_marketing/components/_product_shot.html": {
+      "window": [
+        "light",
+        "none"
+      ]
+    },
+    "brickwork_marketing/components/_proof_collage.html": {
+      "layout": [
+        "collage",
+        "page"
+      ]
+    },
+    "brickwork_marketing/components/_section.html": {
+      "atmosphere": [
+        "none",
+        "soft-stage"
+      ],
+      "band": [
+        "plain",
+        "tint"
+      ],
+      "reveal": [
+        "enter",
+        "none"
+      ],
+      "width": [
+        "bleed",
+        "contained"
+      ]
+    },
+    "brickwork_marketing/components/_stat_band.html": {
+      "align": [
+        "center",
+        "start"
+      ],
+      "chrome": [
+        "card",
+        "plain"
+      ]
+    }
+  },
+  "known_divergences": {
+    "brickwork/components/_chip.html": {
+      "size": {
+        "registered": [
+          "md",
+          "sm"
+        ],
+        "reason": "The icvoss/brickwork template header lists xs|sm|md|lg|xl and says the published wheel still lists sm|md until lockstep (GAP-CHP-4). The Python side has not widened the chip size set. Resolving this removes this entry and widens COMPONENT_OPTIONS in the same change."
+      }
+    }
+  }
+}

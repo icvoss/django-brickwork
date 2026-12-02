@@ -66,6 +66,57 @@ AVATAR_SIZES: Final[frozenset[str]] = size_subset("sm", "md", "lg")
 # chips, rows, chevron and clear control all follow the control role variables.
 COMBOBOX_SIZES: Final[frozenset[str]] = size_subset("xs", "sm", "md", "lg", "xl")
 
+# Closed sets for the tag render targets (icvoss/django-brickwork#800, the
+# Python half of icvoss/brickwork#320). Each set is referenced by both the tag
+# that validates it and its COMPONENT_OPTIONS entry below, so a tag and an
+# ``{% include %}`` of the same template cannot disagree about a value.
+BUTTON_VARIANTS: Final[frozenset[str]] = frozenset({"primary", "secondary", "ghost", "danger"})
+# ADR-126 section 3: width is a closed choice. "auto" sizes to the content and
+# emits no class; "fill" takes the width of the container (bw-btn--fit-fill).
+BUTTON_FITS: Final[frozenset[str]] = frozenset({"auto", "fill"})
+BUTTON_TYPES: Final[frozenset[str]] = frozenset({"button", "submit", "reset"})
+ALERT_VARIANTS: Final[frozenset[str]] = frozenset({"info", "success", "warning", "danger"})
+# ADR-060 rule 2: every documented badge variant has a .bw-badge--<variant> rule.
+BADGE_VARIANTS: Final[frozenset[str]] = frozenset({"neutral", "outline", "info", "success", "warning", "danger"})
+# The closed inset subset the badge template documents (docs/components/badge.md).
+BADGE_SIZES: Final[frozenset[str]] = size_subset("sm", "md")
+# CMP-022: "neutral" is deliberately NOT a toast variant; a toast always
+# carries a real outcome.
+TOAST_VARIANTS: Final[frozenset[str]] = frozenset({"success", "warning", "danger", "info"})
+TOAST_DURATIONS: Final[frozenset[str]] = frozenset({"short", "normal", "long", "persistent"})
+# ADR-060 rule 1: `placement` is the settled name for edge anchoring. One set
+# for bw_dropdown, bw_version_switch and bw_theme_switch.
+PLACEMENTS: Final[frozenset[str]] = frozenset({"start", "end"})
+# bw_nav orientation: a closed choice, not a coerced one.
+NAV_ORIENTATIONS: Final[frozenset[str]] = frozenset({"horizontal", "vertical"})
+
+# Closed sets the icvoss/brickwork templates validate through {% bw_options %}
+# (icvoss/brickwork#320, registered here under icvoss/django-brickwork#800).
+# Where a tag keeps the same axis it reads the set from here too, so a tag and
+# an ``{% include %}`` of the same template cannot disagree.
+TRIGGER_MODES: Final[frozenset[str]] = frozenset({"click", "hover"})
+TAB_VARIANTS: Final[frozenset[str]] = frozenset({"underline", "pill"})
+FILTER_MODES: Final[frozenset[str]] = frozenset({"server", "client"})
+SKELETON_VARIANTS: Final[frozenset[str]] = frozenset({"text", "title", "row", "block"})
+GAUGE_THRESHOLD_TOKENS: Final[frozenset[str]] = frozenset({"accent", "success", "warning", "danger"})
+CHART_DATA_TABLE_MODES: Final[frozenset[str]] = frozenset({"hidden", "toggle", "visible"})
+SPARKLINE_TONES: Final[frozenset[str]] = frozenset({"neutral", "trend"})
+NAV_LABELS: Final[frozenset[str]] = frozenset({"truncate", "wrap"})
+RAIL_VARIANTS: Final[frozenset[str]] = frozenset({"labelled", "icons"})
+THEME_SWITCH_LAYOUTS: Final[frozenset[str]] = frozenset({"inline", "compact", "cycle"})
+FORM_LAYOUTS: Final[frozenset[str]] = frozenset({"stacked", "grid"})
+# Floating panels (popover, tooltip) anchor to any of four sides; the logical
+# start/end pair alone is PLACEMENTS. Toast region anchors to a corner.
+ANCHOR_PLACEMENTS: Final[frozenset[str]] = frozenset({"top", "bottom", "start", "end"})
+TOAST_PLACEMENTS: Final[frozenset[str]] = frozenset({"top-end", "top-start", "bottom-end", "bottom-start"})
+# Marketing section and hero atmosphere / enter-reveal axes (BR-BW-MKT-007, -009).
+MARKETING_ATMOSPHERES: Final[frozenset[str]] = frozenset({"none", "soft-stage"})
+MARKETING_REVEALS: Final[frozenset[str]] = frozenset({"none", "enter"})
+# VIZ-002: direction of change, and the opt-in judgement colour (#388).
+TREND_DIRECTIONS: Final[frozenset[str]] = frozenset({"up", "down", "flat"})
+SENTIMENTS: Final[frozenset[str]] = frozenset({"good", "bad"})
+STAT_SIZES: Final[frozenset[str]] = size_subset("sm", "md", "lg")
+
 # The two components whose stylesheet renders only comfortable and compact.
 DENSITIES_COMFORTABLE_COMPACT: Final[frozenset[str]] = frozenset({"comfortable", "compact"})
 
@@ -92,6 +143,26 @@ OPTION_VOCABULARIES: Final[dict[str, frozenset[str]]] = {
 # ``{% bw_options %}``. An axis listed here overrides the shared vocabulary
 # for that component only; ``variant`` has no shared set.
 COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
+    # Tag render targets (icvoss/django-brickwork#800). The tags validate from
+    # these same sets, and the templates call {% bw_options %} on them
+    # (icvoss/brickwork#320), so tag and include share one source.
+    "brickwork/components/_alert.html": {
+        "variant": ALERT_VARIANTS,
+    },
+    "brickwork/components/_button.html": {
+        "variant": BUTTON_VARIANTS,
+        "size": BUTTON_SIZES,
+        "fit": BUTTON_FITS,
+        "type": BUTTON_TYPES,
+    },
+    "brickwork/components/_badge.html": {
+        "variant": BADGE_VARIANTS,
+        "size": BADGE_SIZES,
+    },
+    "brickwork/components/_toast.html": {
+        "variant": TOAST_VARIANTS,
+        "duration": TOAST_DURATIONS,
+    },
     "brickwork/components/_chip.html": {
         "variant": frozenset({"neutral", "info", "success", "warning", "danger"}),
         "size": size_subset("sm", "md"),
@@ -105,10 +176,12 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
     "brickwork/components/_button_group.html": {
         "variant": frozenset({"segmented", "attached"}),
         "size": size_subset("sm", "md", "lg"),
+        "button_variant": BUTTON_VARIANTS,
     },
     "brickwork/components/_divider.html": {
         "tone": TONES,
         "spacing": SPACINGS,
+        "label_align": frozenset({"center", "start"}),
     },
     "brickwork/components/_avatar.html": {
         "size": AVATAR_SIZES,
@@ -116,6 +189,8 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
     },
     "brickwork/components/_empty_state.html": {
         "surface": frozenset({"framed", "plain"}),
+        "variant": frozenset({"no_data", "no_results"}),
+        "size": size_subset("sm", "md"),
     },
     "brickwork/components/_page_header.html": {
         "surface": frozenset({"default", "tint"}),
@@ -123,6 +198,8 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
     "brickwork/components/_data_table.html": {
         "density": DENSITIES_COMFORTABLE_COMPACT,
         "width": frozenset({"prose", "full"}),
+        "variant": frozenset({"records", "definition"}),
+        "responsive": frozenset({"scroll", "stack"}),
     },
     "brickwork/components/_list_item.html": {
         "density": DENSITIES_COMFORTABLE_COMPACT,
@@ -138,6 +215,81 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
         "size": size_subset("sm", "md", "lg"),
         "header_recipe": frozenset({"plain", "muted", "bordered"}),
         "footer_recipe": frozenset({"plain", "muted", "actions"}),
+        "placement": PLACEMENTS,
+    },
+    # Every remaining template under django/templates that documents a closed
+    # option (icvoss/brickwork#320, icvoss/django-brickwork#800). Axes that
+    # carry the shared vocabulary (card surface/elevation/radius/recipes, form
+    # density, marketing band and width) are served by OPTION_VOCABULARIES and
+    # are not repeated here.
+    "brickwork/components/_account_menu.html": {"placement": PLACEMENTS},
+    "brickwork/components/_banner.html": {
+        "variant": frozenset({"info", "success", "warning", "danger", "neutral"}),
+        "edge": frozenset({"top", "bottom"}),
+    },
+    "brickwork/components/_chart_card.html": {"legend_position": frozenset({"top", "bottom", "side"})},
+    "brickwork/components/_chart_data_table.html": {"mode": CHART_DATA_TABLE_MODES},
+    "brickwork/components/_combobox.html": {"size": COMBOBOX_SIZES, "filter_mode": FILTER_MODES},
+    "brickwork/components/_disclosure.html": {"variant": frozenset({"bordered", "divided"})},
+    "brickwork/components/_dropdown.html": {
+        "placement": PLACEMENTS,
+        "trigger_variant": BUTTON_VARIANTS,
+        "trigger_mode": TRIGGER_MODES,
+    },
+    "brickwork/components/_gauge.html": {"size": GAUGE_SIZES, "threshold_token": GAUGE_THRESHOLD_TOKENS},
+    "brickwork/components/_popover.html": {"placement": ANCHOR_PLACEMENTS, "trigger_variant": BUTTON_VARIANTS},
+    "brickwork/components/_preview_frame.html": {"scale": frozenset({"full", "card"})},
+    "brickwork/components/_skeleton.html": {"variant": SKELETON_VARIANTS},
+    "brickwork/components/_sparkline.html": {
+        "tone": SPARKLINE_TONES,
+        "direction": TREND_DIRECTIONS,
+    },
+    "brickwork/components/_stat.html": {
+        "trend": TREND_DIRECTIONS,
+        "sentiment": SENTIMENTS,
+        "size": STAT_SIZES,
+        "chrome": frozenset({"card", "plain", "bordered"}),
+    },
+    "brickwork/components/_stat_comparison.html": {
+        "trend": TREND_DIRECTIONS,
+        "sentiment": SENTIMENTS,
+        "size": STAT_SIZES,
+    },
+    "brickwork/components/_stepper.html": {
+        "orientation": NAV_ORIENTATIONS,
+        "mode": frozenset({"progress", "sequence"}),
+    },
+    "brickwork/components/_tabs.html": {"variant": TAB_VARIANTS},
+    "brickwork/components/_theme_switch.html": {"layout": THEME_SWITCH_LAYOUTS, "placement": PLACEMENTS},
+    "brickwork/components/_toast_region.html": {"placement": TOAST_PLACEMENTS},
+    "brickwork/components/_tooltip.html": {"placement": ANCHOR_PLACEMENTS},
+    "brickwork/components/_trend_indicator.html": {"trend": TREND_DIRECTIONS, "sentiment": SENTIMENTS},
+    "brickwork/components/_version_switch.html": {"placement": PLACEMENTS},
+    "brickwork/forms/_form.html": {"layout": FORM_LAYOUTS},
+    "brickwork/nav/_nav.html": {"orientation": NAV_ORIENTATIONS, "labels": NAV_LABELS},
+    "brickwork/nav/_nav_rail.html": {"variant": RAIL_VARIANTS},
+    "brickwork/shell/app.html": {"layout": frozenset({"sidebar", "topbar", "regions"})},
+    "brickwork_marketing/components/_cta.html": {"align": frozenset({"center", "start"})},
+    "brickwork_marketing/components/_feature_grid.html": {"variant": frozenset({"cards", "bordered"})},
+    "brickwork_marketing/components/_hero.html": {
+        "align": frozenset({"start", "center", "end"}),
+        "eyebrow_marker": frozenset({"none", "rule"}),
+        "eyebrow_tone": frozenset({"accent", "sentence"}),
+        "media_placement": frozenset({"below", "behind", "beside", "above"}),
+        "media_shape": frozenset({"default", "circle"}),
+        "atmosphere": MARKETING_ATMOSPHERES,
+        "reveal": MARKETING_REVEALS,
+    },
+    "brickwork_marketing/components/_portrait.html": {"align": frozenset({"start", "end"})},
+    "brickwork_marketing/components/_product_shot.html": {"window": frozenset({"none", "light"})},
+    "brickwork_marketing/components/_proof_collage.html": {"layout": frozenset({"collage", "page"})},
+    "brickwork_marketing/components/_section.html": {
+        "atmosphere": MARKETING_ATMOSPHERES,
+        "reveal": MARKETING_REVEALS,
+    },
+    "brickwork_marketing/components/_stat_band.html": {
+        "align": frozenset({"center", "start"}),
+        "chrome": frozenset({"card", "plain"}),
     },
 }
 

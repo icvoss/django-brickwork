@@ -31,7 +31,16 @@ from django.utils.http import urlencode
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import gettext
 
-from brickwork.appearance import COMBOBOX_SIZES
+from brickwork.appearance import (
+    BUTTON_VARIANTS,
+    COMBOBOX_SIZES,
+    FILTER_MODES,
+    PLACEMENTS,
+    TAB_VARIANTS,
+    TOAST_DURATIONS,
+    TOAST_VARIANTS,
+    TRIGGER_MODES,
+)
 from brickwork.templatetags.brickwork_components import (
     _DATA_ATTRIBUTE_NAME_RE,
     normalise_accessible_name,
@@ -39,22 +48,22 @@ from brickwork.templatetags.brickwork_components import (
 
 register = template.Library()
 
-_TRIGGER_VARIANTS = {"primary", "secondary", "ghost", "danger"}
+_TRIGGER_VARIANTS = BUTTON_VARIANTS
 _ITEM_VARIANTS = {"default", "danger"}
-_TRIGGER_MODES = {"click", "hover"}
+_TRIGGER_MODES = TRIGGER_MODES
 # ADR-060 rule 1: `placement` is the settled name for edge anchoring across
 # slide_over, tooltip, account_menu and now dropdown. The .bw-dropdown--end rule
 # shipped from 0.8.0 with no way to reach it (icvoss/django-brickwork#120).
-_DROPDOWN_PLACEMENTS = {"start", "end"}
-_TAB_VARIANTS = {"underline", "pill"}
-# CMP-022: "neutral" is deliberately NOT a toast variant; a toast always
-# carries a real outcome.
-_TOAST_VARIANTS = {"success", "warning", "danger", "info"}
-_TOAST_DURATIONS = {"short", "normal", "long", "persistent"}
+_DROPDOWN_PLACEMENTS = PLACEMENTS
+_TAB_VARIANTS = TAB_VARIANTS
+# CMP-022 and the closed toast sets live in brickwork.appearance
+# (COMPONENT_OPTIONS), shared with _toast.html (icvoss/django-brickwork#800).
+_TOAST_VARIANTS = TOAST_VARIANTS
+_TOAST_DURATIONS = TOAST_DURATIONS
 # Intent -> registry icon, mirroring bw_alert's variant map (danger takes the
 # alert-circle glyph exactly as the alert's "error" variant does).
 _TOAST_VARIANT_ICONS = {"success": "success", "warning": "alert-triangle", "danger": "alert-circle", "info": "info"}
-_FILTER_MODES = {"server", "client"}
+_FILTER_MODES = FILTER_MODES
 
 # Keys and instance ids flow into HTML id attributes (the stable
 # bw-tabpanel-<id>-<key> swap-target convention, BR-BW-HTMX-005) and into

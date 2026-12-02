@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 from django.template import Context, Template
+from django.template.exceptions import TemplateSyntaxError
 from django.test import override_settings
 
 from brickwork.models import NavItem
@@ -256,15 +257,42 @@ def test_orientation_horizontal_marks_the_root_list() -> None:
     assert 'class="bw-nav__list bw-nav__list--horizontal"' in html
 
 
-def test_orientation_default_and_invalid_stay_vertical() -> None:
+def test_orientation_default_stays_vertical() -> None:
     items = (NavItem(key="home", label="Home", external_url="https://example.com/"),)
     default_html = _render_tree(items)
     assert "bw-nav__list--horizontal" not in default_html
-    invalid_html = Template("{% load brickwork_nav %}{% bw_nav items=items orientation='diagonal' %}").render(
+    assert 'class="bw-nav__list"' in default_html
+
+
+def test_orientation_outside_the_closed_set_raises_instead_of_coercing() -> None:
+    # icvoss/django-brickwork#800: an invalid orientation used to render a
+    # vertical nav silently. The tests/test_render_target_options.py module
+    # pins the message and the wider set of rejected spellings.
+    items = (NavItem(key="home", label="Home", external_url="https://example.com/"),)
+    with pytest.raises(TemplateSyntaxError, match="orientation"):
+        Template("{% load brickwork_nav %}{% bw_nav items=items orientation='diagonal' %}").render(
+            Context({"items": items})
+        )
+
+
+@pytest.mark.parametrize("omitted", ["", "  ", None], ids=["empty", "blank", "none"])
+def test_empty_or_none_orientation_is_omitted_and_renders_vertical(omitted: object) -> None:
+    # An omitted option is skipped, as validate_options skips it; only a
+    # non-empty value outside the set raises (icvoss/django-brickwork#800).
+    items = (NavItem(key="home", label="Home", external_url="https://example.com/"),)
+    html = Template("{% load brickwork_nav %}{% bw_nav items=items orientation=orientation %}").render(
+        Context({"items": items, "orientation": omitted})
+    )
+    assert "bw-nav__list--horizontal" not in html
+    assert 'class="bw-nav__list"' in html
+
+
+def test_an_unset_orientation_variable_renders_vertical() -> None:
+    items = (NavItem(key="home", label="Home", external_url="https://example.com/"),)
+    html = Template("{% load brickwork_nav %}{% bw_nav items=items orientation=missing %}").render(
         Context({"items": items})
     )
-    assert "bw-nav__list--horizontal" not in invalid_html
-    assert 'class="bw-nav__list"' in invalid_html
+    assert 'class="bw-nav__list"' in html
 
 
 # --- label ellipsis width constraint (icvoss/django-brickwork#623) -------------
