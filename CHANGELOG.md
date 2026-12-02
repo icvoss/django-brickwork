@@ -8,6 +8,92 @@ versioning contract).
 
 ## Unreleased
 
+## [4.9.0] - 2026-12-02
+
+Lockstep with `@bwui` 0.1.18. This is a minor release, as 4.8.0 was, but read the upgrade list before bumping: invalid closed options now raise at render time on `{% include %}` and `{% extends %}`, and component roots no longer add outer margin.
+
+### Visible on upgrade from 4.8.0
+
+- **An invalid closed option raises `TemplateSyntaxError`** on every path, not only on tags. A value that used to render the default or a dead class is now a server error. That includes a page context variable named `layout`, `density`, `variant` or `size` holding an out-of-set value. `{% bw_nav %}` `orientation` and `{% bw_button %}` `type` raise too. Shipped templates need no registration in your project. `_feature_grid.html` `columns` is the one documented closed option not yet validated (icvoss/brickwork#344).
+- **Component roots lose their outer margin.** A `bw-field` or `bw-alert` in plain block flow now sits flush against its next sibling. Put units in `bw-stack`, `bw-section-stack` or a layout gap.
+- **Structural changes** you may target in CSS:
+  - The `{% bw_form %}` `bw-stack` wrapper.
+  - The docs shell's `.bw-docs-layout__body`.
+  - The page header region and footer are capped to the content width.
+- **Overrides go stale.** Re-copy any project override of a shipped template at the same path, because it misses those structural changes.
+- **Dark treatments and focus rings are token-driven.** A subtree that overrides only `--bw-color-accent` must also set `--bw-color-focus-ring` and `--bw-color-accent-wash`. A brand pack that sets an ambient elevation token to `none` must use `0 0 0 0 transparent`.
+- **`.bw-demo-barchart` no longer ships.**
+
+Details for each item follow.
+
+### Changed
+
+- **`{% bw_nav %}` raises on an unknown `orientation`, and `{% bw_button %}`
+  raises on an unknown `type`** (icvoss/django-brickwork#800). Behaviour change
+  on upgrade: `{% bw_nav items=items orientation="diagonal" %}` (or a typo such
+  as `"horizontl"`, or `"Horizontal"`) used to render a vertical nav silently;
+  it now raises `TemplateSyntaxError` naming the allowed set
+  (`horizontal`, `vertical`). `{% bw_button "Save" type="bogus" %}` used to emit
+  `type="bogus"`; it now raises, and only `button`, `submit` and `reset` are
+  accepted. An empty or unset `orientation` still means the default (vertical), as
+  for every other option. Any template passing another value must be corrected; `orientation`
+  and `type` left at their defaults are unaffected.
+
+- **Every closed option the Brickwork templates validate is now registered, so
+  the vendored templates do not break renders**
+  (icvoss/django-brickwork#800, icvoss/brickwork#320). The templates now check
+  their own documented options through `{% bw_options %}`. `appearance.COMPONENT_OPTIONS`
+  carries the closed set for each of those template and option pairs (banner,
+  chart card, chart data table, combobox, disclosure, dropdown, gauge, popover,
+  preview frame, skeleton, sparkline, stat, stat comparison, stepper, tabs,
+  theme switch, toast region, tooltip, trend indicator, version switch, form,
+  nav, nav rail, app shell, and the marketing hero, section, call to action,
+  feature grid, portrait, product shot, proof collage and stat band), plus the
+  extra options on the button group, divider, empty state, data table and slide
+  over. Without these, an `{% include %}` of a vendored template would raise
+  "unknown appearance axis". Sets that a tag also checks (form `layout`, dropdown
+  `trigger_mode`, tabs `variant`, combobox `filter_mode`, skeleton `variant`,
+  gauge `threshold_token`, chart data table `mode`, sparkline `tone`, nav
+  `labels`, nav rail `variant`, theme switch `layout`) are now read by the tag
+  from that same table, with the same error messages. Behaviour change on
+  upgrade: none for a valid call. An invalid value passed to one of these
+  templates through a plain `{% include %}` now raises `TemplateSyntaxError`
+  naming the allowed set instead of rendering a class with no CSS.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.1.18** (source mirror synced from icvoss/brickwork 71f497d, tag v0.1.18). Pip consumers get these through `{% static %}`, with no npm step of their own. The `bw_command`, filter bar `submit_variant` and token specimen `heading_level` / `show_heading` mirror-only edits are kept. Visible on upgrade:
+  - **Invalid closed options now raise on `{% include %}` and `{% extends %}`.** The component and shell templates validate their own closed options through `{% bw_options %}`, so an out-of-set value raises `TemplateSyntaxError` naming the option and the allowed set. In 4.8.0 many of these silently fell back to the default rendering (for example `{% include "brickwork_marketing/components/_hero.html" with width="full" %}` rendered a contained hero), others rendered a class with no CSS, and `_alert.html` dropped the class. All now raise, so a typo that used to degrade quietly is now a server error. Affected families include marketing hero, section, CTA and stat band options and feature grid `variant`; stat `chrome` and `trend`; stat comparison `size`; chart card `legend_position`; disclosure and empty state `variant`; alert `variant`. One documented closed option is not validated yet: `_feature_grid.html` `columns` still falls back to 3 for a value outside 2, 3 and 4 (icvoss/brickwork#344). Valid and omitted values render as before. The vocabularies for the templates this package ships are registered by the package, keyed by the shipped template path, so rendering them, overriding one at the same path, or copying one and keeping its `component=` literal needs no registration. Your own template calling `{% bw_options %}` with its own component is validated against the shared axes only; a per-component axis such as `variant` or `size` raises as unknown, as before. The vendored template headers say a consumer that renders them registers the vocabularies when it vendors the release; for a pip install this package has done that, and the headers' wording is tracked upstream (icvoss/brickwork#343).
+  - **Some values are now accepted that were rejected.** Loosening: non-string and falsy option values on templates that already validated are now accepted or treated as omitted. For example `_card.html` with `elevation=2` as an int raised on 4.8.0 and now renders, and `_chip.html` with `variant=False` likewise.
+  - **Re-copy stale template overrides.** A project that overrides a vendored template at the same path keeps its older copy, so it misses the structural changes that replace the removed margins. An old `forms/_form.html` lacks the `bw-stack` wrapper, so the error summary and fields sit flush; an old `shell/docs.html` lacks `.bw-docs-layout__body`, so the TOC loses its spacing. Re-copy overrides from this release and reapply your edits.
+  - **Check context variables named like an option.** `{% include %}` and `{% extends %}` pass the whole template context, so a page variable called `layout`, `density`, `variant` or `size` that holds a value outside the option's set now raises. Rename the variable, or on an `{% include %}` pass the option explicitly (`with layout=""` counts as omitted). `{% extends %}` cannot take `with`, so for `shell/app.html` `layout` rename the variable.
+  - **Components no longer add margin around themselves.** `bw-field`, `bw-alert`, `bw-form-errors`, `bw-filter-bar`, `bw-bulk-actions-bar`, `bw-pagination`, the token specimen, the marketing portrait, bio and proof collage, the stat summary and others lost their outer margin, and `.bw-callout + .bw-callout` is gone. A hand-written field or alert in plain block flow now sits flush against its next sibling: put units in a stack (`bw-stack`, `bw-section-stack`, a layout `gap`). A form built on `bw-stack bw-stack--gap-xl` is one gap tighter between fields. Skeleton loading rows and titles are tighter. `.bw-page-header-region` and `.bw-footer` lost their own margins; the gap between page header region, content and footer now comes from `.bw-workspace`, so a header region or footer outside the workspace, or beside a custom content wrapper, loses its spacing.
+  - **`{% bw_form %}` output has a new wrapper.** The error summary and fields are inside a `<div class="bw-stack">`, so a direct-child selector on your own form wrapper (`.my-form > .bw-form-fields`, `.my-form > .bw-form-errors`) stops matching. Spacing is unchanged.
+  - **Page header region and footer are capped and centred to the content width**, as `.bw-content` already was. Where the cap binds, header actions and the footer move inward. Because the cap uses auto inline margins, a `.bw-page-header-region` or `.bw-footer` placed as a flex or grid item shrinks to its content. The stock workspace shell is block flow and is unaffected.
+  - **Docs layout selectors change.** `shell/docs.html` now wraps the `content` block in `.bw-docs-layout__body`, so `.bw-docs-layout__main > h2` stops matching (use `.bw-docs-layout__body > h2`). A `bw-docs-toc` in your own wrapper or in `docs_header` loses its 24px and needs spacing from its parent.
+  - **Dark treatments are token-driven.** Light renders as before. Under `[data-theme="dark"]`, `.bw-product-shot` gains its elevation, `.bw-product-chrome` takes elevation-2, `.bw-stat` and `.bw-stat-comparison` lose the at-rest shadow, and `.bw-empty-state--surface-plain` is flat. Under a `.dark` class, components that rendered no shadow in 0.1.17 (card, filter bar, bulk actions bar, empty state, dropdown and version-switch panels, topbar, site header and the marketing panels) now gain their elevation, because the dark ambient tokens are `0 0 0 0 transparent` instead of `none`. If you override dark shadows on these components, set the tokens instead. A brand pack that sets an ambient token to `none` now renders no shadow for the whole list: use `0 0 0 0 transparent`. Under `.dark`, the tooltip moves from elevation-2 to elevation-3 and the highlighted comparison column wash goes from 8% to 14%; a subtree overriding only `--bw-elevation-2` no longer moves the tooltip shadow (set `--bw-elevation-floating`). A subtree that overrides only `--bw-color-accent` must also override `--bw-color-accent-wash`.
+  - **Focus rings read the focus tokens everywhere.** Rings that were raw accent (mobile nav toggle, site header nav links, docs nav jump and summary, docs TOC links, preview frame) and the focus border and halo on inputs, textareas, selects, the multi combobox field, the dropzone and the number stepper are now the `--bw-color-focus-ring` colour, slightly darker in light and more so in dark. `--bw-color-focus-ring` is set on the theme blocks, so a subtree such as `[data-bw-brand=...]` that overrides only `--bw-color-accent` no longer recolours focus: it must also set `--bw-color-focus-ring`. Focus offsets on the preview frame, notification trigger, nav items and calendar day now use the 2px focus offset token.
+  - **`.bw-demo-barchart` no longer ships.** Markup that uses it is unstyled; build the chart with your own class or a chart component.
+  - **New theme tokens** for the light-only treatments: `--bw-elevation-control-bevel`, `--bw-elevation-control-pressed`, `--bw-elevation-control-inset`, `--bw-elevation-panel-highlight`, `--bw-elevation-floating`, `--bw-color-edge-shade` and `--bw-color-accent-wash`, in `tokens.css`, `tokens.js`, `tailwind-theme.css` and `token-manifest.json`.
+  - **Token source JSON** under `src/brickwork/tokens/source/` adds the seven new tokens, and the dark ambient elevation values change from `none` to `0 0 0 0 transparent`.
+  - **Not reaching a Django consumer:** the React Combobox `change` fix and the `tokens.dtcg.json` baseline changes are in `@bwui` packages this wheel does not ship.
+
+- **`_chip.html` accepts `size="xs"`, `"lg"` and `"xl"`** beside `sm` and `md`. The template and `@bwui/css` 0.1.18 already render all five steps (`bw-chip--size-xs` to `bw-chip--size-xl`); the closed set registered in `appearance.COMPONENT_OPTIONS` was the only thing that rejected them. A chip with `size="lg"` used to raise `TemplateSyntaxError`; it now renders. `size="xxl"` and other values still raise.
+
+### Fixed
+
+- **Closed options on the button, badge, alert and toast render targets are
+  registered, and the tags validate from the same table**
+  (icvoss/django-brickwork#800, icvoss/brickwork#320). `appearance.COMPONENT_OPTIONS`
+  now carries the closed sets for `brickwork/components/_alert.html` (`variant`),
+  `_button.html` (`variant`, `size`, `fit`, `type`), `_badge.html` (`variant`,
+  `size`) and `_toast.html` (`variant`, `duration`). `{% bw_button %}`,
+  `{% bw_badge %}`, `{% bw_alert %}` and `{% bw_toast %}` read their sets from
+  that table instead of private copies, so a tag and an `{% include %}` of the
+  same template accept exactly the same values. `{% bw_options %}` calls on
+  these templates, added by the @bwui 0.1.18 sync, accept every valid
+  value. The placement set (`start`, `end`) is one shared `PLACEMENTS` for
+  `{% bw_dropdown %}`, `{% bw_version_switch %}` and `{% bw_theme_switch %}`.
+  Valid calls render byte-identical.
+
 ## [4.8.0] - 2026-12-01
 
 Lockstep with `@bwui` 0.1.17. This is a minor release, not a patch, because the nav flyout drops its ARIA menu roles, which is visible to consumers. It also carries two changes that merged ahead of the pin: the `bw_badge` outline variant (#780) and four new icons (#786).
