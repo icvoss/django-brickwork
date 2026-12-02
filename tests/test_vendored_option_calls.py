@@ -135,7 +135,7 @@ def test_every_axis_and_literal_value_the_vendored_templates_use_is_registered()
 
 def test_the_scanner_parses_a_known_call() -> None:
     source = (
-        "{% comment %}{% bw_options component=\"x/in_comment.html\" ghost=ghost %}{% endcomment %}"
+        '{% comment %}{% bw_options component="x/in_comment.html" ghost=ghost %}{% endcomment %}'
         "{% firstof size '' as size %}"
         '{% bw_options component="brickwork/components/_chip.html" variant=variant size="sm" %}'
         '{% include "brickwork/components/_empty_state.html" with size="sm" heading=h %}'
@@ -174,4 +174,3 @@ def test_an_unparseable_bw_options_tag_is_reported() -> None:
     uses, unparsed = scan_source("probe.html", "{% bw_options component=path size=size %}")
     assert uses == []
     assert unparsed == ["component=path size=size"]
-
