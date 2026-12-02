@@ -174,6 +174,19 @@
         }
       }
     },
+    "accent-wash": {
+      "$value": "oklch(0.707 0.165 254.62 / 0.14)",
+      "$description": "Translucent accent wash for a highlighted table column (comparison and pricing). Authored per theme: the wash is stronger on dark so it still reads.",
+      "$extensions": {
+        "bw": {
+          "derived": "color-mix(in oklab, var(--bw-color-accent) 14%, transparent)"
+        }
+      }
+    },
+    "edge-shade": {
+      "$value": "{primitive.black}",
+      "$description": "Mix target for the darker edge on filled buttons (accent and danger at 80% toward this colour). Theme-variant so a theme can retune or flatten the edge."
+    },
     "danger": {
       "$value": "{primitive.red.500}",
       "$extensions": {
@@ -658,20 +671,45 @@
       "$value": "0 20px 25px -5px oklch(0 0 0 / 0.5), 0 8px 10px -6px oklch(0 0 0 / 0.4), inset 0 1px 0 0 oklch(1 0 0 / 0.06)"
     },
     "ambient-1": {
-      "$value": "none",
-      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97)."
+      "$value": "0 0 0 0 transparent",
+      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97). A valid zero shadow, not none: none inside a box-shadow list invalidates the whole declaration, which is why components used to need per-theme resets."
     },
     "ambient-2": {
-      "$value": "none",
-      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97)."
+      "$value": "0 0 0 0 transparent",
+      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97). A valid zero shadow, not none: none inside a box-shadow list invalidates the whole declaration, which is why components used to need per-theme resets."
     },
     "ambient-3": {
-      "$value": "none",
-      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97)."
+      "$value": "0 0 0 0 transparent",
+      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97). A valid zero shadow, not none: none inside a box-shadow list invalidates the whole declaration, which is why components used to need per-theme resets."
     },
     "ambient-4": {
-      "$value": "none",
-      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97)."
+      "$value": "0 0 0 0 transparent",
+      "$description": "Light-theme soft ambient; dark elevation tokens already carry depth (#97). A valid zero shadow, not none: none inside a box-shadow list invalidates the whole declaration, which is why components used to need per-theme resets."
+    },
+    "control-bevel": {
+      "$value": "inset 0 1px 0 0 oklch(1 0 0 / 0.12)",
+      "$description": "Catch-light on the top edge of a filled button (resting and hover)."
+    },
+    "control-pressed": {
+      "$value": "inset 0 1px 2px 0 oklch(0 0 0 / 0.2)",
+      "$description": "Inner shadow on a pressed (active) button."
+    },
+    "control-inset": {
+      "$value": "inset 0 1px 2px 0 oklch(0 0 0 / 0.04)",
+      "$description": "Faint inner shadow on text inputs, selects and the combobox field."
+    },
+    "panel-highlight": {
+      "$value": "inset 0 0 0 0 transparent",
+      "$description": "Top-edge catch-light on floating panels (theme switch, account menu, combobox listbox). Dark elevation levels carry their own highlight, so dark sets a zero shadow."
+    },
+    "floating": {
+      "$value": "0 4px 6px -1px oklch(0 0 0 / 0.4), 0 2px 4px -2px oklch(0 0 0 / 0.3), inset 0 1px 0 0 oklch(1 0 0 / 0.04)",
+      "$description": "Shadow under the smallest floating layer (tooltip bubble). Derived from the elevation ramp so a brand that retunes the ramp moves it too: one step above the resting panel level on dark, where it must lift off the canvas.",
+      "$extensions": {
+        "bw": {
+          "derived": "var(--bw-elevation-3)"
+        }
+      }
     }
   }
 }

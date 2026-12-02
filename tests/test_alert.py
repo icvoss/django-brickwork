@@ -66,19 +66,17 @@ def _include_alert(**ctx: object) -> str:
 def test_include_path_variant_mark_safed_payload_cannot_break_out() -> None:
     from django.utils.safestring import mark_safe
 
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates variant itself,
+    # so the payload is refused before any markup is produced.
     attack = mark_safe('a" onclick="alert(1)')
-    out = _include_alert(variant=attack, title="t", message="m")
-    assert "alert(1)" not in out
-    assert _on_star_attrs(out) == []
-    # allow= omits the whole class attribute for an out-of-vocab value
-    assert "bw-alert--" not in out
+    with pytest.raises(TemplateSyntaxError, match="variant="):
+        _include_alert(variant=attack, title="t", message="m")
 
 
-def test_include_path_unrecognised_variant_omits_class() -> None:
-    out = _include_alert(variant="not-real", title="t", message="m")
-    assert "bw-alert--not-real" not in out
-    assert "not-real" not in out
-    assert "bw-alert--" not in out
+def test_include_path_unrecognised_variant_raises_template_syntax_error() -> None:
+    # icvoss/brickwork#320: _alert.html validates variant itself through {% bw_options %}.
+    with pytest.raises(TemplateSyntaxError, match="not-real"):
+        _include_alert(variant="not-real", title="t", message="m")
 
 
 def test_include_path_success_variant_still_emits_its_literal() -> None:

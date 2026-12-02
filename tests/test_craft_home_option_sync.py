@@ -14,7 +14,10 @@ closed set the template header documents, and the icvoss/brickwork commit it was
 from. It is a checked-in fixture rather than a read of the sibling repository
 because that checkout is not available on the CI runner. The vendor PR
 regenerates it (``scripts/refresh_craft_home_option_calls.py`` lists what
-changed), so a pair added upstream fails here loudly until it is registered.
+changed). That the templates' own axes are registered is no longer checked from
+this fixture: ``tests/test_vendored_option_calls.py`` scans the vendored
+templates directly. This file keeps only the documented-value comparison, which
+cannot be derived from the templates because the sets live in prose headers.
 
 Every assertion renders the real ``{% bw_options %}`` tag, the path an
 ``{% include %}`` of the vendored template takes.
@@ -59,14 +62,6 @@ def test_the_fixture_is_not_vacuous_and_records_its_source() -> None:
     assert len(_PAIRS) >= 100
     assert len(_FIXTURE["source"]["commit"]) == 40
     assert all(values for axes in _CALLS.values() for values in axes.values())
-
-
-@pytest.mark.parametrize(("template", "axis"), _PAIRS, ids=_IDS)
-def test_every_craft_home_pair_is_registered(template: str, axis: str) -> None:
-    assert _registered(template, axis), (
-        f"{template} {axis}= is validated by icvoss/brickwork but unknown here; "
-        "register it in appearance.COMPONENT_OPTIONS (or OPTION_VOCABULARIES)"
-    )
 
 
 @pytest.mark.parametrize(("template", "axis"), _PAIRS, ids=_IDS)

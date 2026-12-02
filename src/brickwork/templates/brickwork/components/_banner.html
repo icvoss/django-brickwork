@@ -23,7 +23,13 @@ States: visible; dismissed when dismissible=True (x-data="bwDismissible()",
 Accessibility: role="region" with aria-labelledby when title is present, else
   aria_label. Never role="alert". Craft: docs/components/banner.md.
 Responsive: no breakpoint switch; edge placement is authorial, not viewport-driven.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): variant, edge are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof variant '' as variant %}{% firstof edge '' as edge %}{% bw_options component="brickwork/components/_banner.html" variant=variant edge=edge %}
 {% firstof variant "info" as bw_banner_variant %}
 {% firstof edge "top" as bw_banner_edge %}
 {% firstof title_id "bw-banner-title" as bw_banner_title_id %}

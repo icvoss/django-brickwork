@@ -1,4 +1,4 @@
-{% load brickwork_icons %}
+{% load brickwork_icons brickwork_components %}
 {% comment %}
 Compact rail renderer (brickwork#82): an icon+label primary-navigation
 column over the SAME prepared NavItem tree the sidebar renderer consumes
@@ -56,7 +56,14 @@ Contract:
                external                glyph and new-tab affordance. Menu triggers: button
                with aria-controls/aria-expanded (Disclosure, not Menu); optional {% bw_flyout %}
                owns the panel when used.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): variant is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+  variant ("labelled" default | "icons")
+{% endcomment %}{% firstof variant '' as variant %}{% bw_options component="brickwork/nav/_nav_rail.html" variant=variant %}
 
 {% partialdef nav_rail_item %}
   {% comment %} `item` is a RenderedNavItem. {% endcomment %}

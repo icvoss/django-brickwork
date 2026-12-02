@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n brickwork_components %}
 {% comment %}
 Stat comparison (VIZ-019): a this-vs-last-period KPI tile. Stacks an
 overline label, the current pre-formatted value, a visible previous-period
@@ -89,9 +89,9 @@ Optional:
   trend ("up" | "down" | "flat"): the direction of change, CALLER-SUPPLIED
       (see the VIZ-020 note above: never derived from current/previous by
       this template). Passed straight through to _trend_indicator.html.
-      Any other, truthy but unrecognised value takes the flat treatment
-      (_trend_indicator.html's own fallback). A falsy value renders no
-      trend row.
+      Any other, truthy value raises TemplateSyntaxError (validated here
+      and again by _trend_indicator.html). A falsy value renders no trend
+      row.
   trend_label (str): the visible delta text beside the glyph, passed
       straight through to _trend_indicator.html. Pre-formatted by the
       caller (VIZ-020): this template never computes a percentage or a
@@ -107,23 +107,13 @@ Optional:
       seam, whose CSS defines only --sm/--lg, so a comparison tile sits at
       the same scale tokens as a plain stat tile in the same grid); "md"
       is the bare, unmodified class, matching _stat.html's own default
-      (which ships no .bw-stat--size-md rule either). Matched against the
-      closed set with EXPLICIT {% if %}/{% elif %} literals below, never
-      interpolated as {{ size }}: this is an include-only template with no
-      Python-side tag validation (unlike bw_badge/bw_alert, which raise
-      TemplateSyntaxError on an unrecognised variant before the template
-      ever renders), so a documented closed set here is a convention, not
-      an enforced one, and {{ size }} in class="..." would be a live
-      attribute-injection seam for any caller passing an unexpected value
-      (a SafeString or any other object whose str() contains a quote).
-      _empty_state.html, the package's other include-only component with a
-      documented size vocabulary, uses the same explicit-literal pattern
-      for exactly this reason (its size=="sm" branches, never {{ size }}
-      in an attribute). An unrecognised size value renders the bare
-      bw-stat-comparison class with no modifier, the same silent
-      no-match-no-render behaviour _empty_state.html's own size ladder
-      has, rather than raising: this template has no validation layer to
-      raise from.
+      (which ships no .bw-stat--size-md rule either). Validated here
+      through {% bw_options %} (icvoss/brickwork#320), so an unrecognised
+      value raises TemplateSyntaxError. The class is still matched against
+      the closed set with EXPLICIT {% if %}/{% elif %} literals below, never
+      interpolated as {{ size }}, so a SafeString or any other object whose
+      str() contains a quote can never reach the class attribute even if the
+      validator is bypassed.
 
 Usage::
 
@@ -147,7 +137,13 @@ Accessibility: a trend is never colour-only: _trend_indicator.html always
 Responsive: no breakpoint switch; no width-dependent CSS on any
   .bw-stat-comparison* selector, matching _stat.html's own responsive
   posture. Size is the fixed sm/md/lg token scale, never viewport-driven.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): trend, sentiment, size are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof trend '' as trend %}{% firstof sentiment '' as sentiment %}{% firstof size '' as size %}{% bw_options component="brickwork/components/_stat_comparison.html" trend=trend sentiment=sentiment size=size %}
 <div class="bw-stat-comparison{% if size == "sm" %} bw-stat-comparison--size-sm{% elif size == "lg" %} bw-stat-comparison--size-lg{% else %} bw-stat-comparison--size-md{% endif %}">
   {% if label %}<span class="bw-stat-comparison__label">{{ label }}</span>{% endif %}
   <span class="bw-stat-comparison__current">{{ current }}</span>

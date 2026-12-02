@@ -65,7 +65,7 @@ Responsive: no breakpoint switch; no width-dependent CSS on any
     {% endfor %}
   {% elif not rows %}
     <li>
-      {% include "brickwork/components/_empty_state.html" with heading=empty_heading body=empty_body size="sm" action_href=empty_action_href action_label=empty_action_label %}
+      {% include "brickwork/components/_empty_state.html" with variant="no_data" surface="" heading=empty_heading body=empty_body size="sm" action_href=empty_action_href action_label=empty_action_label %}
     </li>
   {% else %}
     {% for row in rows %}

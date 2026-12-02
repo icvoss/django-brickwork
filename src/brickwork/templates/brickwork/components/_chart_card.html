@@ -1,5 +1,5 @@
 {% extends "brickwork/components/_card.html" %}
-{% load i18n %}
+{% load i18n brickwork_components %}
 {% comment %}
 Chart card (CHT-001/002/008/009/010): the card chrome around a consumer's own
 charting engine. EXTENDS _card.html rather than reinventing elevation, radius,
@@ -97,18 +97,12 @@ Optional:
       drives where chart_legend sits relative to chart_mount; brickwork owns
       the legend's layout, the consumer owns its content.
 
-      Because this is an {% include %}-only component, an unrecognised value
-      (a typo, or a value from a future release) is NOT validated and NOT
-      ignored: it reaches the class attribute verbatim as
-      bw-chart-card--legend-<whatever>, which matches no rule, so the legend
-      renders in the base (top) position and nothing errors at any point,
-      DEBUG included. The visible outcome resembles "ignored", but the class
-      really is emitted, which matters to a consumer whose own CSS or test
-      selectors read the root's class list.
-      Validating legend_position is therefore the CONSUMER's responsibility
-      at the tag path; the template itself constrains to bottom/side
-      literals (icvoss/django-brickwork#481) so an unrecognised value emits
-      no modifier.
+      This template validates legend_position itself through
+      {% bw_options %} (icvoss/brickwork#320), so a typo, or a value from a
+      future release, raises TemplateSyntaxError naming the option and the
+      allowed set rather than rendering a legend in the base position with no
+      error. The class list still constrains to the bottom/side literals
+      (icvoss/django-brickwork#481).
       this template validates nothing, because {% include %} has no seam to
       validate through. This is a deliberate consequence of choosing include
       over a tag (see the revisit condition below), not an oversight.
@@ -159,8 +153,7 @@ Optional:
 Revisit condition: this stays an include for as long as its option surface
 stays small (legend_position plus the three state flags above). If the
 option surface grows past two or three more options, or a consumer reports a
-silently-ignored typo'd option (the exact failure mode described under
-legend_position), that is the signal to promote this to a tag the way
+typo'd option that slips past validation, that is the signal to promote this to a tag the way
 _ranked_list.html was promoted, trading the include's simplicity for
 validation.
 
@@ -193,9 +186,15 @@ Accessibility: purely structural, no role or live behaviour of its own,
 Responsive: no breakpoint switch of its own; legend_position is a fixed
   layout choice, not a viewport-driven one. Any width-dependent behaviour
   belongs to the consumer's engine, never this chrome.
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): legend_position is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
 {% endcomment %}
 {% block body %}
-<div class="bw-chart-card{% if legend_position == "bottom" %} bw-chart-card--legend-bottom{% elif legend_position == "side" %} bw-chart-card--legend-side{% endif %}">
+{% firstof legend_position '' as legend_position %}{% bw_options component="brickwork/components/_chart_card.html" legend_position=legend_position %}<div class="bw-chart-card{% if legend_position == "bottom" %} bw-chart-card--legend-bottom{% elif legend_position == "side" %} bw-chart-card--legend-side{% endif %}">
   {% block chart_legend %}{% endblock %}
   <div class="bw-chart-card__mount">
     {% block chart_mount %}
@@ -206,7 +205,7 @@ Responsive: no breakpoint switch of its own; legend_position is a fixed
       {% elif error %}
         {% include "brickwork/components/_alert.html" with variant="danger" title=error_title message=error_message %}
       {% elif empty %}
-        {% include "brickwork/components/_empty_state.html" with heading=empty_heading body=empty_body size="sm" action_href=empty_action_href action_label=empty_action_label %}
+        {% include "brickwork/components/_empty_state.html" with variant="no_data" surface="" heading=empty_heading body=empty_body size="sm" action_href=empty_action_href action_label=empty_action_label %}
       {% else %}
         {{ mount }}
       {% endif %}

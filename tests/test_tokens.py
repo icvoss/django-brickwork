@@ -695,7 +695,9 @@ def test_bw_btn_variants_read_button_elevation_and_hover_translate() -> None:
 
     resting = _bodies(f"{primary}{at_rest}, .bw-btn--danger{at_rest}")
     assert resting and "var(--bw-component-button-elevation)" in resting[0]
-    assert "inset 0 1px 0 0" in resting[0], "primary/danger must keep the inset highlight"
+    # @bwui 0.1.18 names the inset highlight as --bw-elevation-control-bevel
+    # (value: inset 0 1px 0 0 oklch(1 0 0 / 0.12)) instead of writing it inline.
+    assert "var(--bw-elevation-control-bevel)" in resting[0], "primary/danger must keep the inset highlight"
 
     secondary = _bodies(f".bw-btn--secondary{at_rest}")
     assert secondary and "var(--bw-component-button-elevation)" in secondary[0]

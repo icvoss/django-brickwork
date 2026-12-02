@@ -35,9 +35,9 @@ Responsive: inline flex that wraps; no breakpoint-gated layout switch.
   {% if author_src or author_initials %}
   <span class="bw-article-meta__avatar">
     {% if author_src %}
-      {% include "brickwork/components/_avatar.html" with src=author_src alt=author_alt|default:author_name size="sm" %}
+      {% include "brickwork/components/_avatar.html" with src=author_src alt=author_alt|default:author_name shape="" size="sm" %}
     {% else %}
-      {% include "brickwork/components/_avatar.html" with initials=author_initials aria_label=author_name size="sm" %}
+      {% include "brickwork/components/_avatar.html" with initials=author_initials aria_label=author_name shape="" size="sm" %}
     {% endif %}
   </span>
   {% endif %}

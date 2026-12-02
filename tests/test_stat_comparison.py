@@ -218,15 +218,14 @@ def test_size_maps_to_modifier_classes() -> None:
     assert "bw-stat-comparison--size-md" in _render(current="1", previous="1")
 
 
-def test_an_unrecognised_size_value_renders_the_bare_class_with_no_modifier() -> None:
-    # size is matched against the closed set with explicit literals, not
-    # interpolated: sm/lg emit their modifiers; every other value (including
-    # the default md and an unknown xl) falls through to size-md.
+def test_an_unrecognised_size_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): size is validated by the template
+    # itself through {% bw_options %}; the declared steps render, anything else
+    # raises instead of falling through to size-md.
     out = _render(current="1", previous="1", size="md")
     assert "bw-stat-comparison--size-md" in out
-    out = _render(current="1", previous="1", size="xl")
-    assert "bw-stat-comparison--size-md" in out
-    assert "bw-stat-comparison--size-xl" not in out
+    with pytest.raises(TemplateSyntaxError, match="size="):
+        _render(current="1", previous="1", size="xl")
 
 
 class _AttributeCollector(HTMLParser):
@@ -279,18 +278,13 @@ def test_size_attribute_injection_payload_cannot_open_a_live_event_handler() -> 
     # vacuous, because test_the_detector_itself_catches_the_defect_the_
     # probe_found above proves the same payload/parser pair DOES catch
     # this exact shape when it is actually present.
+    #
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template now validates size
+    # through {% bw_options %}, so the payload is refused before any markup is
+    # produced. Nothing is rendered, so nothing can carry a handler.
     payload = mark_safe('a" onclick="alert(1)')
-    out = _render(current="1", previous="1", size=payload)
-
-    assert _event_handler_attrs(out) == [], "a live event-handler attribute was injected via size"
-
-    # The closed set holds too: an unmatched size value renders no
-    # modifier class at all (the constrain-not-escape fix), so the
-    # payload neither opens a new attribute NOR appears as an unexpected
-    # modifier or as text anywhere in the output.
-    assert "bw-stat-comparison--size-md" in out
-    assert "onclick" not in out
-    assert "alert(1)" not in out
+    with pytest.raises(TemplateSyntaxError, match="size="):
+        _render(current="1", previous="1", size=payload)
 
 
 # --- the documented usage renders through the real template loader ----------

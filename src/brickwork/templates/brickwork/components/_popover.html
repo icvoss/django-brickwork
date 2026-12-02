@@ -84,7 +84,13 @@ Lockstep (GAP-POP-1): this template and the module are the MONOREPO mirror. The
 django-brickwork bw_popover tag, closed-vocabulary validation, pytest file,
 axe fixture and the version pin are batched later; nothing here is synced into
 the django-brickwork checkout by the raise.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): placement, trigger_variant are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof placement '' as placement %}{% firstof trigger_variant '' as trigger_variant %}{% bw_options component="brickwork/components/_popover.html" placement=placement trigger_variant=trigger_variant %}
 <details class="bw-popover bw-popover--{% firstof placement 'bottom' %}"
          id="{{ id }}-root"
          x-data="bwPopover({ id: '{{ id|escapejs }}' })">

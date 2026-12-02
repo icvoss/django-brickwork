@@ -8,6 +8,7 @@ htmx attributes, and the submit/clear actions.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from django import forms
@@ -93,11 +94,19 @@ def test_htmx_swap_contract_when_hx_get_given() -> None:
     assert 'method="get"' in out
 
 
-def test_filter_bar_in_section_stack_defers_trailing_margin_to_the_stack() -> None:
-    """#737: the bar's own stack-gap margin must not stack with section-gap."""
+def test_filter_bar_carries_no_outer_margin_so_the_section_stack_gap_owns_spacing() -> None:
+    """#737, superseded by @bwui 0.1.18 (icvoss/brickwork#317).
+
+    Components no longer carry outer margins, so the old
+    ``.bw-section-stack > .bw-filter-bar { margin-block-end: 0 }`` override is
+    gone from the shell. The bar itself must stay marginless.
+    """
     shell_css = (_ROOT / "frontend" / "src" / "shell.css").read_text(encoding="utf-8")
-    assert ".bw-section-stack > .bw-filter-bar" in shell_css
-    assert ".bw-section-stack > .bw-bulk-actions-bar" in shell_css
+    assert ".bw-section-stack > .bw-filter-bar" not in shell_css
+    css = _COMPILED_CSS.replace(" ", "").replace("\n", "")
+    bar_rule = re.search(r"\.bw-filter-bar\{([^}]*)\}", css)
+    assert bar_rule is not None
+    assert "margin" not in bar_rule.group(1)
 
 
 def test_filter_actions_align_to_the_plain_field_control_edge() -> None:
@@ -109,9 +118,12 @@ def test_filter_actions_align_to_the_plain_field_control_edge() -> None:
     would not ship.
     """
     css = _COMPILED_CSS.replace(" ", "").replace("\n", "")
-    # 0.1.12: empty errors are display:none, so both the field and the actions
-    # flush to the control edge with margin-block-end: 0 (grouped in the build).
-    assert ".bw-filter-bar__fields.bw-field,.bw-filter-bar__actions{margin-block-end:0}" in css
+    # 0.1.12: empty errors are display:none, so the actions flush to the control
+    # edge with margin-block-end: 0. Since 0.1.18 (#317) components carry no
+    # outer margin, so the build no longer groups it with the field selector.
+    actions_rule = re.search(r"\.bw-filter-bar__actions\{([^}]*)\}", css)
+    assert actions_rule is not None
+    assert "margin-block-end:0" in actions_rule.group(1)
 
 
 def test_filter_field_error_container_and_widget_wiring_survive_alignment() -> None:

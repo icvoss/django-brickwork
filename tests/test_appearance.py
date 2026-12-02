@@ -41,9 +41,14 @@ def test_validate_options_accepts_component_variant() -> None:
     validate_options(component="brickwork/components/_button_group.html", variant="segmented")
 
 
-def test_validate_options_rejects_chip_size_lg() -> None:
+@pytest.mark.parametrize("size", ["xs", "sm", "md", "lg", "xl"])
+def test_validate_options_accepts_every_chip_size_step(size: str) -> None:
+    validate_options(component="brickwork/components/_chip.html", size=size)
+
+
+def test_validate_options_rejects_chip_size_outside_the_five_steps() -> None:
     with pytest.raises(TemplateSyntaxError, match="size"):
-        validate_options(component="brickwork/components/_chip.html", size="lg")
+        validate_options(component="brickwork/components/_chip.html", size="xxl")
 
 
 def test_validate_options_skips_omitted_values() -> None:

@@ -25,8 +25,8 @@ Optional:
            --bw-radius-lg and --bw-color-border; divided is the stacked
            hairline form. Emitted as the whole class attribute through
            {% bw_attr ... allow= prefix= %} (ADR-097). An absent value
-           defaults to "divided"; an unrecognised value omits class
-           entirely (no silent fallback modifier).
+           defaults to "divided"; an unrecognised value raises
+           TemplateSyntaxError (validated through {% bw_options %}).
   name (str): items sharing a name form a single-open accordion (CBH-016);
            omit for independent multi-open items.
   open (bool, default False): renders the open attribute (CBH-017).
@@ -68,7 +68,13 @@ Accessibility: native WAI-ARIA APG Disclosure pattern by construction (Tab
   which this component shares mechanically.
 Responsive: no breakpoint switch; no width-dependent CSS on any
   .bw-disclosure* selector.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): variant is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof variant '' as variant %}{% bw_options component="brickwork/components/_disclosure.html" variant=variant %}
 {% firstof variant "divided" as bw_disclosure_variant %}<details x-data="bwDisclosure({ dismiss: false })" {% bw_attr "class" bw_disclosure_variant allow="bordered divided" prefix="bw-disclosure bw-disclosure--" %}{% if name %} {% bw_attr "name" name %}{% endif %}{% if open %} open{% endif %}>
   <summary class="bw-disclosure__trigger">
     <span class="bw-disclosure__label">{{ label }}</span>

@@ -9,7 +9,7 @@ Optional:
   tone ("muted" default | "strong"): hairline colour (border vs border-strong).
   spacing ("sm" | "md" default | "lg"): vertical rhythm around the rule.
 
-Closed options raise via `{% bw_options %}`. Omitted options use the authored
+Closed options (tone, spacing, label_align) raise via `{% bw_options %}`. Omitted options use the authored
 defaults above and stay silent.
 
 States: none (static). Labelled and unlabelled are content shapes, not states.
@@ -19,7 +19,7 @@ Accessibility: a bare rule is role="separator" with aria-orientation="horizontal
   Covered by axe.spec.mjs against primitives-*.html.
 Responsive: no breakpoint switch; no width-dependent CSS on any .bw-divider*
   selector.
-{% endcomment %}{% bw_options component="brickwork/components/_divider.html" tone=tone spacing=spacing %}
+{% endcomment %}{% firstof label_align '' as label_align %}{% firstof tone '' as tone %}{% firstof spacing '' as spacing %}{% bw_options component="brickwork/components/_divider.html" tone=tone spacing=spacing label_align=label_align %}
 {% with bw_tone=tone|default:"muted" bw_spacing=spacing|default:"md" %}
 {% if label %}
 <div class="bw-divider bw-divider--labelled bw-divider--tone-{{ bw_tone }} bw-divider--spacing-{{ bw_spacing }}{% if label_align == 'start' %} bw-divider--align-start{% endif %}">

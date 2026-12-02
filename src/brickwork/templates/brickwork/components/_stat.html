@@ -41,7 +41,8 @@ Required context:
   value: the metric's value, pre-formatted by the caller (tabular numerals).
 Optional:
   trend ("up" | "down" | "flat"): the direction of change (VIZ-002). Any
-        other value takes the flat treatment.
+        other truthy value raises TemplateSyntaxError (icvoss/brickwork#320);
+        a falsy value renders no trend row.
   trend_label (str): the visible delta text beside the glyph.
   sentiment ("good" | "bad", #388): opt-in judgement colour on the trend
         row, independent of trend, passed straight through to
@@ -109,7 +110,13 @@ Responsive: no breakpoint switch; no width-dependent CSS on any .bw-stat*
   selector. Size is the fixed sm/md/lg token scale, never viewport-driven;
   the surrounding grid (a dashboard's bw-stat-grid or this component's own
   bw-stat-band) owns whatever column-count responsiveness a page shows.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): trend, sentiment, size, chrome are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof trend '' as trend %}{% firstof sentiment '' as sentiment %}{% firstof size '' as size %}{% firstof chrome '' as chrome %}{% bw_options component="brickwork/components/_stat.html" trend=trend sentiment=sentiment size=size chrome=chrome %}
 {% if href %}<a class="bw-stat{% if size == "sm" %} bw-stat--size-sm{% elif size == "lg" %} bw-stat--size-lg{% else %} bw-stat--size-md{% endif %}{% if chrome == "plain" %} bw-stat--chrome-plain{% elif chrome == "bordered" %} bw-stat--chrome-bordered{% endif %}" {% bw_attr "href" href %}{% bw_data_attrs data "stat" %}>{% else %}<div class="bw-stat{% if size == "sm" %} bw-stat--size-sm{% elif size == "lg" %} bw-stat--size-lg{% else %} bw-stat--size-md{% endif %}{% if chrome == "plain" %} bw-stat--chrome-plain{% elif chrome == "bordered" %} bw-stat--chrome-bordered{% endif %}"{% bw_data_attrs data "stat" %}>{% endif %}
   {% if loading %}
     <div class="bw-skeleton bw-skeleton--text" aria-hidden="true"></div>

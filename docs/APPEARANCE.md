@@ -37,7 +37,7 @@ unsupported, never ignored.
 |---|---|---|
 | `surface` | `default` \| `raised` \| `tint` \| `inverse` \| `muted` | Fill family from `--bw-color-surface*` / marketing tint / inverse |
 | `elevation` | `0` \| `1` \| `2` \| `3` | Shadow ladder (`--bw-elevation-*`). Default per component stays authored |
-| `size` | One closed five-step grammar `xs` \| `sm` \| `md` \| `lg` \| `xl` (ADR-125). There is **no shared default set**: each component declares the subset it renders, and an undeclared one rejects `size=`. Today every component renders a subset of `sm` \| `md` \| `lg` (chip `sm` \| `md`; modal adds `full`); `xs` and `xl` are tokens that a component earns when its stylesheet ships them. Emitted as `bw-<component>--size-<step>` | Scale; already common |
+| `size` | One closed five-step grammar `xs` \| `sm` \| `md` \| `lg` \| `xl` (ADR-125). There is **no shared default set**: each component declares the subset it renders, and an undeclared one rejects `size=`. Today every component renders a subset of `sm` \| `md` \| `lg` (button, combobox and chip take all five; modal adds `full`); `xs` and `xl` are tokens that a component (button, combobox and chip today) earns when its stylesheet ships them. Emitted as `bw-<component>--size-<step>` | Scale; already common |
 | `radius` | `default` \| `sm` \| `lg` \| `xl` \| `none` | Corner scale via `--bw-card-radius` (card). `default` / `lg` omit the modifier |
 | `header_recipe` | `none` \| `plain` \| `bordered` \| `muted` \| `inverse` \| `accent` | Header region recipe (not the `header` **block**) |
 | `footer_recipe` | `none` \| `plain` \| `muted` \| `actions` | Footer region recipe (not the `footer` **block**) |

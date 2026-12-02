@@ -12,6 +12,14 @@ Consumption modes:
 Named blocks (semver-public, BR-BW-TPL-001):
   trigger_icon:  glyph inside the summary. Default: bell icon.
   body:          panel contents. Default: the empty-state paragraph.
+  RECORDED ADR-077 s5 EXCEPTION (amendment 2026-12-01,
+  icvoss/icv-oss-umbrella#1033; owner ruling on icvoss/brickwork#314): s5 forbids consumer blocks on a tag's render target.
+  Both blocks are kept only until the paired block-tag form ships
+  (icvoss/django-brickwork#803, mechanism per #785), then retire through the
+  ADR-125 deprecation window. This template has no closed appearance option
+  (count, label, empty_message and open are free values), so an {% extends %}
+  cannot reach an unvalidated variant; if a closed option is ever added it
+  must call {% bw_options %} here first.
 
 Required context (tag supplies defaults):
   count (0):           unread count; badge omitted when zero / None / falsy.

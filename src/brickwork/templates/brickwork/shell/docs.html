@@ -271,7 +271,9 @@ Responsive: single breakpoint, at --bw-breakpoint-lg (64rem, the layout
         </div>
         {% endblock %}
 
-        {% block content %}{% endblock %}
+        <div class="bw-docs-layout__body">
+          {% block content %}{% endblock %}
+        </div>
 
         {% block docs_footer_region %}
         <footer class="bw-docs-layout__footer">

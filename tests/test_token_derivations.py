@@ -244,6 +244,10 @@ def _evaluate(theme: _Theme, expression: str) -> tuple[float, float, float, floa
 def test_every_derived_expression_reproduces_its_baseline(theme: _Theme) -> None:
     assert theme.derived, f"expected derived tokens in semantic.{theme.name}"
     for css_name, expression in theme.derived.items():
+        if expression.startswith("var(--bw-elevation-"):
+            # @bwui 0.1.18: --bw-elevation-floating aliases the elevation ramp. A
+            # shadow, not a colour, so the oklab colour grammar does not apply.
+            continue
         lightness, chroma, hue, alpha = _evaluate(theme, expression)
         base_l, base_c, base_h, base_a = theme.components(css_name)
         assert abs(lightness - base_l) <= _TOL_L, (

@@ -21,7 +21,7 @@ Accessibility: an <img> carries alt; an initials span is role="img" with
   aria-label so the glyph is named. Covered by axe.spec.mjs against
   primitives-*.html (and avatar-group when composed).
 Responsive: no breakpoint switch; size is the fixed token scale.
-{% endcomment %}{% bw_options component="brickwork/components/_avatar.html" size=size shape=shape %}
+{% endcomment %}{% firstof size '' as size %}{% firstof shape '' as shape %}{% bw_options component="brickwork/components/_avatar.html" size=size shape=shape %}
 {% with bw_size=size|default:"md" bw_shape=shape|default:"circle" %}
 {% if src %}
 <span class="bw-avatar bw-avatar--size-{{ bw_size }} bw-avatar--shape-{{ bw_shape }}">

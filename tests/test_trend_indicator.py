@@ -35,6 +35,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from django.template.exceptions import TemplateSyntaxError
 from django.template.loader import render_to_string
 
 from brickwork.icons import get_icon
@@ -100,14 +101,12 @@ def test_trend_label_refines_the_accessible_text() -> None:
     assert "increased" in out
 
 
-def test_any_other_trend_value_takes_the_flat_treatment() -> None:
-    # _stat.html's own {% if %}/{% elif %}/{% else %} ladder falls through to
-    # the flat branch for any unrecognised value, with no raise: the
-    # extraction must preserve that exact fallback rather than adding new
-    # validation _stat.html never had.
-    out = _render(trend="sideways")
-    assert get_icon("minus") in out
-    assert re.search(_SR_WRAPPED % "unchanged", out)
+def test_any_other_trend_value_raises_template_syntax_error() -> None:
+    # @bwui 0.1.18 (icvoss/brickwork#320): the template validates trend itself
+    # through {% bw_options %}, so an unrecognised value raises instead of
+    # falling through to the flat treatment.
+    with pytest.raises(TemplateSyntaxError, match="trend="):
+        _render(trend="sideways")
 
 
 # --- colour channel: the bw-trend--<state> modifier class -------------------

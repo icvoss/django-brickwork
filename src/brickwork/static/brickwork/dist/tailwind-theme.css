@@ -31,6 +31,8 @@
   --color-accent: var(--bw-color-accent);
   --color-accent-hover: var(--bw-color-accent-hover);
   --color-accent-subtle: var(--bw-color-accent-subtle);
+  --color-accent-wash: var(--bw-color-accent-wash);
+  --color-edge-shade: var(--bw-color-edge-shade);
   --color-danger: var(--bw-color-danger);
   --color-danger-subtle: var(--bw-color-danger-subtle);
   --color-danger-border: var(--bw-color-danger-border);
@@ -92,6 +94,11 @@
   --shadow-ambient-2: var(--bw-elevation-ambient-2);
   --shadow-ambient-3: var(--bw-elevation-ambient-3);
   --shadow-ambient-4: var(--bw-elevation-ambient-4);
+  --shadow-control-bevel: var(--bw-elevation-control-bevel);
+  --shadow-control-pressed: var(--bw-elevation-control-pressed);
+  --shadow-control-inset: var(--bw-elevation-control-inset);
+  --shadow-panel-highlight: var(--bw-elevation-panel-highlight);
+  --shadow-floating: var(--bw-elevation-floating);
   --text-heading-display: var(--bw-text-heading-display-size);
   --text-heading-display--line-height: var(--bw-text-heading-display-line-height);
   --text-heading-2xl: var(--bw-text-heading-2xl-size);

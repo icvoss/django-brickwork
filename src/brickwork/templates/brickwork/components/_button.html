@@ -26,6 +26,17 @@ through {% bw_attr %}, so it is escaped and an absent or empty form_id emits
 nothing (not even whitespace), leaving the default output byte-identical. The <a> and the disabled
 <span> branches never render it.
 
+Closed options (ADR-060 s2, icvoss/brickwork#320):
+  variant ("primary" default | "secondary" | "ghost" | "danger")
+  size ("xs" | "sm" | "md" default | "lg" | "xl")
+  fit ("auto" default | "fill")
+This render target validates variant, size and fit itself through {% bw_options %}, so a plain {% include %}
+raises TemplateSyntaxError on an unknown value instead of emitting a class with
+no CSS. A consumer that renders this template registers the
+"brickwork/components/_button.html" vocabulary in its validator when it vendors
+this release (django-brickwork: appearance.COMPONENT_OPTIONS,
+icvoss/django-brickwork#800). `type` is validated by the tag only.
+
 btn_inner (private partial, dedup only, no consumer contract): the icon/
 spinner/label block is identical on all three root branches (the <a>, the
 disabled <span> from brickwork#135, and the <button>), so it is written once
@@ -61,7 +72,7 @@ Accessibility: enforced at render time by {% bw_button %}, not this include:
 Responsive: no breakpoint switch; no width-dependent CSS on any .bw-btn*
   selector. Size is a fixed token-driven scale (xs/sm/md/lg/xl), not a
   viewport-driven one.
-{% endcomment %}
+{% endcomment %}{% firstof variant '' as variant %}{% firstof size '' as size %}{% firstof fit '' as fit %}{% bw_options component="brickwork/components/_button.html" variant=variant size=size fit=fit %}
 {% partialdef btn_inner %}{% if loading %}{% include "brickwork/components/_spinner.html" %}{% elif icon %}{% bw_icon icon size="sm" decorative=True css_class="bw-btn__icon" %}{% endif %}
   {% if not icon_only %}<span class="bw-btn__label">{{ label }}</span>{% endif %}
 {% endpartialdef %}

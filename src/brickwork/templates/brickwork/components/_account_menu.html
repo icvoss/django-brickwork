@@ -57,7 +57,13 @@ Accessibility: no ARIA menu role (deliberately, see above): the panel is a
   via a click on the native <summary> with JavaScript disabled.
 Responsive: no breakpoint switch; no width-dependent CSS on any
   .bw-account-menu* selector.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): placement is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof placement '' as placement %}{% bw_options component="brickwork/components/_account_menu.html" placement=placement %}
 {% translate "Account" as default_trigger_label %}
 {% firstof trigger_label default_trigger_label as bw_account_menu_label %}
 {% firstof trigger_icon "user" as bw_account_menu_icon %}

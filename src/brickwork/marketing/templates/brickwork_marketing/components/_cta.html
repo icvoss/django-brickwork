@@ -55,7 +55,7 @@ Optional context:
                 contact-foot stack: heading, body and actions pin to the
                 inline start (bw-cta--align-start). Pair with band="plain"
                 for a soft left close without the tinted sales band. Any
-                other value falls back to the default. CSS-only: only the
+                other value raises TemplateSyntaxError (validated through {% bw_options %}, #320). CSS-only: only the
                 section root class list changes.
 
 States: none: a static band, no open/closed or hover-driven state of its
@@ -73,7 +73,13 @@ Responsive: no breakpoint switch. The actions row is
   CSS-only escape from the marketing shell's content cap (100vw, capped so
   it cannot itself cause page-level horizontal scroll), applying at every
   width, not gated to one.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): band, width, align are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof band '' as band %}{% firstof width '' as width %}{% firstof align '' as align %}{% bw_options component="brickwork_marketing/components/_cta.html" band=band width=width align=align %}
 {% if heading %}
 <section class="bw-cta{% if band != 'plain' %} bw-cta--tint{% endif %}{% if width == 'bleed' %} bw-cta--bleed{% endif %}{% if align == 'start' %} bw-cta--align-start{% endif %}">
   <div class="bw-cta__inner">

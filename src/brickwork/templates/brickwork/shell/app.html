@@ -86,6 +86,13 @@ Responsive: single breakpoint, at width < --bw-breakpoint-md (48rem) the
   and the mobile drawer becomes the primary nav entry point; at md and above
   the desktop columns are primary and the drawer stays hidden. No other
   width-gated behaviour in this shell.
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): layout is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+  layout ("sidebar" default | "topbar" | "regions")
 {% endcomment %}
 {% block shell_variant %}app{% endblock %}
 
@@ -96,7 +103,7 @@ consumer's string_if_invalid set, an undefined `layout` bypasses |default and
 leaks the invalid marker into the attribute; firstof ignores the failure and
 falls back to "sidebar" as documented.
 {% endcomment %}
-<div class="bw-app" data-layout="{% firstof layout 'sidebar' %}">
+{% firstof layout '' as layout %}{% bw_options component="brickwork/shell/app.html" layout=layout %}<div class="bw-app" data-layout="{% firstof layout 'sidebar' %}">
 
   {# --- Capability rail (regions layout sibling; hidden in sidebar/topbar) --- #}
   {% block rail_region %}

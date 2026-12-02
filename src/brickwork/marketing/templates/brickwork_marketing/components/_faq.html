@@ -53,9 +53,9 @@ Responsive: no breakpoint switch; no width-dependent CSS on any
     <div class="bw-faq-section__list">
       {% for item in items %}
         {% if single_open %}
-          {% include "brickwork/components/_disclosure.html" with label=item.question content=item.answer name="bw-faq" %}
+          {% include "brickwork/components/_disclosure.html" with variant="" label=item.question content=item.answer name="bw-faq" %}
         {% else %}
-          {% include "brickwork/components/_disclosure.html" with label=item.question content=item.answer %}
+          {% include "brickwork/components/_disclosure.html" with variant="" label=item.question content=item.answer %}
         {% endif %}
       {% endfor %}
     </div>

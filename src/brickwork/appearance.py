@@ -165,7 +165,7 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
     },
     "brickwork/components/_chip.html": {
         "variant": frozenset({"neutral", "info", "success", "warning", "danger"}),
-        "size": size_subset("sm", "md"),
+        "size": size_subset(*SIZE_STEPS),
     },
     "brickwork/components/_card.html": {
         "size": size_subset("sm", "md", "lg"),

@@ -73,7 +73,14 @@ def test_no_shared_size_vocabulary_so_no_component_inherits_the_full_set() -> No
 # it declares the five steps explicitly rather than inheriting them.
 # Combobox earns every step too (appearance.COMBOBOX_SIZES, CMP-002 in
 # icvoss/brickwork), now registered for its own render target (#800).
-_EARNS_THE_FULL_GRAMMAR = frozenset({"brickwork/components/_button.html", "brickwork/components/_combobox.html"})
+# Chip earns every step from @bwui 0.1.18 (xs to xl).
+_EARNS_THE_FULL_GRAMMAR = frozenset(
+    {
+        "brickwork/components/_button.html",
+        "brickwork/components/_combobox.html",
+        "brickwork/components/_chip.html",
+    }
+)
 
 
 def test_every_declared_size_is_a_subset_of_the_grammar_and_not_the_full_set() -> None:
@@ -154,7 +161,7 @@ def test_avatar_group_each_step_emits_its_size_class(size: str) -> None:
     assert f"bw-avatar--size-{size}" in out
 
 
-@pytest.mark.parametrize("size", ["sm", "md"])
+@pytest.mark.parametrize("size", ["xs", "sm", "md", "lg", "xl"])
 def test_chip_each_step_emits_its_size_class(size: str) -> None:
     assert f"bw-chip--size-{size}" in _render(_CHIP, label="Open", size=size)
 
@@ -185,7 +192,6 @@ def test_slide_over_each_step_emits_its_size_class(size: str) -> None:
     "path,extra",
     [
         (_AVATAR, {"initials": "NC"}),
-        (_CHIP, {"label": "Open"}),
         (_CARD, {"title": "T"}),
         (_BUTTON_GROUP, {"items": [{"label": "A", "href": "#"}]}),
         (_MODAL, {"title": "T"}),

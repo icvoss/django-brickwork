@@ -27,7 +27,7 @@ Accessibility: a toggle chip uses aria-pressed; a selected link uses
   "Dismiss" aria-label. Colour is never the only signal (label text carries
   meaning).
 Responsive: no breakpoint switch.
-{% endcomment %}{% bw_options component="brickwork/components/_chip.html" variant=variant size=size %}{% bw_require label=label %}
+{% endcomment %}{% firstof variant '' as variant %}{% firstof size '' as size %}{% bw_options component="brickwork/components/_chip.html" variant=variant size=size %}{% bw_require label=label %}
 {% with bw_variant=variant|default:"neutral" bw_size=size|default:"md" %}
 {% if href %}
 <a class="bw-chip bw-chip--{{ bw_variant }} bw-chip--size-{{ bw_size }}{% if selected %} bw-chip--selected{% endif %}"

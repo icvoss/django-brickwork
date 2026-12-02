@@ -1,4 +1,4 @@
-{% load brickwork_forms %}
+{% load brickwork_forms brickwork_components %}
 {% comment %}
 Whole-form renderer (brickwork#53, FRM-002/003/019): renders every visible
 field of ``form`` through the SAME ``forms/_field.html`` chrome a hand-picked
@@ -57,7 +57,16 @@ identical to every other field call site.
 
 Required context: form. Optional (set via {% bw_form %}, not passed
 directly): layout, grid_columns, rows, density, readonly.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): layout, density are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+  layout ("stacked" default | "grid")
+  density ("comfortable" | "compact" | "spacious")
+{% endcomment %}{% firstof layout '' as layout %}{% firstof density '' as density %}{% bw_options component="brickwork/forms/_form.html" layout=layout density=density %}
+<div class="bw-stack">
 {% include "brickwork/forms/_form_errors.html" with form=form %}
 <div class="bw-form-fields bw-form-fields--{{ layout }}"{% if layout == "grid" %} style="--bw-form-grid-columns: {{ grid_columns }};"{% endif %}{% if density %} data-density="{{ density }}"{% endif %}>
   {% for form_row in form_rows %}
@@ -69,3 +78,4 @@ directly): layout, grid_columns, rows, density, readonly.
   {% endfor %}
 </div>
 {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+</div>

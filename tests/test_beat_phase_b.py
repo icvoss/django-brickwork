@@ -117,9 +117,9 @@ def test_chip_invalid_variant_raises() -> None:
         _render("brickwork/components/_chip.html", label="X", variant="error")
 
 
-def test_chip_rejects_size_lg() -> None:
+def test_chip_rejects_size_outside_the_five_steps() -> None:
     with pytest.raises(TemplateSyntaxError, match="size"):
-        _render("brickwork/components/_chip.html", label="X", size="lg")
+        _render("brickwork/components/_chip.html", label="X", size="xxl")
 
 
 # --- button_group ------------------------------------------------------------
