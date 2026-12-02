@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n brickwork_components %}
 {% comment %}
 Toast region (04-interfaces section 4b, 0.9.0): the stacking container and
 live region for server-rendered toasts. Consumed via {% include %} (purely
@@ -27,7 +27,7 @@ in the base markup (no dead control on the no-JS floor, where the region only
 ever renders server-redirect pages' zero toasts anyway); activating it
 expands the collapsed stack.
 
-Context (validated nowhere at include level, matching include doctrine):
+Context (validated here through {% bw_options %}, icvoss/brickwork#320):
   placement ("top-end"|"top-start"|"bottom-end"|"bottom-start", default
       "top-end"): logical values so RTL mirrors for free (CBH-010). Set once
       per page; the CSS keys the fixed placement on the modifier class.
@@ -49,7 +49,13 @@ Accessibility: aria-live="polite" on the region itself, so an OOB-appended
 Responsive: no breakpoint switch; no width-dependent CSS on any
   .bw-toast-region* selector. Placement is a fixed CSS corner, not
   viewport-driven.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): placement is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof placement '' as placement %}{% bw_options component="brickwork/components/_toast_region.html" placement=placement %}
 <div id="bw-toast-region"
      class="bw-toast-region bw-toast-region--{% firstof placement 'top-end' %}"
      x-data="bwToastRegion()"

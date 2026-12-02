@@ -320,8 +320,8 @@
 }
 
 .bw-notifications__trigger:focus-visible {
-  outline: var(--bw-size-border-thick) solid var(--bw-color-focus-ring);
-  outline-offset: var(--bw-space-0-5);
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 .bw-notifications__count {
@@ -366,6 +366,17 @@
   flex: 1 1 auto;
   padding: var(--bw-density-stack-gap) var(--bw-density-page-gutter-inline);
   outline: none; /* focus ring on the skip-link target is handled by :focus-visible */
+}
+
+/* The workspace owns the gap between its own regions (page header region,
+ * content, footer): section-gap above a region that follows another region.
+ * A parent rule in normal block flow, so margins still collapse with a leading
+ * or trailing unclassed h2 or p inside .bw-content. The general-sibling
+ * combinator lets hidden nodes sit between regions, and a consumer's own
+ * children of .bw-workspace get no new spacing (ADR-126,
+ * icvoss/brickwork#317). */
+.bw-workspace > :where(.bw-page-header-region, .bw-content, .bw-footer) ~ :where(.bw-content, .bw-footer) {
+  margin-block-start: var(--bw-density-section-gap);
 }
 
 .bw-content {
@@ -482,7 +493,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--bw-space-4);
-  margin-block-end: var(--bw-density-section-gap);
+  /* Shares the content column (same cap and centring as .bw-content) so the
+   * page header and the content align when the cap binds. */
+  max-inline-size: var(--bw-component-content-max-width);
+  margin-inline: auto;
 }
 
 /* Narrow viewports: seat title + description full width before page actions
@@ -547,14 +561,6 @@
   min-inline-size: 0;
 }
 
-/* Listing control decks keep stack-gap margin when they sit on the page
- * canvas alone. Inside .bw-section-stack the grid gap is the spacing owner
- * (icvoss/django-brickwork#737). */
-.bw-section-stack > .bw-filter-bar,
-.bw-section-stack > .bw-bulk-actions-bar {
-  margin-block-end: 0;
-}
-
 /* The app-surface N-column arrangement primitive (icvoss/django-brickwork#399,
    ruling on #371 gap 3): before this, an app-surface page could express a
    vertical stack of full-width bands and nothing else. Two ranked lists side
@@ -615,7 +621,9 @@
 }
 
 .bw-footer {
-  margin-block-start: var(--bw-density-section-gap);
+  /* Same column as the page header region and .bw-content. */
+  max-inline-size: var(--bw-component-content-max-width);
+  margin-inline: auto;
   padding-block-start: var(--bw-space-4);
   padding-block-end: var(--bw-space-6);
   border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
@@ -919,10 +927,6 @@
   display: none;
 }
 
-[data-theme="dark"] .bw-site-header {
-  box-shadow: var(--bw-elevation-1);
-}
-
 /* --- Docs shell: [article | rail] two-column layout (ADR-091, #439) ------- */
 
 /* Site-chrome column (icvoss/django-brickwork#448 item 1): .bw-docs-shell
@@ -1045,6 +1049,13 @@
  * 3, the normative constraint): the article renders first so its own
  * heading is reachable before the rail on every viewport, and the rail
  * collapses to a <details> disclosure below it. */
+/* The content block's wrapper. It exists so the shell, not the toc unit, owns
+ * the space between a toc and the content that follows it (ADR-126,
+ * icvoss/brickwork#317); normal flow inside the body is untouched. */
+.bw-docs-layout__body > .bw-docs-toc {
+  margin-block-end: var(--bw-space-6);
+}
+
 .bw-docs-layout {
   display: grid;
   gap: var(--bw-density-section-gap);
@@ -1058,8 +1069,8 @@
   inset-block-start: 0;
   z-index: 1;
   margin: 0;
-  margin-block-end: var(--bw-space-3);
-  padding-block: var(--bw-space-2);
+  /* The space below the link is its own sticky band, not outer margin. */
+  padding-block: var(--bw-space-2) calc(var(--bw-space-2) + var(--bw-space-3));
   background: var(--bw-color-surface);
 }
 .bw-docs-nav-jump a {
@@ -1078,8 +1089,8 @@
   background: var(--bw-color-surface-raised);
 }
 .bw-docs-nav-jump a:focus-visible {
-  outline: 2px solid var(--bw-color-accent);
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 .bw-docs-layout__nav-summary {
@@ -1096,8 +1107,8 @@
 }
 
 .bw-docs-layout__nav-summary:focus-visible {
-  outline: 2px solid var(--bw-color-accent);
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 .bw-docs-layout__nav-body {
@@ -1221,7 +1232,6 @@
  * generator. */
 .bw-docs-toc {
   margin: 0;
-  margin-block-end: var(--bw-space-6);
   padding: var(--bw-space-4) var(--bw-space-5);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-lg);
@@ -1264,8 +1274,8 @@
 }
 
 .bw-docs-toc__list a:focus-visible {
-  outline: 2px solid var(--bw-color-accent);
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 /* Nested heading entries read indented without inventing a second TOC
@@ -1558,16 +1568,4 @@
   .bw-drawer {
     display: block;
   }
-}
-
-/* --- Dark-theme resets for light-only shell ambient (beautiful defaults) --- */
-
-/* Soft ambient under elevation-* is a LIGHT-theme treatment so chrome reads
- * on white canvas; dark elevation tokens already carry their own depth. */
-[data-theme="dark"] .bw-topbar {
-  box-shadow: var(--bw-elevation-1);
-}
-[data-theme="dark"] .bw-auth__panel,
-[data-theme="dark"] .bw-centred__panel {
-  box-shadow: var(--bw-elevation-2);
 }

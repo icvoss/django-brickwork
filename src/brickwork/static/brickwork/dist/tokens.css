@@ -306,6 +306,8 @@
   --bw-color-accent: oklch(54.6% 0.245 262.881);
   --bw-color-accent-hover: color-mix(in oklab, var(--bw-color-accent) 89%, black);
   --bw-color-accent-subtle: color-mix(in oklab, var(--bw-color-accent) 7%, var(--bw-color-surface));
+  --bw-color-accent-wash: color-mix(in oklab, var(--bw-color-accent) 8%, transparent);
+  --bw-color-edge-shade: #000;
   --bw-color-danger: oklch(57.7% 0.245 27.325);
   --bw-color-danger-subtle: color-mix(in oklab, var(--bw-color-danger) 7%, var(--bw-color-surface));
   --bw-color-danger-border: color-mix(in oklab, var(--bw-color-danger) 30%, var(--bw-color-surface));
@@ -372,6 +374,11 @@
   --bw-elevation-ambient-2: 0 8px 20px -6px oklch(0 0 0 / 0.12);
   --bw-elevation-ambient-3: 0 12px 28px -8px oklch(0 0 0 / 0.14);
   --bw-elevation-ambient-4: 0 8px 28px -10px oklch(0 0 0 / 0.14);
+  --bw-elevation-control-bevel: inset 0 1px 0 0 oklch(1 0 0 / 0.12);
+  --bw-elevation-control-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.2);
+  --bw-elevation-control-inset: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  --bw-elevation-panel-highlight: inset 0 1px 0 0 oklch(1 0 0 / 0.6);
+  --bw-elevation-floating: var(--bw-elevation-2);
   --bw-density-font-size-base: 1rem;
   --bw-density-control-height: 2.5rem;
   --bw-density-control-padding-inline: 0.75rem;
@@ -413,6 +420,8 @@
   --bw-color-accent: oklch(54.6% 0.245 262.881);
   --bw-color-accent-hover: color-mix(in oklab, var(--bw-color-accent) 89%, black);
   --bw-color-accent-subtle: color-mix(in oklab, var(--bw-color-accent) 7%, var(--bw-color-surface));
+  --bw-color-accent-wash: color-mix(in oklab, var(--bw-color-accent) 8%, transparent);
+  --bw-color-edge-shade: #000;
   --bw-color-danger: oklch(57.7% 0.245 27.325);
   --bw-color-danger-subtle: color-mix(in oklab, var(--bw-color-danger) 7%, var(--bw-color-surface));
   --bw-color-danger-border: color-mix(in oklab, var(--bw-color-danger) 30%, var(--bw-color-surface));
@@ -479,6 +488,11 @@
   --bw-elevation-ambient-2: 0 8px 20px -6px oklch(0 0 0 / 0.12);
   --bw-elevation-ambient-3: 0 12px 28px -8px oklch(0 0 0 / 0.14);
   --bw-elevation-ambient-4: 0 8px 28px -10px oklch(0 0 0 / 0.14);
+  --bw-elevation-control-bevel: inset 0 1px 0 0 oklch(1 0 0 / 0.12);
+  --bw-elevation-control-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.2);
+  --bw-elevation-control-inset: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  --bw-elevation-panel-highlight: inset 0 1px 0 0 oklch(1 0 0 / 0.6);
+  --bw-elevation-floating: var(--bw-elevation-2);
 }
 
 [data-theme="dark"] {
@@ -502,6 +516,8 @@
   --bw-color-accent: oklch(70.7% 0.165 254.624);
   --bw-color-accent-hover: color-mix(in oklab, var(--bw-color-accent) 88%, black);
   --bw-color-accent-subtle: color-mix(in oklab, var(--bw-color-accent) 30%, black);
+  --bw-color-accent-wash: color-mix(in oklab, var(--bw-color-accent) 14%, transparent);
+  --bw-color-edge-shade: #000;
   --bw-color-danger: oklch(63.7% 0.237 25.331);
   --bw-color-danger-subtle: color-mix(in oklab, var(--bw-color-danger) 26%, black);
   --bw-color-danger-border: color-mix(in oklab, var(--bw-color-danger) 55%, black);
@@ -564,10 +580,15 @@
   --bw-elevation-3: 0 4px 6px -1px oklch(0 0 0 / 0.4), 0 2px 4px -2px oklch(0 0 0 / 0.3), inset 0 1px 0 0 oklch(1 0 0 / 0.04);
   --bw-elevation-4: 0 10px 15px -3px oklch(0 0 0 / 0.45), 0 4px 6px -4px oklch(0 0 0 / 0.35), inset 0 1px 0 0 oklch(1 0 0 / 0.05);
   --bw-elevation-5: 0 20px 25px -5px oklch(0 0 0 / 0.5), 0 8px 10px -6px oklch(0 0 0 / 0.4), inset 0 1px 0 0 oklch(1 0 0 / 0.06);
-  --bw-elevation-ambient-1: none;
-  --bw-elevation-ambient-2: none;
-  --bw-elevation-ambient-3: none;
-  --bw-elevation-ambient-4: none;
+  --bw-elevation-ambient-1: 0 0 0 0 transparent;
+  --bw-elevation-ambient-2: 0 0 0 0 transparent;
+  --bw-elevation-ambient-3: 0 0 0 0 transparent;
+  --bw-elevation-ambient-4: 0 0 0 0 transparent;
+  --bw-elevation-control-bevel: inset 0 1px 0 0 oklch(1 0 0 / 0.12);
+  --bw-elevation-control-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.2);
+  --bw-elevation-control-inset: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  --bw-elevation-panel-highlight: inset 0 0 0 0 transparent;
+  --bw-elevation-floating: var(--bw-elevation-3);
 }
 
 .dark {
@@ -591,6 +612,8 @@
   --bw-color-accent: oklch(70.7% 0.165 254.624);
   --bw-color-accent-hover: color-mix(in oklab, var(--bw-color-accent) 88%, black);
   --bw-color-accent-subtle: color-mix(in oklab, var(--bw-color-accent) 30%, black);
+  --bw-color-accent-wash: color-mix(in oklab, var(--bw-color-accent) 14%, transparent);
+  --bw-color-edge-shade: #000;
   --bw-color-danger: oklch(63.7% 0.237 25.331);
   --bw-color-danger-subtle: color-mix(in oklab, var(--bw-color-danger) 26%, black);
   --bw-color-danger-border: color-mix(in oklab, var(--bw-color-danger) 55%, black);
@@ -653,10 +676,15 @@
   --bw-elevation-3: 0 4px 6px -1px oklch(0 0 0 / 0.4), 0 2px 4px -2px oklch(0 0 0 / 0.3), inset 0 1px 0 0 oklch(1 0 0 / 0.04);
   --bw-elevation-4: 0 10px 15px -3px oklch(0 0 0 / 0.45), 0 4px 6px -4px oklch(0 0 0 / 0.35), inset 0 1px 0 0 oklch(1 0 0 / 0.05);
   --bw-elevation-5: 0 20px 25px -5px oklch(0 0 0 / 0.5), 0 8px 10px -6px oklch(0 0 0 / 0.4), inset 0 1px 0 0 oklch(1 0 0 / 0.06);
-  --bw-elevation-ambient-1: none;
-  --bw-elevation-ambient-2: none;
-  --bw-elevation-ambient-3: none;
-  --bw-elevation-ambient-4: none;
+  --bw-elevation-ambient-1: 0 0 0 0 transparent;
+  --bw-elevation-ambient-2: 0 0 0 0 transparent;
+  --bw-elevation-ambient-3: 0 0 0 0 transparent;
+  --bw-elevation-ambient-4: 0 0 0 0 transparent;
+  --bw-elevation-control-bevel: inset 0 1px 0 0 oklch(1 0 0 / 0.12);
+  --bw-elevation-control-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.2);
+  --bw-elevation-control-inset: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  --bw-elevation-panel-highlight: inset 0 0 0 0 transparent;
+  --bw-elevation-floating: var(--bw-elevation-3);
 }
 
 [data-density="comfortable"] {

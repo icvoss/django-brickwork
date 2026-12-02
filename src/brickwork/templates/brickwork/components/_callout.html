@@ -30,7 +30,7 @@ Accessibility: deliberately no role="alert"/aria-live (see above). The kind
   by axe.spec.mjs against primitives-*.html and sections-*.html (the
   content/callout example).
 Responsive: no breakpoint switch.
-{% endcomment %}{% bw_options component="brickwork/components/_callout.html" variant=variant %}{% bw_require title=title %}
+{% endcomment %}{% firstof variant '' as variant %}{% bw_options component="brickwork/components/_callout.html" variant=variant %}{% bw_require title=title %}
 {% with bw_variant=variant|default:"note" %}
 <aside class="bw-callout bw-callout--{{ bw_variant }}">
   <p class="bw-callout__title">{{ title }}</p>

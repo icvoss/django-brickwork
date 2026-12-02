@@ -21,6 +21,15 @@ dismissible=False (the default) the rendered output is byte-identical to the
 0.8.0 template apart from the explicit size class; the conditional blocks
 below add not even whitespace when False.
 
+Closed options (ADR-060 s2, icvoss/brickwork#320):
+  variant ("neutral" default | "outline" | "info" | "success" | "warning" | "danger")
+  size ("sm" | "md" default)
+variant and size are validated here through {% bw_options %}, so an include raises on a value such
+as variant="error" instead of emitting a class with no CSS. A consumer that
+renders this template registers the "brickwork/components/_badge.html"
+vocabulary in its validator when it vendors this release (django-brickwork:
+appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+
 States: dismissed/not-dismissed when dismissible=True (x-data="bwDismissible()",
   the same primitive _alert.html and _toast.html share); six variant
   states (neutral default, outline, success, warning, danger, info), each
@@ -35,7 +44,7 @@ Accessibility: plain inline text, no role of its own (a status label is not
   (tests/test_components.py), not by a browser-driven interaction.
 Responsive: no breakpoint switch; no width-dependent CSS on any
   .bw-badge* selector.
-{% endcomment %}
+{% endcomment %}{% firstof variant '' as variant %}{% firstof size '' as size %}{% bw_options component="brickwork/components/_badge.html" variant=variant size=size %}
 <span class="bw-badge bw-badge--{{ variant }} bw-badge--size-{% firstof size "md" %}"{% if dismissible %} x-data="bwDismissible()"{% endif %}>
   {% if icon %}{% bw_icon icon size="sm" decorative=True css_class="bw-badge__icon" %}{% endif %}
   {{ label }}

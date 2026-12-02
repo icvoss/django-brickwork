@@ -151,16 +151,22 @@ Appearance (Beat Phase C, icvoss/django-brickwork#543):
   density ("comfortable" default | "compact"): compact tightens row padding
       for ops/console tables. comfortable is the authored default (omit
       emits no modifier; byte-identical).
-  width (definition variant only, "prose" default | "full"): prose caps the
+  width ("prose" default | "full"; definition variant only): prose caps the
       wrap at --bw-size-max-width-prose; full bleeds with sibling record tables
       (icvoss/django-brickwork#738).
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): variant is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
 {% endcomment %}
 {% comment %}
 Optional-by-design context resolves via {% firstof %} hoists, never the
 |default filter (brickwork#80): |default is bypassed for a genuinely
 undefined variable under a consumer's string_if_invalid, leaking the invalid
 marker into ids and attributes; firstof resolves with failures ignored.
-{% endcomment %}{% firstof density '' as density %}{% firstof width '' as width %}{% bw_options component="brickwork/components/_data_table.html" density=density width=width %}
+{% endcomment %}{% firstof density '' as density %}{% firstof width '' as width %}{% firstof variant '' as variant %}{% firstof responsive '' as responsive %}{% bw_options component="brickwork/components/_data_table.html" density=density width=width variant=variant responsive=responsive %}
 {% firstof table_id 'bw-data-table' as table_id %}
 <div {% bw_attr "id" table_id %} class="bw-data-table-wrap{% if sticky_header %} bw-data-table-wrap--sticky{% endif %}{% if density == "compact" %} bw-data-table-wrap--density-compact{% endif %}{% if width == "full" %} bw-data-table-wrap--width-full{% endif %}" tabindex="0">
   {% if loading %}
@@ -170,7 +176,7 @@ marker into ids and attributes; firstof resolves with failures ignored.
   {% elif not rows %}
     {% firstof empty_heading '' as empty_heading_resolved %}{% firstof empty_body '' as empty_body_resolved %}
     {% firstof empty_action_href '' as empty_action_href_resolved %}{% firstof empty_action_label '' as empty_action_label_resolved %}
-    {% include "brickwork/components/_empty_state.html" with variant="no_data" heading=empty_heading_resolved body=empty_body_resolved action_href=empty_action_href_resolved action_label=empty_action_label_resolved secondary_action_href="" secondary_action_label="" %}
+    {% include "brickwork/components/_empty_state.html" with variant="no_data" size="" surface="" heading=empty_heading_resolved body=empty_body_resolved action_href=empty_action_href_resolved action_label=empty_action_label_resolved secondary_action_href="" secondary_action_label="" %}
   {% elif variant == "definition" %}
     <table class="bw-data-table bw-data-table--definition">
       {% if caption %}<caption class="bw-data-table__caption{% if caption_hidden %} bw-visually-hidden{% endif %}">{{ caption }}</caption>{% endif %}

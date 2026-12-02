@@ -1,4 +1,4 @@
-{% comment %}
+{% load brickwork_components %}{% comment %}
 Tabs (04-interfaces section 4b, 0.8.0). PRIVATE render target of the
 {% bw_tabs %} tag (templatetags/brickwork_interactions.py): never
 {% include %} this file's top level directly; the tag validates the tab set
@@ -61,7 +61,14 @@ Accessibility: deliberately NO role="tablist"/"tab" on the no-JS floor
   keyboard map and asserts the no-JS floor carries no tab/tablist role.
 Responsive: no breakpoint switch; no width-dependent CSS on any .bw-tabs*
   selector.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): variant is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+  variant ("underline" default | "pill")
+{% endcomment %}{% firstof variant '' as variant %}{% bw_options component="brickwork/components/_tabs.html" variant=variant %}
 <div class="bw-tabs bw-tabs--{{ variant }}"
      x-data="bwTabs({ id: '{{ id|escapejs }}', active: '{{ active|escapejs }}', urlSync: {{ url_sync|yesno:'true,false' }}, lazyLoad: {{ lazy_load|yesno:'true,false' }} })">
   <nav class="bw-tabs__list" data-bw-tablist>

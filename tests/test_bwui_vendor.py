@@ -74,7 +74,8 @@ def test_published_css_carries_django_a11y_without_local_overlays() -> None:
     compact_ship = shipped.replace(" ", "")
     assert ".bw-icon-directional" in published
     assert "color-scheme:dark" in compact_pub
-    assert "bw-demo-barchart" in published
+    # Removed from @bwui/css 0.1.18 (icvoss/brickwork#319): a gallery specimen, never a component.
+    assert "bw-demo-barchart" not in published
     assert ".bw-sparkline>span:nth-child" not in compact_pub
     assert "color-scheme:dark" in compact_ship
-    assert "bw-demo-barchart" in shipped
+    assert "bw-demo-barchart" not in shipped

@@ -18,12 +18,10 @@ Three things are pinned here:
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from django.template import Context, Template, engines
 from django.template.exceptions import TemplateSyntaxError
-from django.template.loader import get_template, render_to_string
+from django.template.loader import render_to_string
 from django.test import override_settings
 
 from brickwork.appearance import (
@@ -200,29 +198,8 @@ _INCLUDE_BASE: dict[str, dict[str, object]] = {
 _INCLUDE_INVALID = [row for row in _INVALID if row[1] != "type"]
 
 
-def _template_validates_itself(component: str, axis: str) -> bool:
-    """True once the synced template calls ``{% bw_options %}`` on this axis."""
-    source = Path(get_template(component).origin.name).read_text(encoding="utf-8")
-    marker = f'bw_options component="{component}"'
-    if marker not in source:
-        return False
-    call = source.split(marker, 1)[1].split("%}", 1)[0]
-    return f"{axis}=" in call
-
-
 @pytest.mark.parametrize(("component", "axis", "bad"), _INCLUDE_INVALID, ids=_ids(_INCLUDE_INVALID))
-def test_include_path_raises_for_an_invalid_value(component: str, axis: str, bad: str, request) -> None:
-    # Strict xfail while icvoss/brickwork#320 is not yet synced into this wheel:
-    # the vocabulary is registered here first, so the sync is safe. The marker is
-    # derived from the shipped template, so it lifts itself the moment the sync
-    # lands, and a template that validates but fails this test is a real failure.
-    if not _template_validates_itself(component, axis):
-        request.applymarker(
-            pytest.mark.xfail(
-                strict=True,
-                reason="icvoss/brickwork#320 not yet synced: the render target does not call bw_options on this axis",
-            )
-        )
+def test_include_path_raises_for_an_invalid_value(component: str, axis: str, bad: str) -> None:
     context = {**_INCLUDE_BASE[component], axis: bad}
     with pytest.raises(TemplateSyntaxError) as caught:
         render_to_string(component, context)

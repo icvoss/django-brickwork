@@ -321,8 +321,8 @@ but the exclusion is defensive against a consumer
 }
 
 .bw-mobile-nav-toggle__trigger:focus-visible {
-  outline: 2px solid var(--bw-color-accent);
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 .bw-mobile-nav-toggle__icon {
@@ -391,8 +391,8 @@ the later icon rule restored the close glyph in the
 .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav a:focus-visible,
 .bw-mobile-nav-toggle[open] ~ .bw-site-header__actions a:focus-visible,
 .bw-mobile-nav-toggle[open] ~ .bw-site-header__actions button:focus-visible {
-  outline: 2px solid var(--bw-color-accent);
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 .bw-mobile-nav-toggle[open] ~ .bw-site-header__actions > a,
@@ -966,7 +966,7 @@ instead of making each one discover an override for
 .bw-hero__media img {
   border-radius: var(--bw-radius-lg);
   /* Soft frame so media reads on a white page without a separate card wrap.
-   * Dark theme strips the ambient at the end of this file. */
+   * Dark themes set the ambient tokens to a zero shadow. */
   box-shadow:
     var(--bw-elevation-1),
     var(--bw-elevation-ambient-1);
@@ -2716,45 +2716,6 @@ so it stays at body weight rather
   text-decoration: underline;
 }
 
-/* --- Dark-theme resets for light-only marketing ambient (beautiful defaults) -- */
-
-/* Soft ambient under elevation-* is a LIGHT-theme treatment so marketing
- * surfaces read on white canvas; dark elevation tokens already carry their
- * own depth,
-so dark surfaces return to the plain elevation ramp here.
- * Mirrors the card ambient reset at the end of components.css. */
-[data-theme="dark"] .bw-feature-grid > .bw-feature-card,
-[data-theme="dark"] .bw-pricing-tier,
-[data-theme="dark"] .bw-testimonial,
-[data-theme="dark"] .bw-cta--tint,
-[data-theme="dark"] .bw-stat-band-section,
-[data-theme="dark"] .bw-stat-band .bw-stat,
-[data-theme="dark"] .bw-hero__media img,
-[data-theme="dark"] .bw-portrait__image img,
-[data-theme="dark"] .bw-product-chrome,
-[data-theme="dark"] .bw-site-header {
-  box-shadow: var(--bw-elevation-1);
-}
-[data-theme="dark"] .bw-stat-band .bw-stat--chrome-plain {
-  box-shadow: none;
-}
-[data-theme="dark"] .bw-product-chrome--rear {
-  box-shadow: var(--bw-elevation-1);
-}
-[data-theme="dark"] .bw-feature-grid > .bw-feature-card--link:hover,
-[data-theme="dark"] .bw-feature-grid > .bw-feature-card--link:focus-visible {
-  box-shadow: var(--bw-elevation-2);
-}
-/* Bordered cells deliberately carry no elevation; keep that on dark too. */
-[data-theme="dark"] .bw-feature-grid--bordered > .bw-feature-card,
-[data-theme="dark"] .bw-feature-grid--bordered > .bw-feature-card--link:hover,
-[data-theme="dark"] .bw-feature-grid--bordered > .bw-feature-card--link:focus-visible {
-  box-shadow: none;
-}
-[data-theme="dark"] .bw-pricing-tier--highlighted {
-  box-shadow: var(--bw-elevation-3);
-}
-
 /* --- Portrait (#116): person-presentation marketing band -------------------
  * Constrained 3:4 image at real size; align places the image start/end from
  * md up. Document order stays copy then image (reading/tab order unchanged).
@@ -2763,7 +2724,6 @@ so dark surfaces return to the plain elevation ramp here.
   display: flex;
   flex-direction: column;
   gap: var(--bw-space-6);
-  margin-block: var(--bw-component-section-gap-marketing);
 }
 
 .bw-portrait__copy {
@@ -2875,7 +2835,6 @@ so dark surfaces return to the plain elevation ramp here.
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--bw-space-4);
-  margin-block: var(--bw-component-section-gap-marketing);
   padding-block: var(--bw-space-4);
   border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
 }
@@ -2963,7 +2922,6 @@ ADR-108 reusable marketing proof primitive) ------
   display: flex;
   flex-direction: column;
   gap: var(--bw-space-6);
-  margin-block: var(--bw-component-section-gap-marketing);
 }
 
 .bw-proof-collage__intro {

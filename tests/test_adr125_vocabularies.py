@@ -154,7 +154,7 @@ def test_avatar_group_each_step_emits_its_size_class(size: str) -> None:
     assert f"bw-avatar--size-{size}" in out
 
 
-@pytest.mark.parametrize("size", ["sm", "md"])
+@pytest.mark.parametrize("size", ["xs", "sm", "md", "lg", "xl"])
 def test_chip_each_step_emits_its_size_class(size: str) -> None:
     assert f"bw-chip--size-{size}" in _render(_CHIP, label="Open", size=size)
 
@@ -185,7 +185,6 @@ def test_slide_over_each_step_emits_its_size_class(size: str) -> None:
     "path,extra",
     [
         (_AVATAR, {"initials": "NC"}),
-        (_CHIP, {"label": "Open"}),
         (_CARD, {"title": "T"}),
         (_BUTTON_GROUP, {"items": [{"label": "A", "href": "#"}]}),
         (_MODAL, {"title": "T"}),

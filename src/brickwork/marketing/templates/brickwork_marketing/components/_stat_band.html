@@ -1,4 +1,4 @@
-{% comment %}
+{% load brickwork_components %}{% comment %}
 Stat band (04-interfaces.md section 4d): a display-scale metric band.
 Structural, consumed via {% include %} (BR-BW-MKT §4d structural-include
 doctrine). Composes _stat.html's tile shape per BR-BW-MKT-004 (a marketing
@@ -20,8 +20,8 @@ Optional context:
           "center") keeps the centred KPI-dashboard layout and is
           byte-identical to the pre-axis output. "start" is the airy
           proof-band layout: heading and tiles align to the inline start
-          (bw-stat-band-section--align-start). Any other value falls back
-          to the default. CSS-only: only the section root class list
+          (bw-stat-band-section--align-start). Any other value raises
+          TemplateSyntaxError (validated through {% bw_options %}, #320). CSS-only: only the section root class list
           changes.
   chrome  ("card" default | "plain", #694): forwarded to every tile via
           `_stat.html`. Omitted (or "card") keeps KPI card chrome and is
@@ -57,14 +57,20 @@ Responsive: no named breakpoint. grid-template-columns is
   stepping at fixed breakpoints. Default align="center" centres tiles
   (justify-items: center) and caps each at 20rem; align="start" pins
   them to the inline start instead.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): align, chrome are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof align '' as align %}{% firstof chrome '' as chrome %}{% bw_options component="brickwork_marketing/components/_stat_band.html" align=align chrome=chrome %}
 {% if heading or stats %}
 <section class="bw-stat-band-section{% if align == 'start' %} bw-stat-band-section--align-start{% endif %}">
   {% if heading %}<h2 class="bw-stat-band-section__heading">{{ heading }}</h2>{% endif %}
   {% if stats %}
     <div class="bw-stat-band">
       {% for stat in stats %}
-        {% include "brickwork/components/_stat.html" with label=stat.label value=stat.value trend=stat.trend trend_label=stat.trend_label size="lg" chrome=chrome %}
+        {% include "brickwork/components/_stat.html" with label=stat.label value=stat.value trend=stat.trend trend_label=stat.trend_label sentiment="" size="lg" chrome=chrome %}
       {% endfor %}
     </div>
   {% endif %}

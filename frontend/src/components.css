@@ -134,11 +134,11 @@
   block-size: var(--bw-control-icon-size);
 }
 /* Solid buttons carry a border in their own hue (0.7.0 craft): 80% of the fill
- * toward black is the Radix solid-button edge, a shade the fill visibly sits
+ * mixed toward --bw-color-edge-shade (black by default) is the Radix solid-button edge, a shade the fill visibly sits
  * inside (decorative against the fill at 1.59:1 light / 1.73:1 dark; it also
  * defines the button against the surface at 8.10:1 / 4.12:1 for primary and
  * 7.74:1 / 3.00:1 for danger). The edge deliberately outlives hover: the
- * hover fill (89% toward black) stays lighter than the 80% edge.
+ * hover fill (89% toward the edge shade) stays lighter than the 80% edge.
  *
  * .bw-btn--solid is the early-draft name of primary. It is DEPRECATED, kept
  * here as an alias through :is() (class weight) for the window ADR-125 sets
@@ -148,11 +148,11 @@
 :is(.bw-btn--primary, .bw-btn--solid) {
   background: var(--bw-color-accent);
   color: var(--bw-color-fg-on-accent);
-  border-color: color-mix(in oklab, var(--bw-color-accent) 80%, black);
+  border-color: color-mix(in oklab, var(--bw-color-accent) 80%, var(--bw-color-edge-shade));
 }
 :is(.bw-btn--primary, .bw-btn--solid):not(.bw-btn--disabled, :disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
   background: var(--bw-color-accent-hover);
-  box-shadow: var(--bw-component-button-elevation-hover), inset 0 1px 0 0 oklch(1 0 0 / 0.12);
+  box-shadow: var(--bw-component-button-elevation-hover), var(--bw-elevation-control-bevel);
   transform: translateY(var(--bw-component-button-hover-translate));
 }
 /* Secondary is a raised chip (0.7.0 craft): surface fill, hairline border and
@@ -189,12 +189,12 @@
    * foreground is paired with the accent and can fail on the danger hue
    * (brickwork#271). */
   color: var(--bw-color-danger-on-fg);
-  /* Same 80%-toward-black edge as primary, in the danger hue (ratios above). */
-  border-color: color-mix(in oklab, var(--bw-color-danger) 80%, black);
+  /* Same edge mix as primary (80% toward --bw-color-edge-shade), in the danger hue (ratios above). */
+  border-color: color-mix(in oklab, var(--bw-color-danger) 80%, var(--bw-color-edge-shade));
 }
 .bw-btn--danger:not(.bw-btn--disabled, :disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
   background-image: linear-gradient(var(--bw-state-hover-overlay), var(--bw-state-hover-overlay));
-  box-shadow: var(--bw-component-button-elevation-hover), inset 0 1px 0 0 oklch(1 0 0 / 0.12);
+  box-shadow: var(--bw-component-button-elevation-hover), var(--bw-elevation-control-bevel);
   transform: translateY(var(--bw-component-button-hover-translate));
 }
 /* Filled action buttons carry physical weight: resting elevation plus a faint
@@ -202,11 +202,11 @@
  * Elevation is the per-button token (#649); the inset highlight is craft. */
 :is(.bw-btn--primary, .bw-btn--solid):not(.bw-btn--disabled, :disabled:not([aria-busy="true"]), [aria-disabled="true"]:not([aria-busy="true"])),
 .bw-btn--danger:not(.bw-btn--disabled, :disabled:not([aria-busy="true"]), [aria-disabled="true"]:not([aria-busy="true"])) {
-  box-shadow: var(--bw-component-button-elevation), inset 0 1px 0 0 oklch(1 0 0 / 0.12);
+  box-shadow: var(--bw-component-button-elevation), var(--bw-elevation-control-bevel);
 }
 :is(.bw-btn--primary, .bw-btn--solid):not(.bw-btn--disabled, :disabled, [aria-disabled="true"], [aria-busy="true"]):active,
 .bw-btn--danger:not(.bw-btn--disabled, :disabled, [aria-disabled="true"], [aria-busy="true"]):active {
-  box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.2);
+  box-shadow: var(--bw-elevation-control-pressed);
   transform: none;
 }
 /* Pressed feedback for every variant: the active overlay layers on top of
@@ -384,7 +384,6 @@
   padding: var(--bw-space-4);
   border-radius: var(--bw-radius-lg); /* joins the card radius family */
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
-  margin-block-end: var(--bw-density-stack-gap);
   color: var(--bw-color-fg);
   background: var(--bw-color-surface);
 }
@@ -652,8 +651,6 @@
   /* Internal stack (label → control → help → error): layout gap xs, density-
    * following (ADR-126 section 6 / SIZE-COVERAGE gate 5). Was --bw-space-1. */
   gap: var(--bw-size-gap-xs);
-  /* Space before the next sibling field: layout gap md (= density stack gap). */
-  margin-block-end: var(--bw-size-gap-md);
   max-inline-size: var(--bw-size-max-width-form);
 }
 .bw-field__label {
@@ -742,9 +739,9 @@
   font-size: var(--bw-control-font-size);
   /* Inner top hairline (0.7.0 craft): black at 4% alpha, the faint recessed
    * top edge that makes the field read as a well rather than a flat rectangle
-   * (the button bevel's counterpart, same black-literal shadow convention as
-   * the elevation ramp; low enough alpha to sit quietly on both themes). */
-  box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+   * (the button bevel's counterpart, read from --bw-elevation-control-inset so
+   * a theme can retune or remove it). */
+  box-shadow: var(--bw-elevation-control-inset);
   transition: var(--bw-transition-colors), var(--bw-transition-shadow);
 }
 /* Textareas share .bw-input chrome but must honour rows= (and grow with
@@ -788,10 +785,10 @@ textarea.bw-input,
  * the inner hairline is restated so the well doesn't pop flat on focus. */
 .bw-input:focus-visible,
 .bw-textarea:focus-visible {
-  border-color: var(--bw-color-accent);
+  border-color: var(--bw-color-focus-ring);
   box-shadow:
-    inset 0 1px 2px 0 oklch(0 0 0 / 0.04),
-    0 0 0 3px color-mix(in oklab, var(--bw-color-accent) 18%, transparent);
+    var(--bw-elevation-control-inset),
+    0 0 0 3px color-mix(in oklab, var(--bw-color-focus-ring) 18%, transparent);
 }
 .bw-input[readonly],
 .bw-textarea[readonly] {
@@ -876,7 +873,7 @@ select.bw-input {
   color: var(--bw-color-fg);
   font: inherit;
   font-size: var(--bw-control-font-size);
-  box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  box-shadow: var(--bw-elevation-control-inset);
   transition: var(--bw-transition-colors), var(--bw-transition-shadow);
 }
 /* background-position has no logical form; RTL swaps the corner via
@@ -891,10 +888,10 @@ select.bw-input:hover:where(:not(:disabled):not(:focus-visible)) {
 }
 .bw-select:focus-visible,
 select.bw-input:focus-visible {
-  border-color: var(--bw-color-accent);
+  border-color: var(--bw-color-focus-ring);
   box-shadow:
-    inset 0 1px 2px 0 oklch(0 0 0 / 0.04),
-    0 0 0 3px color-mix(in oklab, var(--bw-color-accent) 18%, transparent);
+    var(--bw-elevation-control-inset),
+    0 0 0 3px color-mix(in oklab, var(--bw-color-focus-ring) 18%, transparent);
 }
 .bw-select:disabled,
 select.bw-input:disabled {
@@ -1388,8 +1385,8 @@ input.bw-toggle:disabled::before {
 /* Focus: the global ring is drawn on the invisible input and so cannot be
  * seen; the same ring (token, width, offset) is drawn on the track. */
 .bw-switch > input:focus-visible ~ .bw-switch__track {
-  outline: 2px solid var(--bw-color-focus-ring, var(--bw-color-accent));
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 .bw-switch > input:disabled {
   cursor: not-allowed;
@@ -1559,12 +1556,12 @@ input.bw-toggle:disabled::before {
   border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
 }
 .bw-slider__input:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--bw-color-focus-ring, var(--bw-color-accent));
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 .bw-slider__input:focus-visible::-moz-range-thumb {
-  outline: 2px solid var(--bw-color-focus-ring, var(--bw-color-accent));
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 .bw-slider__input:disabled::-webkit-slider-runnable-track {
   border-color: var(--bw-color-action-disabled-border);
@@ -1669,8 +1666,8 @@ input.bw-toggle:disabled::before {
   background-color: var(--bw-state-active-overlay);
 }
 .bw-copy:focus-visible {
-  outline: 2px solid var(--bw-color-focus-ring, var(--bw-color-accent));
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 .bw-copy:disabled {
   background: var(--bw-color-action-disabled-bg);
@@ -1940,7 +1937,7 @@ input.bw-toggle:disabled::before {
   background: var(--bw-color-surface-raised);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-lg);
-  box-shadow: var(--bw-elevation-3), inset 0 1px 0 0 oklch(1 0 0 / 0.6);
+  box-shadow: var(--bw-elevation-3), var(--bw-elevation-panel-highlight);
   z-index: var(--bw-z-dropdown);
 }
 .bw-theme-switch__disclosure[open] .bw-theme-switch__panel {
@@ -2007,7 +2004,6 @@ input.bw-toggle:disabled::before {
  * its full danger border for the 1.4.11 control boundary). */
 .bw-form-errors {
   padding: var(--bw-space-4);
-  margin-block-end: var(--bw-density-stack-gap);
   border: var(--bw-size-border-hairline) solid var(--bw-color-danger-border);
   background: var(--bw-color-danger-subtle);
   border-radius: var(--bw-radius-lg);
@@ -2037,20 +2033,15 @@ input.bw-toggle:disabled::before {
 /* --- Whole-form renderer (brickwork#53, FRM-002/003/019) -------------------- */
 
 /* .bw-form-fields wraps a run of .bw-field-row, each holding one or more
- * fields (a plain stacked row always holds exactly one). .bw-field already
- * owns its OWN bottom margin and a max-inline-size cap (a single hand-
- * included field outside any form-renderer stays exactly as it always has);
- * inside a row wrapper both would double up with (stacked) or actively
- * fight (grid: capping a field's width mid-column) the row's own layout, so
- * they are neutralised here and the row takes over spacing/sizing. */
-.bw-form-fields--stacked .bw-field-row {
-  margin-block-end: var(--bw-size-gap-md);
-}
-.bw-form-fields--stacked .bw-field-row:last-child {
-  margin-block-end: 0;
-}
-.bw-form-fields--stacked .bw-field-row .bw-field {
-  margin-block-end: 0;
+ * fields (a plain stacked row always holds exactly one). .bw-field owns
+ * a max-inline-size cap (a single hand-included field outside any
+ * form-renderer stays as it always has); inside a grid row it would fight the
+ * column layout, so it is neutralised there. The form-fields group owns the
+ * space between rows (gap), never the field (ADR-126 section 7). */
+.bw-form-fields--stacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-size-gap-md);
 }
 /* A grouped row (rows= put >1 field on one line): a flex row so the fields
  * sit side by side regardless of the surrounding layout mode, each still
@@ -2092,7 +2083,6 @@ input.bw-toggle:disabled::before {
   display: contents;
 }
 .bw-form-fields--grid .bw-field-row .bw-field {
-  margin-block-end: 0;
   max-inline-size: none;
 }
 .bw-form-fields--grid .bw-field-row--grouped {
@@ -2123,7 +2113,6 @@ input.bw-toggle:disabled::before {
  * + actions. Default stays plain on the page canvas (#541). */
 .bw-page-header--surface-tint {
   padding: var(--bw-space-4) var(--bw-space-5);
-  margin-block-end: var(--bw-space-4);
   background: var(--bw-color-surface-sunken);
   border: var(--bw-size-border-hairline) solid
     color-mix(in oklab, var(--bw-color-fg) 10%, var(--bw-color-surface-sunken));
@@ -2666,7 +2655,6 @@ input.bw-toggle:disabled::before {
   box-shadow:
     var(--bw-elevation-1),
     var(--bw-elevation-ambient-1);
-  margin-block-end: var(--bw-density-stack-gap);
 }
 .bw-bulk-actions-bar__count {
   color: var(--bw-color-fg-muted);
@@ -2744,8 +2732,8 @@ input.bw-toggle:disabled::before {
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-lg); /* card radius family */
   /* Ring treatment (0.7.0 craft): the card family's light-theme top-light
-   * (documented at .bw-card); dark reset at the end of this file. */
-  box-shadow: var(--bw-elevation-3), inset 0 1px 0 0 oklch(1 0 0 / 0.6);
+   * (documented at .bw-card); the highlight is a per-theme token, zero in dark. */
+  box-shadow: var(--bw-elevation-3), var(--bw-elevation-panel-highlight);
   z-index: var(--bw-z-dropdown);
 }
 .bw-account-menu[open] .bw-account-menu__panel {
@@ -2872,7 +2860,6 @@ button.bw-account-menu__item {
   box-shadow:
     var(--bw-elevation-1),
     var(--bw-elevation-ambient-1);
-  margin-block-end: var(--bw-density-stack-gap);
 }
 .bw-filter-bar__fields {
   display: flex;
@@ -2886,18 +2873,6 @@ button.bw-account-menu__item {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bw-space-2);
-}
-
-/* A field keeps a trailing stack margin for an ordinary vertical form. The
- * filter bar already supplies its own flex gap between wrapped items, so that
- * margin makes a plain action align to the field's empty-error tail rather
- * than its visible control. Remove only the contextual trailing margin; the
- * action's one field-gap end margin preserves its control-edge alignment with
- * the zero-height error container that stays in the DOM for live-region and
- * aria-describedby wiring. Help text and non-empty errors retain their own
- * field flow and can extend the row as needed. */
-.bw-filter-bar__fields .bw-field {
-  margin-block-end: 0;
 }
 
 .bw-filter-bar__actions {
@@ -3054,7 +3029,6 @@ button.bw-account-menu__item {
   display: flex;
   align-items: center;
   gap: var(--bw-space-2);
-  margin-block-start: var(--bw-density-stack-gap);
 }
 .bw-pagination__link {
   display: inline-flex;
@@ -3108,7 +3082,6 @@ button.bw-account-menu__item {
 .bw-skeleton--title {
   inline-size: var(--bw-skeleton-w, 40%);
   block-size: var(--bw-skeleton-h, var(--bw-font-size-3xl));
-  margin-block-end: var(--bw-space-2);
 }
 .bw-skeleton--text {
   inline-size: var(--bw-skeleton-w, 60%);
@@ -3117,7 +3090,6 @@ button.bw-account-menu__item {
 .bw-skeleton--row {
   inline-size: var(--bw-skeleton-w, 100%);
   block-size: var(--bw-skeleton-h, var(--bw-control-height));
-  margin-block-end: var(--bw-space-2);
 }
 /* Filled rectangle (0.12.0, #56): a chart/image placeholder with no natural
  * aspect ratio, so its default box is a plain full-width block; the caller
@@ -3244,7 +3216,6 @@ button.bw-account-menu__item {
 .bw-stat-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-block: var(--bw-space-4) var(--bw-space-5);
 }
 .bw-stat-summary > * {
   display: flex;
@@ -3390,8 +3361,8 @@ button.bw-account-menu__item {
   min-inline-size: 0;
   /* Beautiful-defaults craft: keep elevation-1 as the named resting step,
    * then add a soft ambient so the card reads on white without a paper
-   * sheen (white-on-white inset catch-light was invisible). Dark theme
-   * resets at the end of this file return modifiers to plain elevation. */
+   * sheen (white-on-white inset catch-light was invisible). Dark themes
+   * zero the ambient tokens, so modifiers fall back to plain elevation. */
   box-shadow:
     var(--bw-elevation-1),
     var(--bw-elevation-ambient-1);
@@ -4545,7 +4516,6 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
      table, whereas a stacked card layout would break the coordinate pairing
      a screen reader announces. */
   overflow-x: auto;
-  margin-block-start: var(--bw-space-4);
 }
 /* In data_table_mode="hidden" the table is clipped to a 1px box, so the
    scroll container above would always overflow while being impossible to
@@ -4863,8 +4833,8 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 /* Dropdown-shaped panel per the DESIGN.md reserved rows: surface-raised,
  * elevation-3 at z-dropdown, radius-lg (concentric with the item radius),
- * the menu min-width token, and soft ambient under elevation (dark reset at
- * the end of this file). Entrance is bw-fade-in-up at normal/out
+ * the menu min-width token, and soft ambient under elevation (dark themes zero
+ * the ambient token). Entrance is bw-fade-in-up at normal/out
  * (04-interfaces 4b). */
 .bw-dropdown__panel {
   position: absolute;
@@ -5146,7 +5116,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   }
 }
 /* The open panel rises to the reserved elevation-4 modal row and gains a
- * soft ambient under elevation (dark reset at the end of this file).
+ * the elevation-4 shadow only (no ambient layer).
  * Entrance is the fade-in-up rise plus the 96% -> 100% scale at
  * normal/out (MOT-005); the rise distance is the space-1 token, the same
  * 4px as bw-fade-in-up. */
@@ -5537,7 +5507,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   display: contents;
 }
 /* The toast card: raised surface at the reserved elevation-5 toast row with
- * soft ambient under elevation (dark reset at the end of this file),
+ * the elevation-5 shadow only (no ambient layer),
  * radius-xl, and an emphasis-width inline-start edge that the intent
  * variants recolour. Resting = pre-enter (or mid-exit): faded and pulled
  * toward the region's block edge; the base transition is the exit leg
@@ -5854,7 +5824,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   background: var(--bw-color-surface);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
   border-radius: var(--bw-radius-md);
-  box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  box-shadow: var(--bw-elevation-control-inset);
   transition: var(--bw-transition-colors), var(--bw-transition-shadow);
 }
 .bw-combobox--multiple .bw-combobox__field:has(.bw-combobox__clear:not([hidden])) {
@@ -5866,16 +5836,16 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
 }
 .bw-combobox--multiple .bw-combobox__field:focus-within {
-  border-color: var(--bw-color-accent);
+  border-color: var(--bw-color-focus-ring);
   box-shadow:
-    inset 0 1px 2px 0 oklch(0 0 0 / 0.04),
-    0 0 0 3px color-mix(in oklab, var(--bw-color-accent) 18%, transparent);
+    var(--bw-elevation-control-inset),
+    0 0 0 3px color-mix(in oklab, var(--bw-color-focus-ring) 18%, transparent);
 }
 /* The global ring (reset.css :focus-visible) moves from the input to the
  * frame so keyboard focus is outlined at the control edge, once. */
 .bw-combobox--multiple .bw-combobox__field:has(.bw-combobox__input:focus-visible) {
-  outline: 2px solid var(--bw-color-focus-ring, var(--bw-color-accent));
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 /* Declared after focus so the danger border persists while focused, as for
  * .bw-input. */
@@ -5915,7 +5885,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 /* The listbox mirrors the dropdown panel exactly (DESIGN.md reserved rows):
  * raised surface, elevation-3 at z-dropdown, radius-lg, menu min-width, the
- * light-theme top-light (dark reset at the end of this file), bw-fade-in-up
+ * light-theme top-light (--bw-elevation-panel-highlight, zero in dark), bw-fade-in-up
  * entrance. Exit is an instant state removal, the interaction set's recorded
  * deviation (the JS lane is state-driven and never sequences animation).
  * Width tracks the field so options align under the control. Closed is the
@@ -5941,7 +5911,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   background: var(--bw-color-surface-raised);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-lg);
-  box-shadow: var(--bw-elevation-3), inset 0 1px 0 0 oklch(1 0 0 / 0.6);
+  box-shadow: var(--bw-elevation-3), var(--bw-elevation-panel-highlight);
   z-index: var(--bw-z-dropdown);
   animation: bw-fade-in-up var(--bw-duration-normal) var(--bw-ease-out);
   transition: var(--bw-transition-opacity);
@@ -6191,7 +6161,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   color: var(--bw-color-fg);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-md);
-  box-shadow: var(--bw-elevation-2);
+  box-shadow: var(--bw-elevation-floating);
   font-size: var(--bw-text-caption-size);
   font-weight: var(--bw-text-caption-weight);
   line-height: var(--bw-text-caption-line-height);
@@ -6223,9 +6193,6 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   inset-inline-start: calc(100% + var(--bw-space-1));
   inset-block-start: 50%;
   transform: translateY(-50%);
-}
-[data-theme="dark"] .bw-tooltip__bubble {
-  box-shadow: var(--bw-elevation-3);
 }
 
 /* --- Popover (docs/components/popover.md, R39 / H15) -------------------------- */
@@ -6273,7 +6240,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   display: none;
 }
 /* Panel surface: raised fill, hairline border, radius-xl, elevation-3 at the
- * dropdown rung (POP-010; dark reset list at the end of this file). Content
+ * dropdown rung (POP-010; no ambient layer, no theme-keyed rule). Content
  * sized and capped at the viewport less space-8 (POP-011); padding is the
  * density-computed md inset. A root with no placement modifier resolves to
  * bottom: the panel's inline-start edge aligns to the root's, never centred
@@ -6578,7 +6545,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
  * box. Graceful no-op in engines without :has(): the input's own ring still
  * shows, just without this extra highlight. */
 .bw-dropzone:has(.bw-dropzone__input:focus-visible) {
-  border-color: var(--bw-color-accent);
+  border-color: var(--bw-color-focus-ring);
   border-style: solid;
 }
 /* Drag-over state (bwDropzone stamps [data-bw-drag-over] on the root while a
@@ -7146,10 +7113,6 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   max-inline-size: var(--bw-size-max-width-prose);
 }
 
-.bw-callout + .bw-callout {
-  margin-block-start: var(--bw-space-5);
-}
-
 .bw-callout__title {
   margin: 0;
   font-size: var(--bw-text-label-size);
@@ -7360,7 +7323,6 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--bw-space-3) var(--bw-space-6);
-  margin-block-start: var(--bw-density-stack-gap);
 }
 
 /* The link itself: visibly a link at the docs footer's secondary tier,
@@ -7938,8 +7900,8 @@ a.bw-chip[aria-disabled="true"] {
 }
 
 .bw-segmented__item:focus-visible {
-  outline: 2px solid var(--bw-color-focus-ring, var(--bw-color-accent));
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
   z-index: 1;
 }
 
@@ -8119,62 +8081,6 @@ a.bw-chip[aria-disabled="true"] {
   line-height: var(--bw-text-caption-line-height);
 }
 
-/* --- Dark-theme resets for light-only card ambient (beautiful defaults) ---- */
-
-/* Soft ambient under elevation-* is a LIGHT-theme treatment so cards read on
- * white canvas; dark elevation tokens already carry their own depth, so dark
- * surfaces return to the plain elevation ramp here. Scoped exactly like
- * tokens.css's own [data-theme="dark"] block. The bordered-card and
- * interactive-hover restatements exist because these attribute-scoped rules
- * outrank the plain class rules they would otherwise shadow. */
-[data-theme="dark"] .bw-card,
-[data-theme="dark"] .bw-data-table-wrap,
-[data-theme="dark"] .bw-filter-bar,
-[data-theme="dark"] .bw-bulk-actions-bar,
-[data-theme="dark"] .bw-stat,
-[data-theme="dark"] .bw-stat-comparison,
-[data-theme="dark"] .bw-empty-state {
-  box-shadow: var(--bw-elevation-1);
-}
-[data-theme="dark"] .bw-stat--chrome-plain {
-  box-shadow: none;
-}
-[data-theme="dark"] .bw-empty-state--size-sm {
-  box-shadow: none;
-}
-[data-theme="dark"] .bw-card--bordered,
-[data-theme="dark"] .bw-card--elevation-0 {
-  box-shadow: var(--bw-elevation-0);
-}
-[data-theme="dark"] .bw-card--elevation-2 {
-  box-shadow: var(--bw-elevation-2);
-}
-[data-theme="dark"] .bw-card--elevation-3 {
-  box-shadow: var(--bw-elevation-3);
-}
-[data-theme="dark"] .bw-card--interactive:not(.bw-card--bordered):hover,
-[data-theme="dark"] .bw-card--interactive:not(.bw-card--bordered):focus-within,
-[data-theme="dark"] a.bw-stat:hover {
-  box-shadow: var(--bw-elevation-2);
-}
-[data-theme="dark"] a.bw-stat--chrome-plain:hover {
-  box-shadow: none;
-}
-[data-theme="dark"] .bw-account-menu__panel,
-[data-theme="dark"] .bw-dropdown__panel,
-[data-theme="dark"] .bw-version-switch__panel,
-[data-theme="dark"] .bw-theme-switch__panel,
-[data-theme="dark"] .bw-popover__panel,
-[data-theme="dark"] .bw-combobox__listbox {
-  box-shadow: var(--bw-elevation-3);
-}
-[data-theme="dark"] .bw-toast {
-  box-shadow: var(--bw-elevation-5);
-}
-[data-theme="dark"] .bw-modal:is(.bw-modal--open, [data-bw-open]) .bw-modal__panel {
-  box-shadow: var(--bw-elevation-4);
-}
-
 /* --- Token specimen (THM-016, icvoss/django-brickwork#268) ----------------
  * Live brand-token presentation: dual light/dark panes, swatch from the
  * cascade, optional contrast-pair chip. Resolved values are PE (token-
@@ -8184,7 +8090,6 @@ a.bw-chip[aria-disabled="true"] {
   display: flex;
   flex-direction: column;
   gap: var(--bw-space-4);
-  margin-block: var(--bw-density-section-gap);
 }
 
 .bw-token-specimen__heading {
@@ -8416,8 +8321,8 @@ a.bw-chip[aria-disabled="true"] {
 }
 
 .bw-preview-frame__viewport:focus-visible {
-  outline: var(--bw-size-border-thick) solid var(--bw-color-accent);
-  outline-offset: var(--bw-space-1);
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 .bw-preview-frame--scrollable .bw-preview-frame__viewport {
@@ -8646,18 +8551,13 @@ a.bw-article-meta__tag-link:focus-visible {
  * highlighted_label) so meaning does not ride on colour alone. */
 .bw-comparison-table__col--highlighted,
 .bw-pricing-comparison__col--highlighted {
-  background-color: color-mix(in oklch, var(--bw-color-accent) 8%, transparent);
+  background-color: var(--bw-color-accent-wash);
 }
 
 .bw-comparison-table__table thead th.bw-comparison-table__col--highlighted,
 .bw-pricing-comparison__table thead th.bw-pricing-comparison__col--highlighted {
   box-shadow: inset 0 calc(var(--bw-size-border-thick) * -1) 0 0 var(--bw-color-accent);
   font-weight: var(--bw-text-heading-sm-weight);
-}
-
-[data-theme="dark"] .bw-comparison-table__col--highlighted,
-[data-theme="dark"] .bw-pricing-comparison__col--highlighted {
-  background-color: color-mix(in oklch, var(--bw-color-accent) 14%, transparent);
 }
 
 /* --- Input group (prefix/suffix addons, #624) ------------------------------ */
@@ -9036,14 +8936,14 @@ a.bw-article-meta__tag-link:focus-visible {
 
 .bw-number-stepper__button:focus-visible,
 .bw-number-stepper__input:focus-visible {
-  outline: 2px solid var(--bw-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
   position: relative;
   z-index: 1;
 }
 
 .bw-number-stepper__input:focus-visible {
-  border-color: var(--bw-color-accent);
+  border-color: var(--bw-color-focus-ring);
 }
 
 /* ---- Disabled (NST-040) ---- */

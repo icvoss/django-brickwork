@@ -1,4 +1,4 @@
-{% load brickwork_icons %}
+{% load brickwork_icons brickwork_components %}
 {% comment %}
 Feature grid (04-interfaces.md section 4d): a responsive grid of feature
 cards. Structural, consumed via {% include %} (BR-BW-MKT §4d structural-
@@ -55,7 +55,7 @@ Optional context:
            "bordered" is the shared-rule marketing grid: 1px gap over the
            border colour, a strong outer border, cells on surface with no
            per-card radius or shadow (bw-feature-grid--bordered). Any other
-           value falls back to the default (same as omitted).
+           value raises TemplateSyntaxError (validated through {% bw_options %}, #320).
 
 States: none: a static grid of cards, no open/closed or hover-only reveal.
   A linked card (item.url) takes the standard link hover ink shift and the
@@ -80,7 +80,13 @@ Layout: root carries .bw-section; content sits in .bw-section__inner
   (ADR-057 Phase A / #667). Measure and page gutter come from the section
   shell, not from `.bw-marketing__content > *` alone. See
   `_section.html` for the class contract and migration notes.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): variant is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof variant '' as variant %}{% bw_options component="brickwork_marketing/components/_feature_grid.html" variant=variant %}
 {% if heading or lede or items %}
 <section class="bw-section bw-feature-grid-section">
   <div class="bw-section__inner">

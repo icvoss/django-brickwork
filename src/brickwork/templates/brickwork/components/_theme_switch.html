@@ -108,7 +108,8 @@ Required context (built by the tag; never author this list by hand):
   values_element_id: instance_id + "-values", the json_script element's own
       id; bwThemeSwitch reads data-bw-theme-switch-values on the root
       (below) to find it, rather than reconstructing the suffix client-side.
-  layout: "inline" (default) | "compact" (ADR-060, icvoss/django-brickwork#235).
+  layout: "inline" (default) | "compact" | "cycle" (ADR-060, icvoss/django-brickwork#235;
+      "cycle" is one button for the theme axis only, set by the tag with axes="theme").
       "inline" renders the fieldsets directly, byte-identical to the render
       before this option existed. "compact" wraps the SAME fieldset loop
       (below, written once and shared by both branches) in a native
@@ -199,7 +200,13 @@ Accessibility: role="group" with an explicit aria-label (a bare div's
 Responsive: no breakpoint switch; layout is a consumer-chosen option, not a
   media query, and no .bw-theme-switch* selector carries width-dependent
   CSS in either layout.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): layout, placement are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof layout '' as layout %}{% firstof placement '' as placement %}{% bw_options component="brickwork/components/_theme_switch.html" layout=layout placement=placement %}
 <div class="bw-theme-switch bw-theme-switch--pre-init{% if layout == 'compact' %} bw-theme-switch--compact bw-theme-switch--{{ placement }}{% elif layout == 'cycle' %} bw-theme-switch--cycle{% endif %}"
      id="{{ instance_id }}"
      role="group"

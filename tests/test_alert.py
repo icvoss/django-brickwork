@@ -74,11 +74,10 @@ def test_include_path_variant_mark_safed_payload_cannot_break_out() -> None:
     assert "bw-alert--" not in out
 
 
-def test_include_path_unrecognised_variant_omits_class() -> None:
-    out = _include_alert(variant="not-real", title="t", message="m")
-    assert "bw-alert--not-real" not in out
-    assert "not-real" not in out
-    assert "bw-alert--" not in out
+def test_include_path_unrecognised_variant_raises_template_syntax_error() -> None:
+    # icvoss/brickwork#320: _alert.html validates variant itself through {% bw_options %}.
+    with pytest.raises(TemplateSyntaxError, match="not-real"):
+        _include_alert(variant="not-real", title="t", message="m")
 
 
 def test_include_path_success_variant_still_emits_its_literal() -> None:

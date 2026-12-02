@@ -696,8 +696,8 @@
 }
 
 .bw-flyout__link:focus-visible {
-  outline: var(--bw-size-border-thick) solid var(--bw-color-focus-ring);
-  outline-offset: var(--bw-space-0-5);
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 .bw-flyout__badge {

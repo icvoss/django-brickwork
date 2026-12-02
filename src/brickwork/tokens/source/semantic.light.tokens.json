@@ -175,6 +175,19 @@
         }
       }
     },
+    "accent-wash": {
+      "$value": "oklch(0.546 0.245 262.88 / 0.08)",
+      "$description": "Translucent accent wash for a highlighted table column (comparison and pricing). Authored per theme: the wash is stronger on dark so it still reads.",
+      "$extensions": {
+        "bw": {
+          "derived": "color-mix(in oklab, var(--bw-color-accent) 8%, transparent)"
+        }
+      }
+    },
+    "edge-shade": {
+      "$value": "{primitive.black}",
+      "$description": "Mix target for the darker edge on filled buttons (accent and danger at 80% toward this colour). Theme-variant so a theme can retune or flatten the edge."
+    },
     "danger": {
       "$value": "{primitive.red.600}",
       "$extensions": {
@@ -701,6 +714,31 @@
     "ambient-4": {
       "$value": "0 8px 28px -10px oklch(0 0 0 / 0.14)",
       "$description": "Product-chrome ambient halo (marketing product-shot craft, #97)."
+    },
+    "control-bevel": {
+      "$value": "inset 0 1px 0 0 oklch(1 0 0 / 0.12)",
+      "$description": "Catch-light on the top edge of a filled button (resting and hover)."
+    },
+    "control-pressed": {
+      "$value": "inset 0 1px 2px 0 oklch(0 0 0 / 0.2)",
+      "$description": "Inner shadow on a pressed (active) button."
+    },
+    "control-inset": {
+      "$value": "inset 0 1px 2px 0 oklch(0 0 0 / 0.04)",
+      "$description": "Faint inner shadow on text inputs, selects and the combobox field."
+    },
+    "panel-highlight": {
+      "$value": "inset 0 1px 0 0 oklch(1 0 0 / 0.6)",
+      "$description": "Top-edge catch-light on floating panels (theme switch, account menu, combobox listbox). Dark elevation levels carry their own highlight, so dark sets a zero shadow."
+    },
+    "floating": {
+      "$value": "0 1px 3px 0 oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1)",
+      "$description": "Shadow under the smallest floating layer (tooltip bubble). Derived from the elevation ramp so a brand that retunes the ramp moves it too: one step above the resting panel level on dark, where it must lift off the canvas.",
+      "$extensions": {
+        "bw": {
+          "derived": "var(--bw-elevation-2)"
+        }
+      }
     }
   }
 }

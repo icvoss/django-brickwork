@@ -26,8 +26,8 @@ secondary_action_label.
         component, so the keys are plain include context.
   variant ("no_data" | "no_results", default "no_data"): emitted as
         data-variant through {% bw_attr ... allow= %} (ADR-097). An absent
-        value defaults to "no_data"; an unrecognised value omits the
-        attribute entirely (no silent fallback class token). Size and
+        value defaults to "no_data"; an unrecognised value raises
+        TemplateSyntaxError (validated through {% bw_options %}, #320). Size and
         surface stay on the class attribute via author-literal if/elif
         (the closed-vocab class-composition pattern).
   size ("sm" | "md", default "md"): emitted as bw-empty-state--size-sm only
@@ -97,7 +97,13 @@ Appearance (Beat Phase C, icvoss/django-brickwork#543):
       card treatment (edge + ambient). plain strips the frame for embedding
       in an already-framed region without nesting chrome. size="sm" always
       unframes (nested panel scale), regardless of surface.
-{% endcomment %}{% firstof surface '' as surface %}{% firstof variant "no_data" as bw_empty_variant %}{% bw_options component="brickwork/components/_empty_state.html" surface=surface %}{% bw_require body=body %}{% if size != "sm" %}{% bw_require heading=heading %}{% endif %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): variant, size are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof surface '' as surface %}{% firstof variant "no_data" as bw_empty_variant %}{% firstof variant '' as variant %}{% firstof size '' as size %}{% bw_options component="brickwork/components/_empty_state.html" surface=surface variant=variant size=size %}{% bw_require body=body %}{% if size != "sm" %}{% bw_require heading=heading %}{% endif %}
 <div {% bw_attr "data-variant" bw_empty_variant allow="no_data no_results" %} class="bw-empty-state{% if size == "sm" %} bw-empty-state--size-sm{% endif %}{% if surface == "plain" and size != "sm" %} bw-empty-state--surface-plain{% endif %}">
   {% block icon %}
   {% if icon %}

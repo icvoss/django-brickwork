@@ -83,7 +83,13 @@ Responsive: no breakpoint switch; size is the fixed sm/md/lg token scale
   (VIZ-010), never viewport-driven. The SVG viewBox and dash geometry are
   fixed at every size: only the rendered diameter (a CSS custom property per
   size modifier) changes.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): size, threshold_token are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof size '' as size %}{% firstof threshold_token '' as threshold_token %}{% bw_options component="brickwork/components/_gauge.html" size=size threshold_token=threshold_token %}
 <div class="bw-gauge bw-gauge--size-{{ size }}"{{ attrs_html }}>
   <svg class="bw-gauge__svg" viewBox="0 0 100 100" role="img"{% if label %} {% bw_attr "aria-label" label %}{% endif %}>
     <circle class="bw-gauge__track" cx="50" cy="50" r="{{ radius }}" aria-hidden="true"></circle>

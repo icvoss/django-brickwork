@@ -1,4 +1,4 @@
-{% load brickwork_icons i18n %}
+{% load brickwork_icons i18n brickwork_components %}
 {% comment %}
 Sparkline (VIZ-003/004/005/006): an inline single-series trend line, drawn as
 a pure server-rendered SVG <path>, no JS engine (VIZ-006: an interactive-
@@ -76,7 +76,13 @@ Responsive: no breakpoint switch; the <svg> scales to its container via
   viewBox with no width-dependent CSS on any .bw-sparkline* selector, so
   on-page size is entirely the caller's container (matching _stat.html's
   own bw-stat__sparkline slot, which this tag is designed to fill).
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): tone, direction are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof tone '' as tone %}{% firstof direction '' as direction %}{% bw_options component="brickwork/components/_sparkline.html" tone=tone direction=direction %}
 <span class="bw-sparkline bw-sparkline--{{ tone }}{% if direction %} bw-sparkline--{{ direction }}{% endif %}"{{ attrs_html }}>
   <span class="bw-sparkline__label">{{ label }}</span>
   {% if value %}<span class="bw-sparkline__value">{{ value }}</span>{% endif %}

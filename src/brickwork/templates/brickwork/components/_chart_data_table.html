@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n brickwork_components %}
 {% comment %}
 Chart data table (CHT-012's fallback, CHT-013's data_table_mode): the same
 series a chart plots, rendered as a plain semantic <table> so a screen reader
@@ -101,7 +101,13 @@ Responsive: no breakpoint switch of its own. The table wrapper scrolls
   horizontally rather than reflowing, so a many-series matrix never
   overflows its card; in "hidden" mode there is no visual box at all, so
   that overflow is inert.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): mode is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof mode '' as mode %}{% bw_options component="brickwork/components/_chart_data_table.html" mode=mode %}
 {% partialdef table %}
 <div class="bw-chart-data-table">
   <table class="bw-chart-data-table__table">

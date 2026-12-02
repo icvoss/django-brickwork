@@ -5,11 +5,18 @@ status icon is decorative (the variant + text carry the meaning; the icon is
 reinforcement, not the sole signal). This is the loud surface for page-level
 errors and status, distinct from a field's inline error (forms/_field.html).
 
-variant ("info" | "success" | "warning" | "danger", default "info"): the
-tag path validates via TemplateSyntaxError; the include path emits the
-whole class attribute through {% bw_attr ... allow= prefix= %} (ADR-097).
-An absent value defaults to "info"; an unrecognised include-path value
-omits class entirely (no silent fallback modifier).
+variant ("info" | "success" | "warning" | "danger", default "info"): closed.
+This template validates its own variant through {% bw_options %} (ADR-060 s2,
+icvoss/brickwork#320), so every route that reaches it (the tag, a plain
+{% include %}, an {% extends %}) raises TemplateSyntaxError naming the option
+and the allowed set. Before this, an unrecognised include-path value dropped
+the whole class attribute and rendered an unstyled alert. An absent value
+defaults to "info". The class attribute is still emitted through
+{% bw_attr ... allow= prefix= %} (ADR-097), which is now only a second guard.
+A consumer that renders this template registers the
+"brickwork/components/_alert.html" vocabulary in its validator when it vendors
+this release (django-brickwork: appearance.COMPONENT_OPTIONS,
+icvoss/django-brickwork#800); an unregistered axis is rejected by bw_options.
 
 Dismissible (04-interfaces 4b Dismissible section, 0.9.0, CMP-010): with the
 tag's dismissible=True the root gains x-data="bwDismissible()" (semver-public,
@@ -53,6 +60,15 @@ context; pass them explicitly empty (action_label="" action_href="") or use
 Named blocks (semver-public, BR-BW-TPL-001):
   body:       Empty by default; a filled block adds extra content under the
               title/message lines. Prefixed alert_body was removed in 4.0.0.
+              RECORDED ADR-077 s5 EXCEPTION (amendment 2026-12-01,
+              icvoss/icv-oss-umbrella#1033; owner ruling on
+              icvoss/brickwork#314): s5 forbids a consumer block on a
+              tag's render target, and this one is kept only until the paired
+              block-tag form ships (icvoss/django-brickwork#803, mechanism per
+              #785). It then retires through the ADR-125 deprecation window.
+              Because an {% extends %} reaches this file without the tag, the
+              template validates its own variant (see above) so the extends
+              path cannot render an unvalidated variant.
 
 A block name this file does not define is SILENTLY DISCARDED by Django:
 no error, no warning, DEBUG=True does not catch it. Filling the removed
@@ -82,7 +98,7 @@ Responsive: no breakpoint switch; no width-dependent CSS on any
   .bw-alert* selector. The banner is full-width within its container at
   every viewport size.
 {% endcomment %}
-{% firstof variant "info" as bw_alert_variant %}{% if bw_alert_variant == "success" %}{% firstof icon "success" as bw_alert_icon %}{% elif bw_alert_variant == "warning" %}{% firstof icon "alert-triangle" as bw_alert_icon %}{% elif bw_alert_variant == "danger" %}{% firstof icon "alert-circle" as bw_alert_icon %}{% else %}{% firstof icon "info" as bw_alert_icon %}{% endif %}<div {% bw_attr "class" bw_alert_variant allow="info success warning danger" prefix="bw-alert bw-alert--" %} role="alert"{% if dismissible %} x-data="bwDismissible()"{% endif %}>
+{% firstof variant "info" as bw_alert_variant %}{% bw_options component="brickwork/components/_alert.html" variant=bw_alert_variant %}{% if bw_alert_variant == "success" %}{% firstof icon "success" as bw_alert_icon %}{% elif bw_alert_variant == "warning" %}{% firstof icon "alert-triangle" as bw_alert_icon %}{% elif bw_alert_variant == "danger" %}{% firstof icon "alert-circle" as bw_alert_icon %}{% else %}{% firstof icon "info" as bw_alert_icon %}{% endif %}<div {% bw_attr "class" bw_alert_variant allow="info success warning danger" prefix="bw-alert bw-alert--" %} role="alert"{% if dismissible %} x-data="bwDismissible()"{% endif %}>
   {% bw_icon bw_alert_icon size="md" decorative=True css_class="bw-alert__icon" %}
   <div class="bw-alert__body">
     {% if title %}<p class="bw-alert__title">{{ title }}</p>{% endif %}

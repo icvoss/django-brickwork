@@ -30,7 +30,14 @@ Accessibility: <nav aria-label> landmark; current version uses
   tests/test_version_switch.py at the Python/string level.
 Responsive: no breakpoint switch; the panel uses the same menu min-width
   token as bw_dropdown. Fluid inside docs_header at every viewport.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): placement is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+  placement ("start" default | "end")
+{% endcomment %}{% firstof placement '' as placement %}{% bw_options component="brickwork/components/_version_switch.html" placement=placement %}
 <details class="bw-version-switch{% if placement == 'end' %} bw-version-switch--end{% endif %}">
   <summary class="bw-version-switch__trigger bw-btn bw-btn--secondary bw-btn--size-sm"
            {% bw_attr "aria-label" summary_aria_label %}>

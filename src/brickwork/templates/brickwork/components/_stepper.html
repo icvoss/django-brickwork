@@ -1,4 +1,4 @@
-{% load i18n brickwork_icons %}
+{% load i18n brickwork_icons brickwork_components %}
 {% comment %}
 Stepper (04-interfaces section 4b, 0.14.0, brickwork#59): a progress
 indicator for a multi-step flow. Consumed via {% include %} (purely
@@ -63,7 +63,13 @@ Responsive: orientation="horizontal" (default) switches at
   fit a phone width); at md and above it lays out as a horizontal row with
   the connectors stretching between markers. orientation="vertical" is
   unaffected by this breakpoint: it stacks at every width by request.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): orientation, mode are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof orientation '' as orientation %}{% firstof mode '' as mode %}{% bw_options component="brickwork/components/_stepper.html" orientation=orientation mode=mode %}
 <ol class="bw-stepper bw-stepper--{% if orientation == "vertical" %}vertical{% else %}horizontal{% endif %}">
   {% for step in steps %}
     <li class="bw-stepper__step{% if mode != 'sequence' %}{% if step.status == "complete" %} bw-stepper__step--complete{% elif step.status == "current" %} bw-stepper__step--current{% elif step.status == "upcoming" %} bw-stepper__step--upcoming{% endif %}{% endif %}"

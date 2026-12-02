@@ -1,4 +1,4 @@
-{% comment %}
+{% load brickwork_components %}{% comment %}
 Section shell (ADR-057 Phase A, icvoss/django-brickwork#667): the shared
 layout default for a marketing band. Outer full-bleed capable; inner on
 the marketing measure + page gutter. Stops consumers inventing
@@ -27,10 +27,10 @@ Axes (ADR-057 §1a), CSS-only modifiers on the root:
   atmosphere  none (default, no class) | soft-stage →
               bw-section--atmosphere-soft-stage plus an aria-hidden
               .bw-stage layer (BR-BW-MKT-007 / #570). Omission is
-              byte-identical. Unrecognised values fall back to none.
+              byte-identical. An unrecognised value raises TemplateSyntaxError (#320).
   reveal none (default, no class) | enter → bw-section--reveal-enter
               (BR-BW-MKT-009). CSS-only; no-JS and reduced motion are
-              the resting state. Unrecognised values fall back to none.
+              the resting state. An unrecognised value raises TemplateSyntaxError (#320).
 
 Shared intro (#695): optional overline, heading and lede inside
 `.bw-section__inner`, as a class contract (usable from named marketing
@@ -69,7 +69,17 @@ Accessibility: structural only; the caller owns headings inside the
   feature-grid and CTA bleed bands.
 Responsive: bleed escape is fluid at every width (100vw, capped); inner
   measure + gutter match the marketing shell rail.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): width, band, atmosphere, reveal are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+  width ("contained" default | "bleed")
+  band ("plain" default | "tint")
+  atmosphere ("none" default | "soft-stage")
+  reveal ("none" default | "enter")
+{% endcomment %}{% firstof width '' as width %}{% firstof band '' as band %}{% firstof atmosphere '' as atmosphere %}{% firstof reveal '' as reveal %}{% bw_options component="brickwork_marketing/components/_section.html" width=width band=band atmosphere=atmosphere reveal=reveal %}
 <section class="bw-section{% if width == 'bleed' %} bw-section--bleed{% endif %}{% if band == 'tint' %} bw-section--tint{% endif %}{% if atmosphere == 'soft-stage' %} bw-section--atmosphere-soft-stage{% endif %}{% if reveal == 'enter' %} bw-section--reveal-enter{% endif %}">
   {% if atmosphere == 'soft-stage' %}<div class="bw-stage" aria-hidden="true"></div>{% endif %}<div class="bw-section__inner">
     {% block section_content %}{% endblock %}

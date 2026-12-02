@@ -1,4 +1,4 @@
-{% load i18n brickwork_icons %}
+{% load i18n brickwork_icons brickwork_components %}
 {% comment %}
 Recursive nav render (NAV-016: one render shared by desktop sidebar + mobile
 drawer). Uses Django 6.0 {% partialdef %} for the recursive item partial;
@@ -23,7 +23,13 @@ Optional context from the tag:
   collapsible_open_inactive is true (no section in the tree is an active
   ancestor, so Home and other top-level routes keep every section expanded).
   Horizontal orientation ignores collapsible_sections (#773).
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): orientation, labels are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof orientation '' as orientation %}{% firstof labels '' as labels %}{% bw_options component="brickwork/nav/_nav.html" orientation=orientation labels=labels %}
 
 {% partialdef nav_item %}
   {% comment %} `item` is a RenderedNavItem. {% endcomment %}
