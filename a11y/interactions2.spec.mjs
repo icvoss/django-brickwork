@@ -1249,7 +1249,10 @@ test.describe("AC-BW-090 token-owned motion", () => {
   test("the authored toast/combobox/dismissible sections carry no raw ms or cubic-bezier literals", async () => {
     const src = readFileSync(join(HERE, "..", "frontend/src/components.css"), "utf8");
     const start = src.indexOf("/* --- Toast region");
-    const end = src.indexOf("/* --- Dark-theme resets");
+    // The "Dark-theme resets" banner was removed by @bwui 0.1.18 (dark treatments
+    // are token-driven, icvoss/brickwork#315). The section it bounded now ends
+    // at the banner that followed it, Token specimen.
+    const end = src.indexOf("/* --- Token specimen");
     expect(start).toBeGreaterThan(-1); // banner markers: see the note above
     expect(end).toBeGreaterThan(start);
     const section = src.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, "");
