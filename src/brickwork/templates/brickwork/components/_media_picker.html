@@ -1,0 +1,103 @@
+{% load i18n brickwork_components brickwork_icons %}
+{% comment %}
+Media picker (docs/components/media-picker.md, MPK-001 to MPK-012). A grid of
+assets (images, documents, video) to choose one or several from. Built for
+an asset library inside a modal or on its own page. Consumed through
+{% bw_media_picker %} or {% include %}.
+
+What it is: a labelled group of native radio inputs (single) or checkboxes
+(multiple), one per asset, each wrapped by its card <label>. What it is
+not: the library itself. Search, filtering, pagination, upload and the
+asset store are the host's: compose _filter_bar.html, _pagination.html and
+_dropzone.html around it, and wrap the whole in _modal.html when it opens as
+an overlay. Selection travels as an ordinary form value, so the host's view
+receives name=<value> and redirects back to the caller (see _media_field.html
+for the read-back half).
+
+No-JS floor, by construction: the inputs are real and only visually hidden
+(never display:none). Tab reaches the group, arrow keys move between radios,
+Space selects, and the form submits with zero JavaScript. Use form_id when
+the grid sits outside the <form> that submits it (for example beside a
+separate search form, since forms cannot nest).
+
+Accessibility: a <fieldset> with a <legend> (label) names the group. Every
+image option carries alt text (alt, falling back to name); a non-image asset
+shows a decorative icon and its name as visible text, so the accessible name
+never rests on the icon. The checked option has a thicker ring-coloured
+border AND a check badge, so selection is never colour alone. Focus shows the
+kit focus ring on the whole card.
+
+Required context:
+  label: the legend text ("Choose an image").
+  assets: a list of mappings, each with value (required, submitted), name
+      (required, visible) and optionally thumbnail_url (an image preview),
+      alt (image alternative text, default name), meta (a caption such as
+      "PNG, 1.2 MB"), icon (the icon for a non-image asset, default
+      "document"), checked (bool) and disabled (bool).
+Optional:
+  name: the input name (default "asset_id").
+  multiple (bool): checkboxes instead of radios.
+  form_id: emitted as form="<id>" on every input.
+  label_hidden (bool): keeps the legend for assistive technology only.
+  required (bool): marks a single-choice group required.
+  id: the id prefix for the inputs (default "bw-media-picker"). Set it when a
+      page has more than one picker.
+  empty_variant ("no_data" default | "no_results"), empty_heading,
+      empty_body: the empty state shown when assets is empty. Use no_results
+      for a search that matched nothing, so the remedy offered is "change the
+      search", not "upload".
+
+States: unchecked, checked, focus-visible, disabled, empty (no_data,
+  no_results).
+Responsive: an auto-fill grid with a 10rem track minimum; no breakpoint
+  switch.
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): empty_variant is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof empty_variant '' as empty_variant %}{% bw_options component="brickwork/components/_media_picker.html" empty_variant=empty_variant %}{% bw_require label=label %}
+{% firstof id "bw-media-picker" as bw_media_picker_id %}{% firstof name "asset_id" as bw_media_picker_name %}
+<fieldset class="bw-media-picker">
+  <legend class="bw-media-picker__legend{% if label_hidden %} bw-visually-hidden{% endif %}">{{ label }}</legend>
+  {% if assets %}
+  <div class="bw-media-picker__grid">
+    {% for asset in assets %}
+    <label class="bw-media-picker__option" for="{{ bw_media_picker_id }}-{{ forloop.counter }}">
+      <input class="bw-media-picker__input"
+             type="{% if multiple %}checkbox{% else %}radio{% endif %}"
+             id="{{ bw_media_picker_id }}-{{ forloop.counter }}"
+             {% bw_attr "name" bw_media_picker_name %}
+             {% bw_attr "value" asset.value %}
+             {% bw_attr "form" form_id %}
+             {% if asset.checked %}checked{% endif %}
+             {% if asset.disabled %}disabled{% endif %}
+             {% if required and not multiple %}required{% endif %}>
+      <span class="bw-media-picker__media">
+        {% if asset.thumbnail_url %}
+          <img class="bw-media-picker__thumb" {% bw_attr "src" asset.thumbnail_url %} {% if asset.alt %}{% bw_attr "alt" asset.alt %}{% else %}{% bw_attr "alt" asset.name %}{% endif %} loading="lazy">
+        {% else %}
+          {% firstof asset.icon "document" as bw_media_picker_icon %}{% bw_icon bw_media_picker_icon size="xl" decorative=True %}
+        {% endif %}
+      </span>
+      <span class="bw-media-picker__check" aria-hidden="true">{% bw_icon "check" size="sm" decorative=True %}</span>
+      <span class="bw-media-picker__name">{{ asset.name }}</span>
+      {% if asset.meta %}<span class="bw-media-picker__meta">{{ asset.meta }}</span>{% endif %}
+    </label>
+    {% endfor %}
+  </div>
+  {% else %}
+    {% if empty_variant == "no_results" %}
+      {% translate "No matching media" as bw_media_picker_empty_heading_default %}
+      {% translate "Try a different search or clear the filters." as bw_media_picker_empty_body_default %}
+    {% else %}
+      {% translate "No media yet" as bw_media_picker_empty_heading_default %}
+      {% translate "Upload an image or document to get started." as bw_media_picker_empty_body_default %}
+    {% endif %}
+    {% firstof empty_heading bw_media_picker_empty_heading_default as bw_media_picker_empty_heading %}
+    {% firstof empty_body bw_media_picker_empty_body_default as bw_media_picker_empty_body %}
+    {% firstof empty_variant "no_data" as bw_media_picker_empty_variant %}
+    {% include "brickwork/components/_empty_state.html" with variant=bw_media_picker_empty_variant heading=bw_media_picker_empty_heading body=bw_media_picker_empty_body size="sm" only %}
+  {% endif %}
+</fieldset>

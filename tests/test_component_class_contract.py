@@ -810,6 +810,81 @@ _COMPONENT_RENDERS: dict[str, Callable[[], str]] = {
         "brickwork_components",
         "{% bw_notifications count=3 %}",
     ),
+    # --- commerce and media picker (icvoss/brickwork commerce.md, media-picker.md)
+    "_price (bw_price: sale, note, lg)": lambda: _tag(
+        "brickwork_components", '{% bw_price "£24.00" compare_at="£30.00" note="inc. VAT" size="lg" %}'
+    ),
+    "_price (bw_price: sm)": lambda: _tag("brickwork_components", '{% bw_price "£24.00" size="sm" %}'),
+    "_product_card (bw_product_card: featured, badge, sale, cart form)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_product_card "Linen shirt" "/p/1/" image_url="/m/1.jpg" description="Washed linen." '
+        'price="£45.00" compare_at_price="£60.00" badge="Sale" badge_variant="danger" layout="featured" '
+        'cart_action="/cart/add/" cart_fields=fields %}',
+        fields={"product": 1, "quantity": 1},
+    ),
+    "_product_card (bw_product_card: unavailable)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_product_card "Linen shirt" "/p/1/" image_url="/m/1.jpg" price="£45.00" unavailable=True '
+        'cart_action="/cart/add/" %}',
+    ),
+    "_product_grid (bw_product_grid: heading, cols 2)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_product_grid products heading="New in" columns=2 %}',
+        products=[{"title": "Shirt", "href": "/p/1/", "price": "£45.00", "image_url": "/m/1.jpg"}],
+    ),
+    "_product_grid (bw_product_grid: cols 3)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_product_grid products label="Related" columns=3 %}',
+        products=[{"title": "Shirt", "href": "/p/1/"}],
+    ),
+    "_product_grid (bw_product_grid: cols 4)": lambda: _tag(
+        "brickwork_components",
+        "{% bw_product_grid products columns=4 %}",
+        products=[{"title": "Shirt", "href": "/p/1/"}],
+    ),
+    "_product_grid (bw_product_grid: empty)": lambda: _tag(
+        "brickwork_components", '{% bw_product_grid products heading="New in" %}', products=[]
+    ),
+    "_cart_summary (bw_cart_summary: lines, totals, actions)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_cart_summary lines subtotal="£46.00" adjustments=adjustments total="£50.00" '
+        'checkout_href="/checkout/" cart_href="/cart/" %}',
+        lines=[
+            {"name": "Shirt", "price": "£45.00", "quantity": 1, "href": "/p/1/", "image_url": "/m/1.jpg"},
+            {"name": "Socks", "price": "£1.00", "quantity": 2},
+        ],
+        adjustments=[{"label": "Shipping", "value": "£4.00"}],
+    ),
+    "_cart_summary (bw_cart_summary: empty)": lambda: _tag("brickwork_components", "{% bw_cart_summary %}"),
+    "_media_picker (bw_media_picker: images, document, checked)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_media_picker assets label="Choose an image" selected="2" %}',
+        assets=[
+            {"value": 1, "name": "Hero", "thumbnail_url": "/m/1.jpg", "meta": "JPG, 240 KB"},
+            {"value": 2, "name": "Spec sheet", "icon": "document", "meta": "PDF"},
+            {"value": 3, "name": "Archived", "thumbnail_url": "/m/3.jpg", "disabled": True},
+        ],
+    ),
+    "_media_picker (bw_media_picker: no results)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_media_picker assets label="Choose an image" empty_variant="no_results" %}',
+        assets=[],
+    ),
+    "_media_field (bw_media_field: selected, errors, help)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_media_field label="Hero image" choose_href="/media/pick/" asset=asset clear_href="?id_hero=" '
+        'help_text="JPG or PNG" required=True errors=errors %}',
+        asset={"name": "Hero", "thumbnail_url": "/m/1.jpg"},
+        errors=["Choose an image from this site."],
+    ),
+    "_media_field (bw_media_field: document)": lambda: _tag(
+        "brickwork_components",
+        '{% bw_media_field label="Brochure" choose_href="/media/pick/" asset=asset %}',
+        asset={"name": "Brochure.pdf", "icon": "document"},
+    ),
+    "_media_field (bw_media_field: empty)": lambda: _tag(
+        "brickwork_components", '{% bw_media_field label="Hero image" choose_href="/media/pick/" %}'
+    ),
     # --- marketing sub-app ----------------------------------------------
     "_hero (marketing: media, align=center, dict CTAs)": lambda: _include(
         "brickwork_marketing/components/_hero.html",

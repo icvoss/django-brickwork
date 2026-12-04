@@ -3596,6 +3596,126 @@ def render_notifications(theme: str) -> str:
     )
 
 
+_COMMERCE_PAGE = """<!doctype html>
+<html lang="en" data-theme="__THEME__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commerce components (__THEME__)</title>
+__CSS__
+</head>
+<body class="bw-body">
+<main class="bw-container bw-stack bw-stack--gap-xl">
+  <h1>Commerce components</h1>
+  __BODY__
+</main>
+</body>
+</html>
+"""
+
+
+def render_commerce(theme: str) -> str:
+    """Price, product card (featured and stacked), product grid and cart summary
+    (icvoss/brickwork commerce.md): sale price, unavailable card, cart forms."""
+    css = (ROOT / "src/brickwork/static/brickwork/dist/brickwork.css").read_text()
+    request = RequestFactory().get("/")
+    products = [
+        {
+            "title": "Washed linen shirt",
+            "href": "/p/1/",
+            "price": "£45.00",
+            "compare_at_price": "£60.00",
+            "badge": "Sale",
+            "badge_variant": "danger",
+            "cart_action": "/cart/add/",
+            "cart_fields": {"product": 1, "quantity": 1},
+        },
+        {"title": "Merino socks", "href": "/p/2/", "price": "£8.00", "cart_action": "/cart/add/"},
+        {
+            "title": "Canvas tote",
+            "href": "/p/3/",
+            "price": "£20.00",
+            "unavailable": True,
+            "badge": "Sold out",
+            "cart_action": "/cart/add/",
+        },
+    ]
+    source = (
+        "{% load brickwork_components %}"
+        '{% bw_price "£24.00" compare_at="£30.00" note="inc. VAT" size="lg" %}'
+        '{% bw_product_card "Field jacket" "/p/9/" description="Waxed cotton, lined." price="£180.00" '
+        'layout="featured" heading_level=2 cart_action="/cart/add/" cart_fields=fields %}'
+        '{% bw_product_grid products heading="New in" columns=3 %}'
+        '{% bw_cart_summary lines subtotal="£61.00" adjustments=adjustments total="£65.00" '
+        'checkout_href="/checkout/" cart_href="/cart/" %}'
+        "{% bw_cart_summary id='empty-cart' heading='Saved cart' %}"
+    )
+    from django.template import RequestContext, Template
+
+    html = Template(source).render(
+        RequestContext(
+            request,
+            {
+                "products": products,
+                "fields": {"product": 9, "quantity": 1},
+                "lines": [
+                    {"name": "Washed linen shirt", "price": "£45.00", "quantity": 1, "href": "/p/1/"},
+                    {"name": "Merino socks", "price": "£16.00", "quantity": 2, "href": "/p/2/"},
+                ],
+                "adjustments": [{"label": "Shipping", "value": "£4.00"}],
+            },
+        )
+    )
+    return (
+        _COMMERCE_PAGE.replace("__THEME__", theme).replace("__CSS__", f"<style>{css}</style>").replace("__BODY__", html)
+    )
+
+
+def render_media_picker(theme: str) -> str:
+    """Media picker (images, a document, one checked, one disabled) inside a
+    real form, an empty no_results picker, and two media fields (selected with
+    an error, empty) (icvoss/brickwork media-picker.md)."""
+    css = (ROOT / "src/brickwork/static/brickwork/dist/brickwork.css").read_text()
+    pixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+    source = (
+        "{% load brickwork_components %}"
+        '<form id="pick" method="post" action="/media/pick/">'
+        '{% bw_media_picker assets label="Choose an image" selected="2" form_id="pick" %}'
+        '{% bw_button "Select" type="submit" %}</form>'
+        '{% bw_media_picker none label="Search results" id="search-picker" empty_variant="no_results" %}'
+        '<form method="post" action="/page/" class="bw-stack bw-stack--gap-md">'
+        '<input type="hidden" name="hero" id="id_hero" value="2">'
+        '{% bw_media_field label="Hero image" choose_href="/media/pick/?field=id_hero" id="id_hero" '
+        'asset=selected clear_href="?id_hero=" help_text="JPG or PNG, at least 1600px wide." errors=errors %}'
+        '<input type="hidden" name="brochure" id="id_brochure" value="">'
+        '{% bw_media_field label="Brochure" choose_href="/media/pick/?field=id_brochure" id="id_brochure" %}'
+        "</form>"
+    )
+    from django.template import Context, Template
+
+    html = Template(source).render(
+        Context(
+            {
+                "assets": [
+                    {"value": 1, "name": "Shop front", "thumbnail_url": pixel, "alt": "Shop front at dusk"},
+                    {"value": 2, "name": "Window display", "thumbnail_url": pixel, "meta": "JPG, 240 KB"},
+                    {"value": 3, "name": "Price list", "icon": "document", "meta": "PDF"},
+                    {"value": 4, "name": "Old banner", "thumbnail_url": pixel, "disabled": True},
+                ],
+                "none": [],
+                "selected": {"name": "Window display", "thumbnail_url": pixel},
+                "errors": ["Choose an image from this site."],
+            }
+        )
+    )
+    return (
+        _COMMERCE_PAGE.replace("__THEME__", theme)
+        .replace("Commerce components", "Media picker")
+        .replace("__CSS__", f"<style>{css}</style>")
+        .replace("__BODY__", html)
+    )
+
+
 # --- the 1.2.0 marketing kit fixtures (brickwork.marketing, BR-BW-MKT-002) ---
 #
 # The three marketing pages went the same way as the app page tier in 2.0.0
@@ -5733,6 +5853,9 @@ def main() -> None:
         _emit(OUT / f"account-menu-post-{theme}.html", render_account_menu_post(theme), written)
         # notifications trigger/panel shell (brickwork#758): open details + count
         _emit(OUT / f"notifications-{theme}.html", render_notifications(theme), written)
+        # commerce set and media picker (icvoss/brickwork commerce.md, media-picker.md)
+        _emit(OUT / f"commerce-{theme}.html", render_commerce(theme), written)
+        _emit(OUT / f"media-picker-{theme}.html", render_media_picker(theme), written)
         # the 1.2.0 marketing kit (brickwork.marketing, BR-BW-MKT-002): the
         # three shipped pages, each rendered through a consumer-shaped
         # extension carrying representative content

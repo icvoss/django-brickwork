@@ -1,0 +1,77 @@
+{% load i18n brickwork_components brickwork_icons %}
+{% comment %}
+Media field (docs/components/media-picker.md, MPK-020 to MPK-026). The
+read-back half of a media picker round trip, placed in a form beside the
+field's own hidden input: the label, a preview of the current asset, and
+links to choose, change or clear it. Consumed through {% bw_media_field %}
+or {% include %}.
+
+It renders no input. The host's form keeps rendering the field's hidden
+input ({{ form.hero_image }}) the normal way, because that input is what
+submits with the host's form. This unit only shows what is selected and how
+to change it.
+
+No-JS floor: "Choose"/"Change" is a real link to the picker's own page and
+"Clear" is a real link that clears the value server-side. With hx_target set,
+the choose link also carries hx-get and hx-target, so with htmx loaded the
+picker opens as an overlay in that target (for example "#bw-modal-root")
+instead of navigating.
+
+Accessibility: role="group" named by the visible label, so the preview and
+the links are announced together. The current image carries alt text (alt,
+falling back to name); a non-image asset shows a decorative icon and its
+name. Errors render in the field chrome's own role="alert" list, the same
+markup as forms/_field.html, so a rejected selection is visible even though
+the hidden input itself shows no error chrome.
+
+Required context:
+  label: the field label.
+  choose_href: the picker URL, including whatever the host needs to send the
+      selection back (the field id, a return URL).
+Optional:
+  id: the id of the host's hidden input. Ties the group and errors to it
+      (default "bw-media-field").
+  asset: the current asset, a mapping with name and optionally thumbnail_url,
+      alt and icon (same keys as a _media_picker.html asset). Omitted means
+      nothing is selected.
+  clear_href: the URL that clears the selection. Shown only with an asset.
+  hx_target: an htmx target selector for the choose link.
+  help_text: help copy under the controls.
+  required (bool): the visual required marker. Validation stays the host
+      form's.
+  errors: a list of error strings.
+  choose_label, change_label, clear_label: override "Choose", "Change" and
+      "Clear".
+  empty_label: the preview text with no asset (default "Nothing selected").
+
+States: empty, selected, invalid (errors).
+Responsive: no breakpoint switch. The name truncates with an ellipsis.
+{% endcomment %}{% bw_require label=label choose_href=choose_href %}
+{% firstof id "bw-media-field" as bw_media_field_id %}
+<div class="bw-field{% if errors %} bw-field--invalid{% endif %}" role="group" aria-labelledby="{{ bw_media_field_id }}-label"{% if help_text or errors %} aria-describedby="{% if help_text %}{{ bw_media_field_id }}-help{% endif %}{% if help_text and errors %} {% endif %}{% if errors %}{{ bw_media_field_id }}-errors{% endif %}"{% endif %}>
+  <span class="bw-field__label" id="{{ bw_media_field_id }}-label">{{ label }}{% if required %} <span class="bw-field__required" aria-hidden="true">*</span>{% endif %}</span>
+  <div class="bw-field__control bw-stack bw-stack--gap-sm">
+    <div class="bw-media-field__preview">
+      {% if asset %}
+        {% if asset.thumbnail_url %}
+          <img class="bw-media-field__thumb" {% bw_attr "src" asset.thumbnail_url %} {% if asset.alt %}{% bw_attr "alt" asset.alt %}{% else %}{% bw_attr "alt" asset.name %}{% endif %}>
+        {% else %}
+          {% firstof asset.icon "document" as bw_media_field_icon %}{% bw_icon bw_media_field_icon size="lg" decorative=True css_class="bw-media-field__icon" %}
+        {% endif %}
+        <span class="bw-media-field__name">{{ asset.name }}</span>
+      {% else %}
+        <span class="bw-media-field__empty">{% if empty_label %}{{ empty_label }}{% else %}{% translate "Nothing selected" %}{% endif %}</span>
+      {% endif %}
+    </div>
+    <div class="bw-media-field__actions">
+      {% if asset %}{% translate "Change" as bw_media_field_choose_default %}{% firstof change_label bw_media_field_choose_default as bw_media_field_choose %}{% else %}{% translate "Choose" as bw_media_field_choose_default %}{% firstof choose_label bw_media_field_choose_default as bw_media_field_choose %}{% endif %}
+      <a class="bw-btn bw-btn--secondary bw-btn--size-sm" {% bw_attr "href" choose_href %}{% if hx_target %} {% bw_attr "hx-get" choose_href %} {% bw_attr "hx-target" hx_target %} hx-swap="innerHTML"{% endif %}><span class="bw-btn__label">{{ bw_media_field_choose }}</span></a>
+      {% if asset and clear_href %}{% translate "Clear" as bw_media_field_clear_default %}{% firstof clear_label bw_media_field_clear_default as bw_media_field_clear %}
+      <a class="bw-btn bw-btn--ghost bw-btn--size-sm" {% bw_attr "href" clear_href %}><span class="bw-btn__label">{{ bw_media_field_clear }}</span></a>{% endif %}
+    </div>
+  </div>
+  {% if help_text %}<p class="bw-field__help" id="{{ bw_media_field_id }}-help">{{ help_text }}</p>{% endif %}
+  <div class="bw-field__errors" id="{{ bw_media_field_id }}-errors" role="alert">
+    {% for error in errors %}<p class="bw-field__error">{{ error }}</p>{% endfor %}
+  </div>
+</div>

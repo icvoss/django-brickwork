@@ -154,6 +154,13 @@
         "tint"
       ]
     },
+    "brickwork/components/_cart_summary.html": {
+      "heading_level": [
+        "2",
+        "3",
+        "4"
+      ]
+    },
     "brickwork/components/_chart_card.html": {
       "legend_position": [
         "bottom",
@@ -285,6 +292,12 @@
         "compact"
       ]
     },
+    "brickwork/components/_media_picker.html": {
+      "empty_variant": [
+        "no_data",
+        "no_results"
+      ]
+    },
     "brickwork/components/_modal.html": {
       "footer_recipe": [
         "actions",
@@ -327,6 +340,37 @@
       "scale": [
         "card",
         "full"
+      ]
+    },
+    "brickwork/components/_price.html": {
+      "size": [
+        "lg",
+        "md",
+        "sm"
+      ]
+    },
+    "brickwork/components/_product_card.html": {
+      "heading_level": [
+        "2",
+        "3",
+        "4"
+      ],
+      "layout": [
+        "featured",
+        "stacked"
+      ]
+    },
+    "brickwork/components/_product_grid.html": {
+      "columns": [
+        "2",
+        "3",
+        "4",
+        "auto"
+      ],
+      "heading_level": [
+        "2",
+        "3",
+        "4"
       ]
     },
     "brickwork/components/_skeleton.html": {

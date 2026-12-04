@@ -117,6 +117,15 @@ TREND_DIRECTIONS: Final[frozenset[str]] = frozenset({"up", "down", "flat"})
 SENTIMENTS: Final[frozenset[str]] = frozenset({"good", "bad"})
 STAT_SIZES: Final[frozenset[str]] = size_subset("sm", "md", "lg")
 
+# Commerce and media picker (icvoss/brickwork docs/components/commerce.md and
+# media-picker.md). Heading levels are strings because the templates read
+# them through {% firstof %}, which renders to text.
+HEADING_LEVELS: Final[frozenset[str]] = frozenset({"2", "3", "4"})
+PRICE_SIZES: Final[frozenset[str]] = size_subset("sm", "md", "lg")
+PRODUCT_CARD_LAYOUTS: Final[frozenset[str]] = frozenset({"stacked", "featured"})
+PRODUCT_GRID_COLUMNS: Final[frozenset[str]] = frozenset({"auto", "2", "3", "4"})
+EMPTY_STATE_VARIANTS: Final[frozenset[str]] = frozenset({"no_data", "no_results"})
+
 # The two components whose stylesheet renders only comfortable and compact.
 DENSITIES_COMFORTABLE_COMPACT: Final[frozenset[str]] = frozenset({"comfortable", "compact"})
 
@@ -255,6 +264,17 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
         "sentiment": SENTIMENTS,
         "size": STAT_SIZES,
     },
+    "brickwork/components/_price.html": {"size": PRICE_SIZES},
+    "brickwork/components/_product_card.html": {
+        "layout": PRODUCT_CARD_LAYOUTS,
+        "heading_level": HEADING_LEVELS,
+    },
+    "brickwork/components/_product_grid.html": {
+        "columns": PRODUCT_GRID_COLUMNS,
+        "heading_level": HEADING_LEVELS,
+    },
+    "brickwork/components/_cart_summary.html": {"heading_level": HEADING_LEVELS},
+    "brickwork/components/_media_picker.html": {"empty_variant": EMPTY_STATE_VARIANTS},
     "brickwork/components/_stepper.html": {
         "orientation": NAV_ORIENTATIONS,
         "mode": frozenset({"progress", "sequence"}),

@@ -1,0 +1,84 @@
+{% load i18n brickwork_components %}
+{% comment %}
+Cart summary (docs/components/commerce.md, COM-030 to COM-037). A mini cart:
+the lines in the cart, the totals, and the way on to the cart page and
+checkout. For a header drop-down, a cart sidebar or the order summary beside
+a checkout form. Consumed through {% bw_cart_summary %} or {% include %}.
+
+Read-only by design. Changing quantities or removing a line is the cart
+page's job, built from the data table and number stepper with the host's
+own forms; this unit links to it. Every amount is a pre-formatted string:
+currency, tax and discount arithmetic are the host's.
+
+No-JS floor: links only. Checkout and view-cart are real <a href>s.
+
+Accessibility: a <section> named by its heading; the item count is text in
+the heading. Lines are a <ul>; totals are a <dl>, so each amount is read
+with its label. Line images are decorative (alt="") because the line name
+sits beside them.
+
+Required context: none. With no lines it renders the empty message.
+Optional:
+  lines: a list of mappings, each with name (required), price (required,
+      the line total), quantity, href (the product page) and image_url.
+  count: the number of items, shown in the heading ("3 items"). Defaults to
+      the number of lines.
+  subtotal: the subtotal row.
+  adjustments: a list of {label, value} rows between subtotal and total
+      (shipping, tax, a discount). value is pre-formatted, sign included.
+  total: the total row, emphasised.
+  heading: the heading text (default "Your cart").
+  heading_level ("2" default | "3" | "4").
+  checkout_href, checkout_label (default "Checkout"): the primary action.
+  cart_href, cart_label (default "View cart"): the secondary action.
+  empty_message: shown with no lines (default "Your cart is empty.").
+  id: the root id, used to tie the heading to the section (default
+      "bw-cart-summary").
+
+States: populated, empty.
+Responsive: no breakpoint switch. Long names truncate with an ellipsis.
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): heading_level is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof heading_level '' as heading_level %}{% bw_options component="brickwork/components/_cart_summary.html" heading_level=heading_level %}
+{% firstof heading_level "2" as bw_cart_summary_level %}{% firstof id "bw-cart-summary" as bw_cart_summary_id %}
+{% translate "Your cart" as bw_cart_summary_heading_default %}{% firstof heading bw_cart_summary_heading_default as bw_cart_summary_heading %}
+{% firstof count lines|length as bw_cart_summary_count %}
+<section class="bw-cart-summary" id="{{ bw_cart_summary_id }}" aria-labelledby="{{ bw_cart_summary_id }}-heading">
+  <h{{ bw_cart_summary_level }} class="bw-cart-summary__heading" id="{{ bw_cart_summary_id }}-heading">
+    {{ bw_cart_summary_heading }}
+    {% if lines %}<span class="bw-cart-summary__count">{% blocktranslate trimmed count counter=bw_cart_summary_count|add:0 %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</span>{% endif %}
+  </h{{ bw_cart_summary_level }}>
+  {% if lines %}
+  <ul class="bw-cart-summary__lines" role="list">
+    {% for line in lines %}
+    <li class="bw-cart-summary__line">
+      {% if line.image_url %}<img class="bw-cart-summary__thumb" {% bw_attr "src" line.image_url %} alt="" loading="lazy">{% endif %}
+      <div class="bw-cart-summary__line-body">
+        {% if line.href %}<a class="bw-cart-summary__name" {% bw_attr "href" line.href %}>{{ line.name }}</a>{% else %}<span class="bw-cart-summary__name">{{ line.name }}</span>{% endif %}
+        {% if line.quantity %}<span class="bw-cart-summary__quantity">{% blocktranslate trimmed with quantity=line.quantity %}Qty {{ quantity }}{% endblocktranslate %}</span>{% endif %}
+      </div>
+      <span class="bw-cart-summary__line-price">{{ line.price }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if subtotal or adjustments or total %}
+  <dl class="bw-cart-summary__totals">
+    {% if subtotal %}<div class="bw-cart-summary__row"><dt>{% translate "Subtotal" %}</dt><dd>{{ subtotal }}</dd></div>{% endif %}
+    {% for row in adjustments %}<div class="bw-cart-summary__row"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}
+    {% if total %}<div class="bw-cart-summary__row bw-cart-summary__row--total"><dt>{% translate "Total" %}</dt><dd>{{ total }}</dd></div>{% endif %}
+  </dl>
+  {% endif %}
+  {% if checkout_href or cart_href %}
+  <div class="bw-cart-summary__actions">
+    {% if checkout_href %}{% translate "Checkout" as bw_cart_summary_checkout_default %}{% firstof checkout_label bw_cart_summary_checkout_default as bw_cart_summary_checkout %}{% bw_button bw_cart_summary_checkout href=checkout_href variant="primary" size="md" fit="fill" %}{% endif %}
+    {% if cart_href %}{% translate "View cart" as bw_cart_summary_cart_default %}{% firstof cart_label bw_cart_summary_cart_default as bw_cart_summary_cart %}{% bw_button bw_cart_summary_cart href=cart_href variant="secondary" size="md" fit="fill" %}{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="bw-cart-summary__empty">{% if empty_message %}{{ empty_message }}{% else %}{% translate "Your cart is empty." %}{% endif %}</p>
+  {% endif %}
+</section>

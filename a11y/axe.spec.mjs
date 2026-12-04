@@ -532,6 +532,10 @@ for (const width of MOBILE_WIDTHS) {
 // marketing.css). Neither is exempt any more.
 const TAP_TARGET_EXEMPT_SELECTORS = [
   ".bw-dropzone__input",
+  // The media picker's radio/checkbox is visually hidden on purpose (the
+  // same clip technique as the dropzone input): the target is its wrapping
+  // .bw-media-picker__option label, a card at least 10rem wide.
+  ".bw-media-picker__input",
   "button:not([class])",
   "input:not([class])",
   "a:not([class])",

@@ -214,6 +214,12 @@ Status values:
 | media_text | Adopted | Marketing media+copy band; L1 costume via tokens |
 | modal | Adopted | `size`, `header_recipe`, `footer_recipe` |
 | notifications | N/A (defaults) | Topbar bell/panel shell (#758); rich list stays host-owned |
+| cart_summary | N/A (defaults) | Mini cart; read-only, totals and actions only (commerce.md) |
+| media_field | N/A (defaults) | Read-back half of a media picker round trip (media-picker.md) |
+| media_picker | N/A (defaults) | Radio/checkbox asset grid; library, search and upload stay host-owned |
+| price | N/A (defaults) | Pre-formatted amounts; sale state announced, not only struck |
+| product_card | N/A (defaults) | Stretched title link; layout stacked or featured |
+| product_grid | N/A (defaults) | List of product cards; columns auto, 2, 3 or 4 |
 | page_header | Adopted | `surface` default/tint |
 | pager | N/A (defaults) | Matches pagination craft |
 | pagination | N/A (defaults) | Hit targets/spacing authored |

@@ -1,0 +1,62 @@
+{% load i18n brickwork_components %}
+{% comment %}
+Product grid (docs/components/commerce.md, COM-020 to COM-025). A list of
+product cards that fills the row: a category page, a "you may also like"
+strip, a merchandising block. Consumed through {% bw_product_grid %} or
+{% include %}.
+
+Each product is rendered by _product_card.html, so a grid adds no card
+markup of its own.
+
+Accessibility: the products are a real <ul> (with role="list", which Safari
+drops from a list styled list-style: none), so a screen reader announces how
+many there are. With a heading the grid is a <section> named by it; without
+one, pass label so the region still has a name. Card headings sit one level
+below the grid heading.
+
+Required context:
+  products: a list of mappings, each carrying the _product_card.html context
+      (title and href required; image_url, image_alt, description, price,
+      compare_at_price, price_note, badge, badge_variant, unavailable,
+      unavailable_label, cart_action, cart_fields, cart_label optional).
+Optional:
+  heading: a visible heading for the grid. With a heading the root is a
+      <section> named by it; without one it is a <div> and label, when given,
+      names it through aria-label.
+  label: the accessible name when there is no visible heading.
+  heading_level ("2" default | "3" | "4"): the grid heading's level. Cards
+      take the next level down (3, 4 or 4).
+  columns ("auto" default | "2" | "3" | "4"): auto (no modifier) fills the
+      row with cards of at least 14rem; a number emits bw-product-grid--cols-N. A number fixes the column count from md up (4
+      columns from lg up, 2 between md and lg).
+  empty_message: shown when products is empty (default "No products to show
+      yet.").
+  id: the root id, used to tie the heading to the section (default
+      "bw-product-grid"). Set it when a page has more than one grid.
+
+States: populated, empty.
+Responsive: one column below the 14rem track minimum; columns="2" | "3" |
+  "4" switch at --bw-breakpoint-md (48rem) and --bw-breakpoint-lg (64rem).
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): columns, heading_level are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof columns '' as columns %}{% firstof heading_level '' as heading_level %}{% bw_options component="brickwork/components/_product_grid.html" columns=columns heading_level=heading_level %}
+{% firstof heading_level "2" as bw_product_grid_level %}{% firstof id "bw-product-grid" as bw_product_grid_id %}
+{% if bw_product_grid_level == "2" %}{% firstof "3" as bw_product_grid_card_level %}{% else %}{% firstof "4" as bw_product_grid_card_level %}{% endif %}
+{% if heading %}<section{% else %}<div{% endif %} class="bw-product-grid{% if columns and columns != "auto" %} bw-product-grid--cols-{{ columns }}{% endif %}" id="{{ bw_product_grid_id }}"{% if heading %} aria-labelledby="{{ bw_product_grid_id }}-heading"{% elif label %} {% bw_attr "aria-label" label %}{% endif %}>
+  {% if heading %}<h{{ bw_product_grid_level }} class="bw-product-grid__heading" id="{{ bw_product_grid_id }}-heading">{{ heading }}</h{{ bw_product_grid_level }}>{% endif %}
+  {% if products %}
+  <ul class="bw-product-grid__items" role="list">
+    {% for product in products %}
+    <li class="bw-product-grid__item">
+      {% include "brickwork/components/_product_card.html" with title=product.title href=product.href image_url=product.image_url image_alt=product.image_alt description=product.description price=product.price compare_at_price=product.compare_at_price price_note=product.price_note badge=product.badge badge_variant=product.badge_variant unavailable=product.unavailable unavailable_label=product.unavailable_label cart_action=product.cart_action cart_fields=product.cart_fields cart_label=product.cart_label layout="stacked" heading_level=bw_product_grid_card_level %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="bw-product-grid__empty">{% if empty_message %}{{ empty_message }}{% else %}{% translate "No products to show yet." %}{% endif %}</p>
+  {% endif %}
+{% if heading %}</section>{% else %}</div>{% endif %}

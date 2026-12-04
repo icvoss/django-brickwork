@@ -1,0 +1,86 @@
+{% load i18n brickwork_components %}
+{% comment %}
+Product card (docs/components/commerce.md, COM-010 to COM-019). One product
+in a grid, a carousel or a featured slot. Consumed through
+{% bw_product_card %} or {% include %}.
+
+The title is a real link to the product page, stretched over the whole card
+with ::after, so the card is one tab stop and one pointer target. The
+optional add-to-cart form sits above the stretched layer, so it stays its
+own control. Routes, stock and cart state are the host's: Brickwork renders
+the form, the host owns the endpoint and the hidden fields it posts.
+
+No-JS floor: the title is an <a href>, the add-to-cart control is a real
+<form method="post"> with a submit button. Nothing here needs JavaScript.
+
+Accessibility: the card is an <article> named by its heading. The image is
+decorative by default (alt=""), because the title already names the
+product; pass image_alt when the picture carries information the title
+does not (a colourway, a bundle). Availability is text ("Sold out" on the
+disabled button and the badge), never opacity alone.
+
+Required context:
+  title: the product name.
+  href: the product page URL.
+Optional:
+  image_url, image_alt: the product image and its alternative text.
+  description: one or two lines of copy.
+  price, compare_at_price, price_note: passed to _price.html as amount,
+      compare_at and note. Pre-formatted strings.
+  badge: short badge text ("New", "Sale"); badge_variant is any Badge
+      variant (default "neutral").
+  layout ("stacked" default | "featured"): featured adds
+      bw-product-card--featured, which sets media beside the body from md up,
+      with a larger title. stacked emits no modifier.
+  heading_level ("2" | "3" default | "4"): the title's heading level.
+  unavailable (bool): the product cannot be bought. Adds
+      bw-product-card--unavailable and disables the add-to-cart button,
+      which reads unavailable_label (default "Sold out").
+  cart_action: the add-to-cart POST URL. Omitted renders no form.
+  cart_fields: a mapping of hidden input names to values posted with it
+      (product id, variant id, quantity).
+  cart_label: the submit label (default "Add to cart").
+
+States: default, hover and focus-visible (the card border and ring follow
+  the title link), unavailable.
+Responsive: layout="featured" switches at --bw-breakpoint-md (48rem): below
+  md it stacks like the default layout.
+
+Trust boundary: href, image_url and cart_action are emitted as given (escaped,
+scheme not validated); a host passing user-supplied URLs validates them first.
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): layout, heading_level are validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof layout '' as layout %}{% firstof heading_level '' as heading_level %}{% bw_options component="brickwork/components/_product_card.html" layout=layout heading_level=heading_level %}{% bw_require title=title href=href %}
+{% firstof heading_level "3" as bw_product_card_level %}
+<article class="bw-product-card{% if layout == "featured" %} bw-product-card--featured{% endif %}{% if unavailable %} bw-product-card--unavailable{% endif %}">
+  {% if image_url or badge %}
+  <div class="bw-product-card__media">
+    {% if image_url %}<img class="bw-product-card__image" {% bw_attr "src" image_url %} {% if image_alt %}{% bw_attr "alt" image_alt %}{% else %}alt=""{% endif %} loading="lazy">{% endif %}
+    {% if badge %}<span class="bw-product-card__badge">{% firstof badge_variant "neutral" as bw_product_card_badge_variant %}{% bw_badge badge variant=bw_product_card_badge_variant %}</span>{% endif %}
+  </div>
+  {% endif %}
+  <div class="bw-product-card__body">
+    <h{{ bw_product_card_level }} class="bw-product-card__title"><a class="bw-product-card__link" {% bw_attr "href" href %}>{{ title }}</a></h{{ bw_product_card_level }}>
+    {% if description %}<p class="bw-product-card__description">{{ description }}</p>{% endif %}
+    {% if price %}{% include "brickwork/components/_price.html" with amount=price compare_at=compare_at_price note=price_note only %}{% endif %}
+    {% if cart_action %}
+    <div class="bw-product-card__actions">
+      <form class="bw-product-card__form" method="post" {% bw_attr "action" cart_action %}>
+        {% csrf_token %}
+        {% for field_name, field_value in cart_fields.items %}<input type="hidden" {% bw_attr "name" field_name %} {% bw_attr "value" field_value %}>{% endfor %}
+        {% if unavailable %}
+          {% translate "Sold out" as bw_product_card_unavailable_default %}{% firstof unavailable_label bw_product_card_unavailable_default as bw_product_card_unavailable %}
+          {% bw_button bw_product_card_unavailable type="submit" variant="secondary" size="sm" fit="fill" disabled=True %}
+        {% else %}
+          {% translate "Add to cart" as bw_product_card_cart_default %}{% firstof cart_label bw_product_card_cart_default as bw_product_card_cart %}
+          {% bw_button bw_product_card_cart type="submit" variant="primary" size="sm" fit="fill" %}
+        {% endif %}
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</article>
