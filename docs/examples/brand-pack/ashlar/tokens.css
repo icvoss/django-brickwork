@@ -1,5 +1,5 @@
 /*
- * Northline-dense brand-pack skeleton (fictional L4 torture).
+ * Ashlar brand-pack skeleton (fictional L4 torture).
  * Load AFTER brickwork's tokens.css / brickwork.css.
  * L3 material language plus tighter --bw-space-1 and compact density default.
  * Set data-density="compact" on the shell when exercising this pack.
@@ -7,7 +7,7 @@
  */
 
 :root,
-[data-bw-brand="northline-dense"] {
+[data-bw-brand="ashlar"] {
   --bw-color-surface: oklch(0.985 0.004 240);
   --bw-color-surface-raised: oklch(1 0.002 240);
   --bw-color-fg: oklch(0.26 0.02 250);
@@ -40,7 +40,7 @@
 }
 
 [data-theme="dark"],
-[data-bw-brand="northline-dense"][data-theme="dark"] {
+[data-bw-brand="ashlar"][data-theme="dark"] {
   --bw-color-surface: oklch(0.23 0.02 250);
   --bw-color-surface-raised: oklch(0.28 0.02 250);
   --bw-color-fg: oklch(0.93 0.01 90);
@@ -66,7 +66,7 @@
 
 /* Brand default density mode: set data-density="compact" on the shell.
  * These overrides tighten compact further for the L4 torture demo. */
-[data-bw-brand="northline-dense"][data-density="compact"] {
+[data-bw-brand="ashlar"][data-density="compact"] {
   --bw-density-control-height: 1.875rem;
   --bw-density-control-padding-inline: 0.4375rem;
   --bw-density-row-padding-block: 0.3125rem;

@@ -94,7 +94,7 @@ def test_colours_only_claiming_l3_fails() -> None:
     assert "evidenced L1" in report.message
 
 
-def test_l2_claim_ok_for_northline_shape() -> None:
+def test_l2_claim_ok_for_basalt_shape() -> None:
     report = check_theme_level("L2", L1_REQUIRED | L2_FONTS)
     assert report.ok is True
     assert report.evidenced == "L2"
@@ -163,11 +163,11 @@ def test_render_brand_css_still_rejects_unknown_names() -> None:
 @pytest.mark.parametrize(
     ("slug", "claimed", "density_default"),
     [
-        ("northline", "L2", False),
-        ("harbour", "L2", False),
-        ("folio", "L2", False),
-        ("northline-material", "L3", False),
-        ("northline-dense", "L4", True),
+        ("basalt", "L2", False),
+        ("ochre", "L2", False),
+        ("linen", "L2", False),
+        ("plaster", "L3", False),
+        ("ashlar", "L4", True),
     ],
 )
 def test_example_packs_evidence_their_claimed_level(slug: str, claimed: str, density_default: bool) -> None:

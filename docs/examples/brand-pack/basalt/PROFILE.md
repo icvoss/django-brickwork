@@ -1,4 +1,4 @@
-# Northline profile
+# Basalt profile
 
 Level claimed: L2
 Light + dark: yes
@@ -11,7 +11,7 @@ Live L1 specimen: https://brickworkui.com/templates/ with `brand=l1` (Free pages
 Contrast: fg-on-accent documented in DESIGN.md
 Deferred: L3 radius/elevation/surfaces; L4 spacing/density (base-theme)
 
-Northline is a fictional B2B console brand for the brand-pack contract only.
+Basalt is a fictional B2B console brand for the brand-pack contract only.
 See [THEME.md](../../../THEME.md) for the L1 to L4 ladder.
-For L3/L4 torture copies see [northline-material/](../northline-material/) and
-[northline-dense/](../northline-dense/).
+For L3/L4 torture copies see [plaster/](../plaster/) and
+[ashlar/](../ashlar/).

@@ -169,29 +169,29 @@ Do not treat static open-design-style preview HTML as a second component kit.
 
 ## Worked skeleton
 
-Copy [examples/brand-pack/northline/](examples/brand-pack/northline/) into the
-consuming project and rename the slug. Northline is a **fictional** B2B
+Copy [examples/brand-pack/basalt/](examples/brand-pack/basalt/) into the
+consuming project and rename the slug. Basalt is a **fictional** B2B
 console brand written only to demonstrate the contract. It is not a product
 identity and must not be treated as kiln or as a recommended look.
 
 The primary skeleton includes:
 
-- `PROFILE.md` declaring claimed level (northline is L2: colours + fonts)
+- `PROFILE.md` declaring claimed level (basalt is L2: colours + fonts)
 - `DESIGN.md` with all nine H2 jobs, several sections deliberately deferred
 - `tokens.css` with a small light and dark override delta
 - `preview/README.md` pointing at the interim preview expectation and #268
 
 Optional torture skeletons (fictional; not recommended product looks):
 
-- [examples/brand-pack/northline-material/](examples/brand-pack/northline-material/): **L3** soft radius, raised surface, heavier elevation
-- [examples/brand-pack/northline-dense/](examples/brand-pack/northline-dense/): **L4** same material plus tighter `--bw-space-1` and compact density
+- [examples/brand-pack/plaster/](examples/brand-pack/plaster/): **L3** soft radius, raised surface, heavier elevation
+- [examples/brand-pack/ashlar/](examples/brand-pack/ashlar/): **L4** same material plus tighter `--bw-space-1` and compact density
 
-`harbour/` and `folio/` are additional L2 voice examples; each ships
+`ochre/` and `linen/` are additional L2 voice examples; each ships
 `PROFILE.md` with the same contract shape.
 
 **Visual-bar Brandability leg:** the private scorecard harness can render
-S1 to S8 under the northline skeleton via `npm run visual-bar:fixtures:northline` and
-`npm run visual-bar:capture:northline` (see [VISUAL-BAR.md](VISUAL-BAR.md)
+S1 to S8 under the basalt skeleton via `npm run visual-bar:fixtures:basalt` and
+`npm run visual-bar:capture:basalt` (see [VISUAL-BAR.md](VISUAL-BAR.md)
 section 5 and [audits/_stills/README.md](audits/_stills/README.md)). That
 proves the composition holds after the seven-token override; it is not a
 beauty certification and does not ship product identity from this package.

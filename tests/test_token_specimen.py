@@ -127,8 +127,8 @@ def test_panes_carry_the_context_brand_by_default() -> None:
 
 
 def test_explicit_brand_overrides_the_context_brand() -> None:
-    panes = _panes(_render('{% bw_token_specimen brand="folio" %}', bw_brand="vendably"))
-    assert all('data-bw-brand="folio"' in pane for pane in panes)
+    panes = _panes(_render('{% bw_token_specimen brand="linen" %}', bw_brand="vendably"))
+    assert all('data-bw-brand="linen"' in pane for pane in panes)
     assert not any("vendably" in pane for pane in panes)
 
 
@@ -144,8 +144,8 @@ def test_empty_explicit_brand_suppresses_the_context_brand() -> None:
 
 
 def test_explicit_brand_is_stripped() -> None:
-    panes = _panes(_render('{% bw_token_specimen brand=" folio " %}'))
-    assert all('data-bw-brand="folio"' in pane for pane in panes)
+    panes = _panes(_render('{% bw_token_specimen brand=" linen " %}'))
+    assert all('data-bw-brand="linen"' in pane for pane in panes)
 
 
 @pytest.mark.parametrize("bad", ['x" onclick="y', "1brand", "a b", "a<b"])

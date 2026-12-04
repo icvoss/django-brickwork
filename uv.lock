@@ -150,7 +150,7 @@ wheels = [
 
 [[package]]
 name = "django-brickwork"
-version = "4.7.4"
+version = "4.9.0"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
