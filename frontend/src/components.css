@@ -8776,232 +8776,6 @@ a.bw-article-meta__tag-link:focus-visible {
   padding-block-end: var(--bw-size-gap-md);
 }
 
-/* --- Number stepper (docs/components/number-stepper.md, R50 / C19) ----------- */
-
-/* .bw-number-stepper is the quantity adjuster: a flex row of a decrement
- * button, a native <input type="number">, and an increment button, all in a
- * connected group. The block reads the five control role variables only
- * (NST-010); size classes re-point them, same grammar as .bw-input--size-*
- * and .bw-switch--size-* (ADR-125). md is the default; React and Vue always
- * emit a size class.
- *
- * Connected group chrome (NST-012): outer corners carry --bw-radius-md via
- * logical properties; shared internal borders are single hairlines via
- * border-inline-end on the decrement button and border-inline-start on the
- * increment button; the input carries no additional side borders. No gap
- * between parts.
- *
- * RTL (NST-016): logical properties throughout. The flex row reverses through
- * direction inheritance so the decrement button (first in DOM) appears at the
- * inline end and the increment button at the inline start, which is the
- * correct UX in both directions. The internal side-border rules keep the
- * shared borders on the correct edges.
- *
- * Native spin arrows are suppressed (NST-013). No colour literals (NST-015).
- * Motion uses --bw-transition-colors (NST-017). */
-
-.bw-number-stepper--size-xs {
-  --bw-control-height: var(--bw-size-control-height-xs);
-  --bw-control-padding-inline: var(--bw-size-control-padding-inline-xs);
-  --bw-control-icon-size: var(--bw-size-control-icon-xs);
-  --bw-control-gap: var(--bw-size-control-gap-xs);
-  --bw-control-font-size: var(--bw-font-size-xs);
-}
-.bw-number-stepper--size-sm {
-  --bw-control-height: var(--bw-size-control-height-sm);
-  --bw-control-padding-inline: var(--bw-size-control-padding-inline-sm);
-  --bw-control-icon-size: var(--bw-size-control-icon-sm);
-  --bw-control-gap: var(--bw-size-control-gap-sm);
-  --bw-control-font-size: var(--bw-font-size-sm);
-}
-.bw-number-stepper--size-md {
-  --bw-control-height: var(--bw-size-control-height-md);
-  --bw-control-padding-inline: var(--bw-size-control-padding-inline-md);
-  --bw-control-icon-size: var(--bw-size-control-icon-md);
-  --bw-control-gap: var(--bw-size-control-gap-md);
-  --bw-control-font-size: var(--bw-font-size-md);
-}
-.bw-number-stepper--size-lg {
-  --bw-control-height: var(--bw-size-control-height-lg);
-  --bw-control-padding-inline: var(--bw-size-control-padding-inline-lg);
-  --bw-control-icon-size: var(--bw-size-control-icon-lg);
-  --bw-control-gap: var(--bw-size-control-gap-lg);
-  --bw-control-font-size: var(--bw-font-size-lg);
-}
-.bw-number-stepper--size-xl {
-  --bw-control-height: var(--bw-size-control-height-xl);
-  --bw-control-padding-inline: var(--bw-size-control-padding-inline-xl);
-  --bw-control-icon-size: var(--bw-size-control-icon-xl);
-  --bw-control-gap: var(--bw-size-control-gap-xl);
-  --bw-control-font-size: var(--bw-font-size-xl);
-}
-
-/* Root: flex row, no gap. The three children share borders to form one
- * connected group. */
-.bw-number-stepper {
-  display: inline-flex;
-  align-items: stretch;
-  min-inline-size: 0;
-  cursor: default;
-}
-
-/* Buttons: square at the control height; centred icon; connected-group
- * outer corners via logical border-radius. */
-.bw-number-stepper__button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  inline-size: var(--bw-control-height);
-  block-size: var(--bw-control-height);
-  min-block-size: 1.5rem;
-  min-inline-size: 1.5rem;
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  background: var(--bw-color-surface);
-  color: var(--bw-color-fg);
-  cursor: pointer;
-  transition: var(--bw-transition-colors);
-  /* Icon inside reads the control icon size role variable. */
-  font-size: var(--bw-control-icon-size);
-  line-height: 1;
-}
-
-.bw-number-stepper__button--decrement {
-  border-start-start-radius: var(--bw-radius-md);
-  border-end-start-radius: var(--bw-radius-md);
-  /* Outer corners only; border-inline-end (the shared hairline to the input)
-   * is kept so the internal boundary is visible (NST-012). */
-}
-
-.bw-number-stepper__button--increment {
-  border-start-end-radius: var(--bw-radius-md);
-  border-end-end-radius: var(--bw-radius-md);
-  /* Outer corners only; border-inline-start (the shared hairline to the input)
-   * is kept so the internal boundary is visible (NST-012). */
-}
-
-/* Input: fills remaining inline space; native spin arrows suppressed;
- * centred numeric value. No side borders (they are on the buttons). */
-.bw-number-stepper__input {
-  flex: 1 1 auto;
-  min-inline-size: 2.5rem;
-  block-size: var(--bw-control-height);
-  min-block-size: 1.5rem;
-  padding-inline: var(--bw-control-gap);
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  border-inline: none;
-  background: var(--bw-color-surface);
-  color: var(--bw-color-fg);
-  font: inherit;
-  font-size: var(--bw-control-font-size);
-  text-align: center;
-  transition: var(--bw-transition-colors);
-  /* Suppress native spin arrows (NST-013). */
-  appearance: none;
-  -moz-appearance: textfield;
-}
-
-/* Suppress WebKit/Blink spin pseudo-elements. */
-.bw-number-stepper__input::-webkit-inner-spin-button,
-.bw-number-stepper__input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Placeholder: fg-muted, same floor as Input. */
-.bw-number-stepper__input::placeholder {
-  color: var(--bw-color-fg-muted);
-  opacity: 1;
-}
-
-/* SVG icon inside the buttons: reads the icon-size role variable. */
-.bw-number-stepper__button .bw-icon {
-  inline-size: var(--bw-control-icon-size);
-  block-size: var(--bw-control-icon-size);
-  flex-shrink: 0;
-  fill: none;
-}
-
-/* ---- Hover states (NST-032) ---- */
-
-.bw-number-stepper__button:hover:where(:not(:disabled)) {
-  background: var(--bw-color-surface-sunken);
-}
-
-.bw-number-stepper__input:hover:where(:not(:disabled):not([readonly]):not(:focus-visible)) {
-  border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
-}
-
-/* ---- Focus-visible (NST-033): ring on the focused element, not the group ---- */
-
-.bw-number-stepper__button:focus-visible,
-.bw-number-stepper__input:focus-visible {
-  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
-  outline-offset: var(--bw-focus-ring-offset);
-  position: relative;
-  z-index: 1;
-}
-
-.bw-number-stepper__input:focus-visible {
-  border-color: var(--bw-color-focus-ring);
-}
-
-/* ---- Disabled (NST-040) ---- */
-
-.bw-number-stepper:has(.bw-number-stepper__input:disabled) {
-  cursor: not-allowed;
-}
-
-.bw-number-stepper__button:disabled {
-  background: var(--bw-color-action-disabled-bg);
-  color: var(--bw-color-action-disabled-text);
-  border-color: var(--bw-color-action-disabled-border);
-  cursor: not-allowed;
-}
-
-.bw-number-stepper__input:disabled {
-  background: var(--bw-color-action-disabled-bg);
-  color: var(--bw-color-action-disabled-text);
-  border-color: var(--bw-color-action-disabled-border);
-  cursor: not-allowed;
-}
-
-.bw-number-stepper__input:disabled::placeholder {
-  color: var(--bw-color-action-disabled-text);
-}
-
-/* ---- Readonly (NST-041): input sunken; buttons disabled-looking ---- */
-
-.bw-number-stepper__input[readonly] {
-  background: var(--bw-color-surface-sunken);
-}
-
-/* ---- Invalid (NST-053): danger border on the whole group ---- */
-
-.bw-number-stepper__input[aria-invalid="true"],
-.bw-field--invalid .bw-number-stepper__input {
-  border-color: var(--bw-color-danger);
-}
-
-.bw-number-stepper__input[aria-invalid="true"] ~ .bw-number-stepper__button--increment,
-.bw-field--invalid .bw-number-stepper__button--increment {
-  border-color: var(--bw-color-danger);
-}
-
-.bw-number-stepper:has(.bw-number-stepper__input[aria-invalid="true"]) .bw-number-stepper__button--decrement,
-.bw-field--invalid .bw-number-stepper__button--decrement {
-  border-color: var(--bw-color-danger);
-}
-
-/* ---- Reduced motion (NST-017) ---- */
-
-@media (prefers-reduced-motion: reduce) {
-  .bw-number-stepper__button,
-  .bw-number-stepper__input {
-    transition: none;
-  }
-}
-
 /* --- Media picker and media field (docs/components/media-picker.md) -------- */
 
 /* A grid of selectable assets over native radio (single) or checkbox
@@ -9500,6 +9274,233 @@ a.bw-cart-summary__name:hover {
 @media (prefers-reduced-motion: reduce) {
   .bw-media-picker__option,
   .bw-product-card {
+    transition: none;
+  }
+}
+
+
+/* --- Number stepper (docs/components/number-stepper.md, R50 / C19) ----------- */
+
+/* .bw-number-stepper is the quantity adjuster: a flex row of a decrement
+ * button, a native <input type="number">, and an increment button, all in a
+ * connected group. The block reads the five control role variables only
+ * (NST-010); size classes re-point them, same grammar as .bw-input--size-*
+ * and .bw-switch--size-* (ADR-125). md is the default; React and Vue always
+ * emit a size class.
+ *
+ * Connected group chrome (NST-012): outer corners carry --bw-radius-md via
+ * logical properties; shared internal borders are single hairlines via
+ * border-inline-end on the decrement button and border-inline-start on the
+ * increment button; the input carries no additional side borders. No gap
+ * between parts.
+ *
+ * RTL (NST-016): logical properties throughout. The flex row reverses through
+ * direction inheritance so the decrement button (first in DOM) appears at the
+ * inline end and the increment button at the inline start, which is the
+ * correct UX in both directions. The internal side-border rules keep the
+ * shared borders on the correct edges.
+ *
+ * Native spin arrows are suppressed (NST-013). No colour literals (NST-015).
+ * Motion uses --bw-transition-colors (NST-017). */
+
+.bw-number-stepper--size-xs {
+  --bw-control-height: var(--bw-size-control-height-xs);
+  --bw-control-padding-inline: var(--bw-size-control-padding-inline-xs);
+  --bw-control-icon-size: var(--bw-size-control-icon-xs);
+  --bw-control-gap: var(--bw-size-control-gap-xs);
+  --bw-control-font-size: var(--bw-font-size-xs);
+}
+.bw-number-stepper--size-sm {
+  --bw-control-height: var(--bw-size-control-height-sm);
+  --bw-control-padding-inline: var(--bw-size-control-padding-inline-sm);
+  --bw-control-icon-size: var(--bw-size-control-icon-sm);
+  --bw-control-gap: var(--bw-size-control-gap-sm);
+  --bw-control-font-size: var(--bw-font-size-sm);
+}
+.bw-number-stepper--size-md {
+  --bw-control-height: var(--bw-size-control-height-md);
+  --bw-control-padding-inline: var(--bw-size-control-padding-inline-md);
+  --bw-control-icon-size: var(--bw-size-control-icon-md);
+  --bw-control-gap: var(--bw-size-control-gap-md);
+  --bw-control-font-size: var(--bw-font-size-md);
+}
+.bw-number-stepper--size-lg {
+  --bw-control-height: var(--bw-size-control-height-lg);
+  --bw-control-padding-inline: var(--bw-size-control-padding-inline-lg);
+  --bw-control-icon-size: var(--bw-size-control-icon-lg);
+  --bw-control-gap: var(--bw-size-control-gap-lg);
+  --bw-control-font-size: var(--bw-font-size-lg);
+}
+.bw-number-stepper--size-xl {
+  --bw-control-height: var(--bw-size-control-height-xl);
+  --bw-control-padding-inline: var(--bw-size-control-padding-inline-xl);
+  --bw-control-icon-size: var(--bw-size-control-icon-xl);
+  --bw-control-gap: var(--bw-size-control-gap-xl);
+  --bw-control-font-size: var(--bw-font-size-xl);
+}
+
+/* Root: flex row, no gap. The three children share borders to form one
+ * connected group. */
+.bw-number-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  min-inline-size: 0;
+  cursor: default;
+}
+
+/* Buttons: square at the control height; centred icon; connected-group
+ * outer corners via logical border-radius. */
+.bw-number-stepper__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: var(--bw-control-height);
+  block-size: var(--bw-control-height);
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+  cursor: pointer;
+  transition: var(--bw-transition-colors);
+  /* Icon inside reads the control icon size role variable. */
+  font-size: var(--bw-control-icon-size);
+  line-height: 1;
+}
+
+.bw-number-stepper__button--decrement {
+  border-start-start-radius: var(--bw-radius-md);
+  border-end-start-radius: var(--bw-radius-md);
+  /* Outer corners only; border-inline-end (the shared hairline to the input)
+   * is kept so the internal boundary is visible (NST-012). */
+}
+
+.bw-number-stepper__button--increment {
+  border-start-end-radius: var(--bw-radius-md);
+  border-end-end-radius: var(--bw-radius-md);
+  /* Outer corners only; border-inline-start (the shared hairline to the input)
+   * is kept so the internal boundary is visible (NST-012). */
+}
+
+/* Input: fills remaining inline space; native spin arrows suppressed;
+ * centred numeric value. No side borders (they are on the buttons). */
+.bw-number-stepper__input {
+  flex: 1 1 auto;
+  min-inline-size: 2.5rem;
+  block-size: var(--bw-control-height);
+  min-block-size: 1.5rem;
+  padding-inline: var(--bw-control-gap);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
+  border-inline: none;
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+  font: inherit;
+  font-size: var(--bw-control-font-size);
+  text-align: center;
+  transition: var(--bw-transition-colors);
+  /* Suppress native spin arrows (NST-013). */
+  appearance: none;
+  -moz-appearance: textfield;
+}
+
+/* Suppress WebKit/Blink spin pseudo-elements. */
+.bw-number-stepper__input::-webkit-inner-spin-button,
+.bw-number-stepper__input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Placeholder: fg-muted, same floor as Input. */
+.bw-number-stepper__input::placeholder {
+  color: var(--bw-color-fg-muted);
+  opacity: 1;
+}
+
+/* SVG icon inside the buttons: reads the icon-size role variable. */
+.bw-number-stepper__button .bw-icon {
+  inline-size: var(--bw-control-icon-size);
+  block-size: var(--bw-control-icon-size);
+  flex-shrink: 0;
+  fill: none;
+}
+
+/* ---- Hover states (NST-032) ---- */
+
+.bw-number-stepper__button:hover:where(:not(:disabled)) {
+  background: var(--bw-color-surface-sunken);
+}
+
+.bw-number-stepper__input:hover:where(:not(:disabled):not([readonly]):not(:focus-visible)) {
+  border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
+}
+
+/* ---- Focus-visible (NST-033): ring on the focused element, not the group ---- */
+
+.bw-number-stepper__button:focus-visible,
+.bw-number-stepper__input:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+  position: relative;
+  z-index: 1;
+}
+
+.bw-number-stepper__input:focus-visible {
+  border-color: var(--bw-color-focus-ring);
+}
+
+/* ---- Disabled (NST-040) ---- */
+
+.bw-number-stepper:has(.bw-number-stepper__input:disabled) {
+  cursor: not-allowed;
+}
+
+.bw-number-stepper__button:disabled {
+  background: var(--bw-color-action-disabled-bg);
+  color: var(--bw-color-action-disabled-text);
+  border-color: var(--bw-color-action-disabled-border);
+  cursor: not-allowed;
+}
+
+.bw-number-stepper__input:disabled {
+  background: var(--bw-color-action-disabled-bg);
+  color: var(--bw-color-action-disabled-text);
+  border-color: var(--bw-color-action-disabled-border);
+  cursor: not-allowed;
+}
+
+.bw-number-stepper__input:disabled::placeholder {
+  color: var(--bw-color-action-disabled-text);
+}
+
+/* ---- Readonly (NST-041): input sunken; buttons disabled-looking ---- */
+
+.bw-number-stepper__input[readonly] {
+  background: var(--bw-color-surface-sunken);
+}
+
+/* ---- Invalid (NST-053): danger border on the whole group ---- */
+
+.bw-number-stepper__input[aria-invalid="true"],
+.bw-field--invalid .bw-number-stepper__input {
+  border-color: var(--bw-color-danger);
+}
+
+.bw-number-stepper__input[aria-invalid="true"] ~ .bw-number-stepper__button--increment,
+.bw-field--invalid .bw-number-stepper__button--increment {
+  border-color: var(--bw-color-danger);
+}
+
+.bw-number-stepper:has(.bw-number-stepper__input[aria-invalid="true"]) .bw-number-stepper__button--decrement,
+.bw-field--invalid .bw-number-stepper__button--decrement {
+  border-color: var(--bw-color-danger);
+}
+
+/* ---- Reduced motion (NST-017) ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-number-stepper__button,
+  .bw-number-stepper__input {
     transition: none;
   }
 }
