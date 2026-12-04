@@ -1,8 +1,8 @@
 """Render the VISUAL-BAR scorecard surfaces (S1 to S8) for private stills.
 
 Default: package-only CSS (compiled brickwork.css inlined). No showcase or
-kiln brand. Optional brand pack via ``VISUAL_BAR_BRAND`` (``northline``,
-``harbour``, or ``folio``): after inlining brickwork.css, append that pack's
+kiln brand. Optional brand pack via ``VISUAL_BAR_BRAND`` (``basalt``,
+``ochre``, or ``linen``): after inlining brickwork.css, append that pack's
 ``tokens.css`` and set ``bw_brand`` so the shell emits ``data-bw-brand``.
 
 Density via ``VISUAL_BAR_DENSITY`` (``comfortable`` default, or ``compact``):
@@ -31,15 +31,15 @@ Run::
     DJANGO_SETTINGS_MODULE=tests.settings PYTHONPATH=src:.:tests \\
       python a11y/generate_visual_bar_fixtures.py
 
-Brand pack (northline skeleton)::
+Brand pack (basalt skeleton)::
 
-    VISUAL_BAR_BRAND=northline \\
+    VISUAL_BAR_BRAND=basalt \\
       DJANGO_SETTINGS_MODULE=tests.settings PYTHONPATH=src:.:tests \\
       python a11y/generate_visual_bar_fixtures.py
 
 F.1 torture subset (brand × density × S1/S3/S5)::
 
-    VISUAL_BAR_BRAND=harbour VISUAL_BAR_DENSITY=compact \\
+    VISUAL_BAR_BRAND=ochre VISUAL_BAR_DENSITY=compact \\
       VISUAL_BAR_SURFACES=s1,s3,s5 \\
       DJANGO_SETTINGS_MODULE=tests.settings PYTHONPATH=src:.:tests \\
       python a11y/generate_visual_bar_fixtures.py
@@ -74,9 +74,9 @@ KNOWN_DENSITIES = frozenset({"comfortable", "compact"})
 
 # Supported brand packs for the second scorecard leg. Empty env = package-only.
 KNOWN_BRANDS: dict[str, Path] = {
-    "northline": ROOT / "docs/examples/brand-pack/northline/tokens.css",
-    "harbour": ROOT / "docs/examples/brand-pack/harbour/tokens.css",
-    "folio": ROOT / "docs/examples/brand-pack/folio/tokens.css",
+    "basalt": ROOT / "docs/examples/brand-pack/basalt/tokens.css",
+    "ochre": ROOT / "docs/examples/brand-pack/ochre/tokens.css",
+    "linen": ROOT / "docs/examples/brand-pack/linen/tokens.css",
 }
 
 # Frozen map from docs/VISUAL-BAR.md section 3. Keys are scorecard surface IDs.

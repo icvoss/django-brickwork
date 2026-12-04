@@ -13,11 +13,11 @@ _THEME_RE = re.compile(r"THEME\.md")
 
 # Pack slug -> expected claimed level (must match PROFILE.md and authored axes).
 _EXPECTED_LEVELS = {
-    "northline": "L2",
-    "harbour": "L2",
-    "folio": "L2",
-    "northline-material": "L3",
-    "northline-dense": "L4",
+    "basalt": "L2",
+    "ochre": "L2",
+    "linen": "L2",
+    "plaster": "L3",
+    "ashlar": "L4",
 }
 
 _REQUIRED_FILES = ("PROFILE.md", "DESIGN.md", "tokens.css")
@@ -46,6 +46,6 @@ def test_example_brand_packs_declare_profile_level() -> None:
 
 def test_brand_pack_readme_lists_torture_packs() -> None:
     readme = (_PACK_ROOT / "README.md").read_text(encoding="utf-8")
-    for slug in ("northline-material", "northline-dense"):
+    for slug in ("plaster", "ashlar"):
         assert slug in readme, f"examples README must list {slug}"
     assert "THEME.md" in readme

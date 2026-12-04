@@ -1,4 +1,4 @@
-# Design system: Folio (fictional brand-pack skeleton)
+# Design system: Linen (fictional brand-pack skeleton)
 
 > Category: fictional editorial console on django-brickwork.
 > Status: skeleton only. Copy into a consuming project and rename.
@@ -17,7 +17,7 @@ noise.
 
 ## 2. Colour roles
 
-### Light (`:root` / `[data-bw-brand="folio"]`)
+### Light (`:root` / `[data-bw-brand="linen"]`)
 
 | Role | oklch | Maps to |
 |------|-------|---------|
@@ -30,7 +30,7 @@ noise.
 | Warning | oklch(0.68 0.12 80) | `--bw-color-warning` |
 | fg-on-accent | oklch(0.98 0.005 120) | `--bw-color-fg-on-accent` (verify >= 4.5:1) |
 
-### Dark (`[data-theme="dark"]` / compound folio dark)
+### Dark (`[data-theme="dark"]` / compound linen dark)
 
 | Role | oklch | Maps to |
 |------|-------|---------|
@@ -92,13 +92,13 @@ Do not:
 ## 8. Responsive behaviour
 
 **Deferred to base-theme** and package shells (`--bw-breakpoint-*`). No
-folio-specific collapse table.
+linen-specific collapse table.
 
 ## 9. Agent brief
 
 Read [THEME.md](../../../THEME.md) first and declare the claimed level in
 `PROFILE.md`. This pack is **L2** (recolour + font families). Override only
-documented `--bw-*` names on `[data-bw-brand="folio"]` after brickwork
+documented `--bw-*` names on `[data-bw-brand="linen"]` after brickwork
 tokens. Never invent token names. Verify fg-on-accent at 4.5:1 in both
 themes. Compose pages from brickwork sections; do not fork components. Mark
 any undecided metric deferred to base-theme rather than inventing values.

@@ -247,11 +247,11 @@ recolouring it.
 3. **L1 recolour.** Paste about 16 colour overrides (eight tokens, light and
    dark, including `--bw-color-fg-on-accent`) in your own stylesheet,
    linked after brickwork's CSS via `head_extra`. Start from
-   [northline/tokens.css](examples/brand-pack/northline/tokens.css) and edit
+   [basalt/tokens.css](examples/brand-pack/basalt/tokens.css) and edit
    the values; the rules and the contrast trap are in
    [BRANDING.md](BRANDING.md).
 4. **Optional, when you want more.** L2 voice: set `--bw-font-family-sans`,
-   `-display` and `-mono` (the northline file shows all three). L3 material:
+   `-display` and `-mono` (the basalt file shows all three). L3 material:
    author `--bw-radius-sm/md/lg` and `--bw-elevation-1/2/3`; modal, toast and
    popover panels also read `--bw-radius-xl`, and open modal, slide-over and
    toast read `--bw-elevation-4` and `-5`, so author those steps if overlays
@@ -389,7 +389,7 @@ for the worked failure.
   `--bw-*`. **A portable brand documentation pack:** [docs/brand-pack.md](brand-pack.md)
   binds measured identity prose to a `--bw-*` override delta, PROFILE level,
   and a preview path; copy the fictional
-  [northline skeleton](examples/brand-pack/northline/) to start.
+  [basalt skeleton](examples/brand-pack/basalt/) to start.
 - **Own Vite + Tailwind layout utilities:** [INTEGRATION.md §1.3](INTEGRATION.md#13-vite--tailwind-4-consumer-recipe-brickwork-theme-phase-f)
   and [examples/vite-tailwind/](examples/vite-tailwind/); sync the projection
   with `manage.py sync_brickwork_projection` instead of copying from

@@ -1,12 +1,12 @@
 /*
- * Folio brand-pack skeleton (fictional).
+ * Linen brand-pack skeleton (fictional).
  * Load AFTER brickwork's tokens.css / brickwork.css.
  * Override delta only: no parallel token schema.
  * Editorial / cool paper; forest ink accent. Not a product identity.
  */
 
 :root,
-[data-bw-brand="folio"] {
+[data-bw-brand="linen"] {
   --bw-color-surface: oklch(0.978 0.006 120);
   --bw-color-fg: oklch(0.25 0.025 150);
   --bw-color-border: oklch(0.89 0.012 140);
@@ -22,7 +22,7 @@
 }
 
 [data-theme="dark"],
-[data-bw-brand="folio"][data-theme="dark"] {
+[data-bw-brand="linen"][data-theme="dark"] {
   --bw-color-surface: oklch(0.22 0.02 150);
   --bw-color-fg: oklch(0.93 0.012 120);
   --bw-color-border: oklch(0.35 0.02 150);
