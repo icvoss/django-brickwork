@@ -499,25 +499,38 @@ so the slot's layout does not shift there. */
   gap: var(--bw-size-gap-lg);
 }
 
+/* Two columns from sm, then as many ~10rem columns as fit (navigation raise
+ * 2026-12): three or four groups sit on one row on a desktop footer instead
+ * of wrapping into an uneven two-by-two. */
 @media (width >= --theme(--breakpoint-sm)) {
   .bw-marketing-footer__groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+@media (width >= --theme(--breakpoint-md)) {
+  .bw-marketing-footer__groups {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+}
+
+/* Link lists follow the Tailwind/shadcn footer rhythm: body-sm links on the
+ * 24px target floor and a label-weight heading rather than a heading-sm. */
 .bw-marketing-footer__group {
   display: flex;
   flex-direction: column;
   gap: var(--bw-size-gap-sm);
   align-items: flex-start;
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
 }
 
 .bw-marketing-footer__group-heading {
-  margin: 0;
-  font-family: var(--bw-text-heading-sm-family);
-  font-size: var(--bw-text-heading-sm-size);
-  font-weight: var(--bw-text-heading-sm-weight);
-  line-height: var(--bw-text-heading-sm-line-height);
+  margin: 0 0 var(--bw-size-gap-xs);
+  font-family: var(--bw-text-label-family);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-semibold);
+  line-height: var(--bw-text-body-sm-line-height);
   color: var(--bw-color-fg);
 }
 

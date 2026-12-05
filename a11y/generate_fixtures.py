@@ -90,7 +90,16 @@ _LIST_SOURCE = (
     '{% include "brickwork/components/_page_header.html" %}'
     "{% endblock %}"
     "{% block page_actions %}"
+    # The menu-open variant leaves the page action out: the open account
+    # panel drops over the page header, and a target the panel only partly
+    # covers fails axe target-size (2.5.8) on whatever sliver shows. That is
+    # a property of where this fixture puts an open overlay, not of either
+    # control, and the button is still checked in the closed list fixtures.
+    # (@bwui 0.2.2 shortened menu rows to 32px, so the panel now ends partway
+    # down the button instead of past it.)
+    "{% if not account_menu_open %}"
     '{% bw_button "New widget" href="/widgets/new/" icon="plus" variant="primary" %}'
+    "{% endif %}"
     "{% endblock %}"
     "{% block content %}"
     '<div class="bw-section-stack">'

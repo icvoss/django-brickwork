@@ -1,7 +1,11 @@
-/* Navigation styling. Active state uses a leading (inline-start) border plus a
- * background tint (NAV-007), both from theme-aware tokens with a logical border
- * so it flips correctly under RTL. Structure only; visibility/active state is
- * computed server-side.
+/* Navigation styling. Rows are compact (the control height one step down,
+ * 32px at comfortable), icons sit at the 16px control icon size in muted ink,
+ * and the active row is a quiet neutral wash with ink text and medium weight
+ * (NAV-007, navigation raise 2026-12): the shadcn/Linear sidebar grammar, so
+ * the accent stays reserved for actions. The wash and the text are the
+ * --bw-component-nav-item-active-* tokens, so a brand that wants an accent
+ * tint repoints them. Structure only; visibility/active state is computed
+ * server-side.
  */
 
 .bw-nav__list {
@@ -10,12 +14,16 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--bw-space-0-5);
+  gap: var(--bw-space-px);
 }
 
+/* Children hang off a hairline guide centred under the parent's icon, so the
+ * hierarchy reads without a deep second indent. */
 .bw-nav__list--nested {
-  margin-inline-start: var(--bw-space-4);
-  margin-block-start: var(--bw-space-0-5);
+  margin-inline-start: calc(var(--bw-space-2) + var(--bw-size-control-icon-md) / 2);
+  margin-block-start: var(--bw-space-px);
+  padding-inline-start: var(--bw-space-2);
+  border-inline-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
 }
 
 .bw-nav__link {
@@ -29,8 +37,12 @@
    * (icvoss/django-brickwork#623). Horizontal bands reset inline-size below. */
   inline-size: 100%;
   min-inline-size: 0;
-  padding-block: var(--bw-density-row-padding-block);
-  padding-inline: var(--bw-density-row-padding-inline);
+  /* Row height is the control height one step down (32px at comfortable,
+   * density-aware), not text plus row padding: a 40px nav row is the single
+   * biggest tell of an unrefined sidebar. */
+  min-block-size: var(--bw-size-control-height-sm);
+  padding-block: var(--bw-space-1);
+  padding-inline: var(--bw-space-2);
   border-radius: var(--bw-radius-md);
   color: var(--bw-color-fg);
   /* Chrome runs at body-sm so the workspace content (body-md) is the point of
@@ -38,8 +50,23 @@
   font-size: var(--bw-text-body-sm-size);
   line-height: var(--bw-text-body-sm-line-height);
   text-decoration: none;
-  border-inline-start: var(--bw-size-border-nav-marker) solid transparent;
   transition: var(--bw-transition-colors);
+}
+
+/* Icons: the 16px control icon in muted ink, following the row to full ink on
+ * hover and when active. Sized here, above .bw-icon, because the Django
+ * renderer emits the md icon size inline as --bw-icon-size. */
+.bw-nav__link > .bw-icon {
+  inline-size: var(--bw-size-control-icon-md);
+  block-size: var(--bw-size-control-icon-md);
+  color: var(--bw-color-icon-muted);
+  transition: var(--bw-transition-colors);
+}
+.bw-nav__link:hover > .bw-icon,
+.bw-nav__link--active > .bw-icon,
+.bw-nav__link--active-ancestor > .bw-icon,
+.bw-nav__link--disabled > .bw-icon {
+  color: inherit;
 }
 
 /* Transparent resting background, so the transient overlays apply directly as
@@ -58,8 +85,7 @@
 .bw-nav__link--active {
   background-color: var(--bw-component-nav-item-active-bg);
   color: var(--bw-component-nav-item-active-text);
-  border-inline-start-color: var(--bw-component-nav-item-active-border);
-  font-weight: var(--bw-font-weight-semibold);
+  font-weight: var(--bw-font-weight-medium);
 }
 
 /* Re-assert background-color: the plain :hover/:active rules outrank
@@ -86,15 +112,15 @@
 /* An ancestor of the active leaf gets a lighter treatment (NAV-008). */
 .bw-nav__link--active-ancestor {
   color: var(--bw-component-nav-item-active-text);
-  font-weight: var(--bw-font-weight-medium);
 }
 
 .bw-nav__link--disabled {
   display: flex;
   align-items: center;
   gap: var(--bw-space-2);
-  padding-block: var(--bw-density-row-padding-block);
-  padding-inline: var(--bw-density-row-padding-inline);
+  min-block-size: var(--bw-size-control-height-sm);
+  padding-block: var(--bw-space-1);
+  padding-inline: var(--bw-space-2);
   border-radius: var(--bw-radius-md);
   /* Flat disabled ink (COL-018 pattern): colour token alone, never opacity.
      Stacking opacity on top historically double-dimmed to roughly 1.9:1. */
@@ -102,8 +128,9 @@
   font-size: var(--bw-text-body-sm-size);
   line-height: var(--bw-text-body-sm-line-height);
   cursor: not-allowed;
-  /* Transparent marker matches the enabled link's so rows stay aligned. */
-  border-inline-start: var(--bw-size-border-nav-marker) solid transparent;
+}
+.bw-nav__link--disabled:hover {
+  background-color: transparent;
 }
 
 .bw-nav__label {
@@ -129,11 +156,10 @@
   padding-block: var(--bw-space-0-5);
   padding-inline: var(--bw-space-1);
   border-radius: var(--bw-radius-full);
-  /* A quiet bordered count chip: the number stays legible without out-shouting
-   * the primary button (the inverse pill was the darkest object on the page). */
-  background: var(--bw-color-surface-sunken);
-  color: var(--bw-color-fg);
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  /* A plain trailing count in muted ink (the shadcn sidebar badge): legible
+   * without a chip competing with the label. */
+  background: transparent;
+  color: var(--bw-color-fg-muted);
   font-size: var(--bw-text-caption-size);
   font-weight: var(--bw-font-weight-medium);
   font-variant-numeric: tabular-nums;
@@ -159,20 +185,19 @@
   margin-block-start: var(--bw-density-stack-gap);
 }
 
-/* Section labels adopt the overline type role (uppercase applied here at the
- * component, per the role contract).
- */
+/* Section labels are a sentence-case caption in muted ink at medium weight
+ * (navigation raise 2026-12): quieter than a tracked uppercase overline, and
+ * on the same left edge as the row text. */
 .bw-nav__section-label {
-  display: block;
-  padding-inline: var(--bw-density-row-padding-inline);
-  padding-block-end: var(--bw-space-1);
+  display: flex;
+  align-items: center;
+  min-block-size: var(--bw-size-control-height-xs);
+  padding-inline: var(--bw-space-2);
   color: var(--bw-component-nav-section-text);
-  font-family: var(--bw-text-overline-family);
-  font-size: var(--bw-text-overline-size);
-  font-weight: var(--bw-text-overline-weight);
-  line-height: var(--bw-text-overline-line-height);
-  text-transform: uppercase;
-  letter-spacing: var(--bw-text-overline-tracking);
+  font-family: var(--bw-text-caption-family);
+  font-size: var(--bw-text-caption-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-caption-line-height);
 }
 /* Collapsible section headers ({% bw_nav collapsible_sections=True %}, #773). */
 .bw-nav__section-fold {

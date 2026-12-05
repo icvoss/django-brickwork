@@ -335,8 +335,8 @@
   --bw-color-info-on-fg: oklch(14.1% 0.005 285.823);
   --bw-color-icon-muted: var(--bw-color-fg-subtle);
   --bw-color-focus-ring: color-mix(in oklab, var(--bw-color-accent) 95%, black);
-  --bw-component-nav-item-active-bg: var(--bw-color-accent-subtle);
-  --bw-component-nav-item-active-text: var(--bw-color-accent-hover);
+  --bw-component-nav-item-active-bg: color-mix(in oklab, var(--bw-color-fg) 6%, var(--bw-color-surface));
+  --bw-component-nav-item-active-text: var(--bw-color-fg);
   --bw-component-nav-item-active-border: var(--bw-color-accent);
   --bw-component-nav-item-disabled-text: var(--bw-color-fg-subtle);
   --bw-component-nav-section-text: var(--bw-color-fg-muted);
@@ -449,8 +449,8 @@
   --bw-color-info-on-fg: oklch(14.1% 0.005 285.823);
   --bw-color-icon-muted: var(--bw-color-fg-subtle);
   --bw-color-focus-ring: color-mix(in oklab, var(--bw-color-accent) 95%, black);
-  --bw-component-nav-item-active-bg: var(--bw-color-accent-subtle);
-  --bw-component-nav-item-active-text: var(--bw-color-accent-hover);
+  --bw-component-nav-item-active-bg: color-mix(in oklab, var(--bw-color-fg) 6%, var(--bw-color-surface));
+  --bw-component-nav-item-active-text: var(--bw-color-fg);
   --bw-component-nav-item-active-border: var(--bw-color-accent);
   --bw-component-nav-item-disabled-text: var(--bw-color-fg-subtle);
   --bw-component-nav-section-text: var(--bw-color-fg-muted);
@@ -545,8 +545,8 @@
   --bw-color-info-on-fg: oklch(14.1% 0.005 285.823);
   --bw-color-icon-muted: var(--bw-color-fg-subtle);
   --bw-color-focus-ring: color-mix(in oklab, var(--bw-color-accent) 82%, black);
-  --bw-component-nav-item-active-bg: var(--bw-color-accent-subtle);
-  --bw-component-nav-item-active-text: color-mix(in oklab, var(--bw-color-accent) 25%, white);
+  --bw-component-nav-item-active-bg: color-mix(in oklab, var(--bw-color-fg) 10%, var(--bw-color-surface));
+  --bw-component-nav-item-active-text: var(--bw-color-fg);
   --bw-component-nav-item-active-border: var(--bw-color-accent);
   --bw-component-nav-item-disabled-text: var(--bw-color-fg-subtle);
   --bw-component-nav-section-text: var(--bw-color-fg-muted);
@@ -641,8 +641,8 @@
   --bw-color-info-on-fg: oklch(14.1% 0.005 285.823);
   --bw-color-icon-muted: var(--bw-color-fg-subtle);
   --bw-color-focus-ring: color-mix(in oklab, var(--bw-color-accent) 82%, black);
-  --bw-component-nav-item-active-bg: var(--bw-color-accent-subtle);
-  --bw-component-nav-item-active-text: color-mix(in oklab, var(--bw-color-accent) 25%, white);
+  --bw-component-nav-item-active-bg: color-mix(in oklab, var(--bw-color-fg) 10%, var(--bw-color-surface));
+  --bw-component-nav-item-active-text: var(--bw-color-fg);
   --bw-component-nav-item-active-border: var(--bw-color-accent);
   --bw-component-nav-item-disabled-text: var(--bw-color-fg-subtle);
   --bw-component-nav-section-text: var(--bw-color-fg-muted);
