@@ -138,6 +138,7 @@ export const tokens = Object.freeze({
   "control_height": "var(--bw-control-height)",
   "control_icon_size": "var(--bw-control-icon-size)",
   "control_padding_inline": "var(--bw-control-padding-inline)",
+  "control_radius": "var(--bw-control-radius)",
   "debounce_search": "var(--bw-debounce-search)",
   "density_card_padding": "var(--bw-density-card-padding)",
   "density_control_height": "var(--bw-density-control-height)",

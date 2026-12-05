@@ -1,0 +1,53 @@
+{% load i18n brickwork_components %}
+{% comment %}
+Product gallery (docs/components/product-gallery.md, PGL-001 to PGL-008). A
+product's images: one large figure with a row of thumbnails beneath it. Not
+a carousel: nothing moves on its own, there are no previous/next arrows and
+no slide transition. Consumed through {% include %}.
+
+No-JS floor, by construction: each image is a sibling triple of a visually
+hidden native radio, its thumbnail <label> and its <figure>. Tab reaches the
+group, arrow keys and clicks choose an image, and the CSS shows only the
+figure whose radio is checked (the others are display:none, so assistive
+technology reads the chosen image only). With no image checked, the first
+one shows.
+
+Accessibility: role="group" named by label. Each thumbnail's accessible name
+is "Show image N of M" plus the image's alt text, as visually hidden text;
+the thumbnail <img> itself is decorative (alt=""). The large image carries
+the real alt. The chosen thumbnail takes a ring-coloured double border, the
+focused one the kit focus ring.
+
+Required context:
+  label: the group's accessible name ("Waxed field jacket images").
+  images: a list of mappings, each with src (required), alt (required,
+      describes the view: "Front, zipped"), optionally thumb_src (a smaller
+      file for the thumbnail, default src) and caption (visible text under
+      the large image).
+Optional:
+  id: the id and radio name prefix (default "bw-product-gallery"). Set it
+      when a page has more than one gallery.
+  selected: the 1-based index shown first (default 1).
+  aspect ("square" default | "portrait"): the large image's frame.
+  fit ("contain" default | "cover"): contain shows the whole product on the
+      sunken surface; cover fills the frame.
+
+States: chosen, focus-visible, hover.
+Responsive: thumbnails auto-fill 4.5rem tracks and wrap; no breakpoint switch.
+
+Closed options (ADR-060 s2): aspect and fit are validated through {% bw_options %}.
+{% endcomment %}{% firstof aspect '' as aspect %}{% firstof fit '' as fit %}{% bw_options component="brickwork/components/_product_gallery.html" aspect=aspect fit=fit %}{% bw_require label=label images=images %}
+{% firstof id "bw-product-gallery" as bw_pg_id %}{% firstof selected 1 as bw_pg_selected %}
+<div class="bw-product-gallery{% if aspect == "portrait" %} bw-product-gallery--portrait{% endif %}{% if fit == "cover" %} bw-product-gallery--cover{% endif %}" role="group" {% bw_attr "aria-label" label %}>
+  {% for image in images %}
+  <input class="bw-product-gallery__input" type="radio" id="{{ bw_pg_id }}-{{ forloop.counter }}" {% bw_attr "name" bw_pg_id %}{% if forloop.counter|stringformat:"s" == bw_pg_selected|stringformat:"s" %} checked{% endif %}>
+  <label class="bw-product-gallery__thumb" for="{{ bw_pg_id }}-{{ forloop.counter }}">
+    <img class="bw-product-gallery__thumb-image" {% if image.thumb_src %}{% bw_attr "src" image.thumb_src %}{% else %}{% bw_attr "src" image.src %}{% endif %} alt="" loading="lazy">
+    <span class="bw-visually-hidden">{% blocktranslate with n=forloop.counter total=images|length %}Show image {{ n }} of {{ total }}{% endblocktranslate %}: {{ image.alt }}</span>
+  </label>
+  <figure class="bw-product-gallery__figure">
+    <img class="bw-product-gallery__image" {% bw_attr "src" image.src %} {% bw_attr "alt" image.alt %}>
+    {% if image.caption %}<figcaption class="bw-product-gallery__caption">{{ image.caption }}</figcaption>{% endif %}
+  </figure>
+  {% endfor %}
+</div>

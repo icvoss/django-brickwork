@@ -3716,6 +3716,61 @@ def render_media_picker(theme: str) -> str:
     )
 
 
+def render_gallery_gaps(theme: str) -> str:
+    """Product gallery, choice cards (delivery, radios; extras, checkboxes) and
+    compare (icvoss/brickwork#359: product-gallery.md, choice-cards.md,
+    compare.md), each inside a real form or figure."""
+    css = (ROOT / "src/brickwork/static/brickwork/dist/brickwork.css").read_text()
+    pixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+    source = (
+        '{% include "brickwork/components/_product_gallery.html" with label="Field jacket images" images=images %}'
+        '<form method="post" action="/checkout/delivery/" class="bw-stack bw-stack--gap-md">'
+        '{% include "brickwork/components/_choice_cards.html" with label="Delivery" name="delivery" options=delivery columns="2" %}'
+        '{% include "brickwork/components/_choice_cards.html" with label="Extras" name="extras" id="extras" options=extras multiple=True %}'
+        "</form>"
+        '{% include "brickwork/components/_compare.html" with before_src=pixel before_alt="Garden in daylight" '
+        'after_src=pixel after_alt="Garden at dusk" caption="Same viewpoint, two times of day." %}'
+    )
+    from django.template import Context, Template
+
+    html = Template(source).render(
+        Context(
+            {
+                "pixel": pixel,
+                "images": [
+                    {"src": pixel, "alt": "Front, zipped", "caption": "Olive"},
+                    {"src": pixel, "alt": "Back, hood down"},
+                    {"src": pixel, "alt": "Lining detail"},
+                ],
+                "delivery": [
+                    {
+                        "value": "std",
+                        "title": "Standard",
+                        "description": "3 to 5 working days",
+                        "meta": "£3.95",
+                        "checked": True,
+                    },
+                    {"value": "next", "title": "Next day", "description": "Order by 8pm", "meta": "£7.50"},
+                    {
+                        "value": "sat",
+                        "title": "Saturday",
+                        "description": "Not available here",
+                        "meta": "£9.00",
+                        "disabled": True,
+                    },
+                ],
+                "extras": [{"value": "wrap", "title": "Gift wrap", "meta": "£4.00"}],
+            }
+        )
+    )
+    return (
+        _COMMERCE_PAGE.replace("__THEME__", theme)
+        .replace("Commerce components", "Product gallery, choice cards and compare")
+        .replace("__CSS__", f"<style>{css}</style>")
+        .replace("__BODY__", html)
+    )
+
+
 # --- the 1.2.0 marketing kit fixtures (brickwork.marketing, BR-BW-MKT-002) ---
 #
 # The three marketing pages went the same way as the app page tier in 2.0.0
@@ -5117,7 +5172,9 @@ def render_command(theme: str) -> str:
 # on a page where the flyout root is rendered AFTER the rail and the main
 # content, as the docs prescribe ("once per page, away from the rail"), so the
 # Tab bridge between trigger and panel is genuinely load-bearing. A link
-# precedes the rail and the rail carries a link after its trigger, so Shift+Tab
+# precedes the rail (held at the 24px target floor, since a bare 14px link
+# beside the rail fails WCAG 2.2 target spacing) and the rail carries a link
+# after its trigger, so Shift+Tab
 # off the trigger and Tab past the last panel link both have a real DOM
 # neighbour to land on. a11y/nav_flyout.spec.mjs drives it.
 
@@ -5130,7 +5187,7 @@ _NAV_FLYOUT_PAGE = """<!doctype html>
 __CSS__
 </head>
 <body class="bw-body">
-<a id="before-rail" href="#before-rail">Before the rail</a>
+<a id="before-rail" href="#before-rail" style="display: inline-block; min-block-size: 24px">Before the rail</a>
 <nav aria-label="Primary">
 __RAIL__
 </nav>
@@ -5856,6 +5913,8 @@ def main() -> None:
         # commerce set and media picker (icvoss/brickwork commerce.md, media-picker.md)
         _emit(OUT / f"commerce-{theme}.html", render_commerce(theme), written)
         _emit(OUT / f"media-picker-{theme}.html", render_media_picker(theme), written)
+        # product gallery, choice cards and compare (icvoss/brickwork#359)
+        _emit(OUT / f"gallery-gaps-{theme}.html", render_gallery_gaps(theme), written)
         # the 1.2.0 marketing kit (brickwork.marketing, BR-BW-MKT-002): the
         # three shipped pages, each rendered through a consumer-shaped
         # extension carrying representative content

@@ -91,6 +91,7 @@ _LOCALLY_DECLARED_VARS = frozenset(
         "--bw-switch-travel",
         "--bw-slider-fill-dir",
         "--bw-slider-percent",
+        "--bw-compare-position",
         "--bw-slider-thumb",
         "--bw-slider-track-block",
         # Site-header overlay palette (marketing.css); set on the ready host.

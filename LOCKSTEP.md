@@ -11,7 +11,7 @@ repository keeps a **release mirror** of source that still lives here, and
 mirrored files here and treat that as source: change the monorepo, then
 sync and, for tokens/CSS, publish `@bwui/*` and bump the pins below.
 
-## Shipped token and CSS artefacts (npm, 0.1.19 for the next django-brickwork release)
+## Shipped token and CSS artefacts (npm, 0.2.1 for the next django-brickwork release)
 
 The wheel's `static/brickwork/dist/{tokens.css,tailwind-theme.css,tokens.js,token-manifest.json,brickwork.css}`
 are produced from published packages during `npm run build`. django-brickwork
@@ -23,12 +23,16 @@ removes component outer margins (icvoss/brickwork#317), makes dark treatments to
 (#315), unifies focus rings on the focus tokens (#318), drops `.bw-demo-barchart` (#319) and
 validates closed options inside the templates (#320). The 0.1.19 pin adds the free commerce
 components (`.bw-price`, `.bw-product-card`, `.bw-product-grid`, `.bw-cart-summary`) and the
-media picker and media field (icvoss/brickwork#357).
+media picker and media field (icvoss/brickwork#357). The 0.2.0 pin carries foundation v2
+(icvoss/brickwork#360: 14px comfortable body text, 36px comfortable controls, `--bw-control-radius`,
+a sevenths type scale and a sans display face) and styles the product gallery, choice cards and
+compare components (icvoss/brickwork#359). The 0.2.1 pin keeps the CTA bleed link at the 24px
+target floor (icvoss/brickwork#362).
 
 | Package | Pin | Dist files in the wheel |
 |---|---|---|
-| `@bwui/tokens` | `0.1.19` | `tokens.css`, `tailwind-theme.css`, `tokens.js`, `token-manifest.json` (copied) |
-| `@bwui/css` | `0.1.19` | `brickwork.css` (minified with lightningcss; includes index extras and document a11y from [icvoss/brickwork#11](https://github.com/icvoss/brickwork/issues/11), disclosure exit from 0.1.14, plus density / display-icon work from 0.1.15, forge chrome and `.bw-nav__section-fold` from 0.1.16, flyout disclosure, CSS defects and component options from 0.1.17, margin removal, token-driven dark treatments and one focus-ring spelling from 0.1.18, commerce and media picker from 0.1.19) |
+| `@bwui/tokens` | `0.2.1` | `tokens.css`, `tailwind-theme.css`, `tokens.js`, `token-manifest.json` (copied) |
+| `@bwui/css` | `0.2.1` | `brickwork.css` (minified with lightningcss; includes index extras and document a11y from [icvoss/brickwork#11](https://github.com/icvoss/brickwork/issues/11), disclosure exit from 0.1.14, plus density / display-icon work from 0.1.15, forge chrome and `.bw-nav__section-fold` from 0.1.16, flyout disclosure, CSS defects and component options from 0.1.17, margin removal, token-driven dark treatments and one focus-ring spelling from 0.1.18, commerce and media picker from 0.1.19, foundation v2 and the gallery gap components from 0.2.0) |
 
 Integrity: `src/brickwork/static/brickwork/dist/bwui-pin.json` records the
 installed versions. CI's frontend-build job runs `npm ci` then `npm run build`

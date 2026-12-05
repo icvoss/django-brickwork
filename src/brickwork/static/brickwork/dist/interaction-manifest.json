@@ -62,6 +62,9 @@
     },
     {
       "name": "bwNavFlyout"
+    },
+    {
+      "name": "bwCompare"
     }
   ],
   "events": [
@@ -91,6 +94,9 @@
     },
     {
       "name": "bw:command:select"
+    },
+    {
+      "name": "bw:compare"
     },
     {
       "name": "bw:dismiss"

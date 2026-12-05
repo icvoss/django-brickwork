@@ -751,6 +751,14 @@
   padding: var(--bw-density-stack-gap) var(--bw-space-3);
   z-index: var(--bw-z-drawer);
 }
+/* Bare consumer links in the drawer list (no nav classes) keep the WCAG 2.2
+ * 24px target at the 14px foundation v2 type base, where a text line alone
+ * is shorter than the floor. */
+.bw-drawer__panel :where(li) > a:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+}
 
 /* --- Shared site chrome (ADR-113 / BR-BW-TPL-008) --------------------------
  * Family-neutral header/footer band and measure. Canonical classes are

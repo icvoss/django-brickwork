@@ -2177,8 +2177,12 @@ same shape as .bw-cta--bleed). */
 /* The quiet second action. A plain link rather than a secondary button: the
  * secondary button's border colour is tuned for the page surface and reads as
  * a smudge on the inverse band. Underlined,
-so it is not colour-only. */
+so it is not colour-only. It keeps the 24px target floor on its own: at the
+ * 14px comfortable base one line of text is only 21px tall. */
 .bw-cta-bleed__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--bw-size-touch-target-min);
   color: var(--bw-color-fg-on-inverse);
   text-decoration: underline;
   text-underline-offset: 0.2em;

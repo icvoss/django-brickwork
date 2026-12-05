@@ -877,6 +877,37 @@ _COMPONENT_RENDERS: dict[str, Callable[[], str]] = {
         asset={"name": "Hero", "thumbnail_url": "/m/1.jpg"},
         errors=["Choose an image from this site."],
     ),
+    "_product_gallery (include: images, portrait, cover)": lambda: _include(
+        "brickwork/components/_product_gallery.html",
+        label="Jacket images",
+        images=[{"src": "/m/1.jpg", "alt": "Front", "caption": "Olive"}, {"src": "/m/2.jpg", "alt": "Back"}],
+        aspect="portrait",
+        fit="cover",
+    ),
+    "_choice_cards (include: delivery, two columns, disabled)": lambda: _include(
+        "brickwork/components/_choice_cards.html",
+        label="Delivery",
+        options=[
+            {"value": "std", "title": "Standard", "description": "3 to 5 days", "meta": "£3.95", "checked": True},
+            {"value": "sat", "title": "Saturday", "meta": "£9.00", "disabled": True},
+        ],
+        columns="2",
+    ),
+    "_choice_cards (include: multiple, three columns)": lambda: _include(
+        "brickwork/components/_choice_cards.html",
+        label="Extras",
+        options=[{"value": "wrap", "title": "Gift wrap"}],
+        multiple=True,
+        columns="3",
+    ),
+    "_compare (include: labels, caption)": lambda: _include(
+        "brickwork/components/_compare.html",
+        before_src="/m/a.jpg",
+        before_alt="Before",
+        after_src="/m/b.jpg",
+        after_alt="After",
+        caption="Day and dusk",
+    ),
     "_media_field (bw_media_field: document)": lambda: _tag(
         "brickwork_components",
         '{% bw_media_field label="Brochure" choose_href="/media/pick/" asset=asset %}',

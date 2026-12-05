@@ -1,0 +1,64 @@
+{% load brickwork_components %}
+{% comment %}
+Choice cards (docs/components/choice-cards.md, CHC-001 to CHC-008). A
+labelled group of native radios (or checkboxes) drawn as cards, for a short
+set of options that each need a sentence and often a price: delivery
+options, shipping speed, a plan, a payment method. Consumed through
+{% include %}.
+
+No-JS floor, by construction: every option is a real input.bw-radio (or
+input.bw-checkbox with multiple) inside its card <label>, visible and
+focusable, so the group works and submits with zero JavaScript. Selection is
+never colour alone: the native control shows its checked mark AND the card
+takes a ring-coloured double border and the selected-state wash.
+
+Required context:
+  label: the legend text ("Delivery").
+  options: a list of mappings, each with value (required, submitted), title
+      (required, visible), optionally description (a sentence: "3 to 5
+      working days"), meta (pre-formatted trailing text such as a price
+      "£3.95" or "Free"), checked (bool) and disabled (bool).
+Optional:
+  name: the input name (default "choice").
+  multiple (bool): checkboxes instead of radios.
+  columns ("1" default | "2" | "3"): side-by-side cards from the md breakpoint.
+  id: the id prefix for the inputs (default "bw-choice"). Set it when a page
+      has more than one group.
+  form_id: emitted as form="<id>" on every input.
+  required (bool): marks a single-choice group required.
+  label_hidden (bool): keeps the legend for assistive technology only.
+
+States: unchecked, checked, hover, focus-visible (the control's own ring),
+  disabled.
+Accessibility: a fieldset and legend name the group; each description is
+  wired to its input with aria-describedby; the visible native control
+  carries checked state and focus, so selection is never colour alone.
+Responsive: one column below md; columns 2 or 3 from md.
+
+Closed options (ADR-060 s2): columns is validated through {% bw_options %}.
+{% endcomment %}{% firstof columns '' as columns %}{% bw_options component="brickwork/components/_choice_cards.html" columns=columns %}{% bw_require label=label options=options %}
+{% firstof id "bw-choice" as bw_cc_id %}{% firstof name "choice" as bw_cc_name %}
+<fieldset class="bw-choice-cards{% if columns|stringformat:"s" == "2" %} bw-choice-cards--cols-2{% elif columns|stringformat:"s" == "3" %} bw-choice-cards--cols-3{% endif %}">
+  <legend class="bw-choice-cards__legend{% if label_hidden %} bw-visually-hidden{% endif %}">{{ label }}</legend>
+  <div class="bw-choice-cards__list">
+    {% for option in options %}
+    <label class="bw-choice-card" for="{{ bw_cc_id }}-{{ forloop.counter }}">
+      <input class="{% if multiple %}bw-checkbox bw-checkbox--size-sm{% else %}bw-radio bw-radio--size-sm{% endif %} bw-choice-card__input"
+             type="{% if multiple %}checkbox{% else %}radio{% endif %}"
+             id="{{ bw_cc_id }}-{{ forloop.counter }}"
+             {% bw_attr "name" bw_cc_name %}
+             {% bw_attr "value" option.value %}
+             {% bw_attr "form" form_id %}
+             {% if option.description %}aria-describedby="{{ bw_cc_id }}-{{ forloop.counter }}-desc"{% endif %}
+             {% if option.checked %}checked{% endif %}
+             {% if option.disabled %}disabled{% endif %}
+             {% if required and not multiple %}required{% endif %}>
+      <span class="bw-choice-card__body">
+        <span class="bw-choice-card__title">{{ option.title }}</span>
+        {% if option.description %}<span class="bw-choice-card__description" id="{{ bw_cc_id }}-{{ forloop.counter }}-desc">{{ option.description }}</span>{% endif %}
+      </span>
+      {% if option.meta %}<span class="bw-choice-card__meta">{{ option.meta }}</span>{% endif %}
+    </label>
+    {% endfor %}
+  </div>
+</fieldset>

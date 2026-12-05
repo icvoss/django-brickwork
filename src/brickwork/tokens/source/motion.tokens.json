@@ -3,7 +3,7 @@
     "$description": "Motion durations (DESIGN.md section 8.1). instant is 1ms, not 0, so transitionend still fires; shimmer and spin formalise the two hardcoded loop timings; the toast-* rungs are the CBH-009 auto-dismiss ladder, read by bwToast via getComputedStyle, never a transition timing.",
     "$type": "duration",
     "instant": { "$value": "1ms" },
-    "fast": { "$value": "100ms" },
+    "fast": { "$value": "120ms" },
     "normal": { "$value": "200ms" },
     "moderate": { "$value": "250ms" },
     "slow": { "$value": "400ms" },

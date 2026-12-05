@@ -43,13 +43,25 @@
       "$value": "2"
     }
   },
+  "control": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{size.radius.lg}",
+      "$description": "Foundation v2: the corner of every text-entry and picker control (input, textarea, select, combobox field, date-picker trigger, segmented track). Matches the button radius at 8px so a field and its submit button share one corner; set it once to reshape every control.",
+      "$extensions": {
+        "bw": {
+          "derived": "var(--bw-size-radius-lg)"
+        }
+      }
+    }
+  },
   "button": {
     "radius": {
       "$type": "dimension",
-      "$value": "{size.radius.md}",
+      "$value": "{size.radius.lg}",
       "$extensions": {
         "bw": {
-          "derived": "var(--bw-size-radius-md)"
+          "derived": "var(--bw-size-radius-lg)"
         }
       }
     },
@@ -123,8 +135,8 @@
   "stat-tile": {
     "value-size": {
       "$type": "dimension",
-      "$value": "var(--bw-font-size-2xl)",
-      "$description": "Stat tile numeral size (VIZ-001, AC-BW-075, APP-CRAFT section 4 kpi-value pick); a live var() reference so the font scale cascades, and the size modifiers re-point it per tile. ADR-127 / APP-CRAFT: 2xl (1.5rem at comfortable) is the ladder pick for a compact KPI numeral; size-sm re-points to xl, size-lg to 3xl."
+      "$value": "var(--bw-font-size-3xl)",
+      "$description": "Stat tile numeral size (VIZ-001, AC-BW-075, APP-CRAFT section 4 kpi-value pick); a live var() reference so the font scale cascades, and the size modifiers re-point it per tile. ADR-127 / APP-CRAFT: 3xl (24px at the foundation v2 comfortable base) is the ladder pick for a compact KPI numeral; size-sm re-points to 2xl, size-lg to 4xl."
     },
     "sparkline-height": {
       "$type": "dimension",
@@ -356,15 +368,15 @@
     }
   },
   "font": {
-    "$description": "Typography tokens (semver-public, brand-overridable). Theme-agnostic. A consuming app rebrands its typeface the same token-first way it rebrands colour, by overriding --bw-font-family-* rather than reaching into brickwork's own classes. Body defaults to a neutral system sans; display defaults to a distinct system serif pairing (icvoss/django-brickwork#511) so marketing and page headings read as designed without a webfont, and brands still override either token.",
+    "$description": "Typography tokens (semver-public, brand-overridable). Theme-agnostic. A consuming app rebrands its typeface the same token-first way it rebrands colour, by overriding --bw-font-family-* rather than reaching into brickwork's own classes. Body and display both default to the neutral system sans (foundation v2); brands override either token, and a display override gives headings their own face.",
     "family": {
       "$type": "fontFamily",
       "sans": {
         "$value": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'"
       },
       "display": {
-        "$value": "ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', Times, serif",
-        "$description": "Base-theme display pairing (icvoss/django-brickwork#511). Deliberately not an alias of sans: heading-display / heading-2xl / heading-xl / heading-section consume this family so hierarchy is not size-only. Brands override --bw-font-family-display with their own face (see northline brand-pack example)."
+        "$value": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'",
+        "$description": "Foundation v2: the base theme's display face is the system sans, so app headings and body share one family and hierarchy comes from size, weight and tracking. The system-serif fallback (icvoss/django-brickwork#511) rendered as Times on most machines. heading-display / heading-2xl / heading-xl / heading-section still read this token, so a brand or a marketing site sets a distinct display face here (see the northline brand-pack example)."
       },
       "mono": {
         "$value": "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace"
@@ -414,39 +426,39 @@
     },
     "scale": {
       "$type": "number",
-      "$description": "ADR-127: unitless type multipliers applied to the type base. Type-owned: deliberately not the control multipliers --bw-size-step-* (ADR-125), even though the first six values coincide, so retuning controls cannot resize text. Starting ratios confirmed by the three-density visual check; the shape is fixed.",
+      "$description": "ADR-127: unitless type multipliers applied to the type base. Type-owned: deliberately not the control multipliers --bw-size-step-* (ADR-125), so retuning controls cannot resize text. Foundation v2 ladder: at the 14px comfortable base the steps land on 11, 12, 13, 14, 16, 18, 20, 24, 30, 40 and 60px, so headings keep their old pixel sizes while body and controls drop to app proportions.",
       "2xs": {
-        "$value": 0.6875
+        "$value": 0.785714
       },
       "xs": {
-        "$value": 0.75
+        "$value": 0.857143
       },
       "sm": {
-        "$value": 0.875
+        "$value": 0.928571
       },
       "md": {
         "$value": 1
       },
       "lg": {
-        "$value": 1.125
+        "$value": 1.142857
       },
       "xl": {
-        "$value": 1.25
+        "$value": 1.285714
       },
       "2xl": {
-        "$value": 1.5
+        "$value": 1.428571
       },
       "3xl": {
-        "$value": 2
+        "$value": 1.714286
       },
       "4xl": {
-        "$value": 2.5
+        "$value": 2.142857
       },
       "5xl": {
-        "$value": 3
+        "$value": 2.857143
       },
       "6xl": {
-        "$value": 3.75
+        "$value": 4.285714
       }
     },
     "weight": {

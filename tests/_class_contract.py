@@ -126,8 +126,7 @@ UNSTYLED_BY_DESIGN: set[str] = {
 }
 
 # Classes the brickwork monorepo CSS already styles but the vendored @bwui/css
-# pin does not carry yet. Empty since the pin moved to 0.1.19, which carries the
-# commerce and media picker styles. This is NOT "unstyled by
+# pin does not carry yet. This is NOT "unstyled by
 # design": tests/test_combobox.py::test_pending_pin_classes_expire_once_the_pin_styles_them
 # fails the moment the vendored CSS styles one of them, so an entry here cannot
 # go stale. Add an entry only when a template ships ahead of the pin.
