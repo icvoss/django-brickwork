@@ -2,7 +2,7 @@
   "source": {
     "repo": "icvoss/brickwork",
     "branch": "main",
-    "commit": "71f497d4e89b0a3d1d0f20404f334544310650c2",
+    "commit": "1731b289d4d04db07538bb6ba203a240b1745f68",
     "templates_dir": "django/templates",
     "option_calls_added_in": "7f0a75eca2ec421614c8cf925db9b5d68a544ef8",
     "note": "calls: every (template, axis) validated through {% bw_options component=<own path> %} in that tree. Values: the closed set each template header documents (empty-string members omitted, they mean omitted). Regenerate the pairs with scripts/refresh_craft_home_option_calls.py when vendoring a new icvoss/brickwork release; the values are read from the headers by hand.",

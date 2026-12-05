@@ -126,74 +126,10 @@ UNSTYLED_BY_DESIGN: set[str] = {
 }
 
 # Classes the brickwork monorepo CSS already styles but the vendored @bwui/css
-# pin does not carry yet. Empty since the pin moved to 0.1.4, which carries the
-# Combobox multiple-mode frame and failure row. This is NOT "unstyled by
+# pin does not carry yet. Empty since the pin moved to 0.1.19, which carries the
+# commerce and media picker styles. This is NOT "unstyled by
 # design": tests/test_combobox.py::test_pending_pin_classes_expire_once_the_pin_styles_them
 # fails the moment the vendored CSS styles one of them, so an entry here cannot
 # go stale. Add an entry only when a template ships ahead of the pin.
-PENDING_BWUI_CSS_PIN: set[str] = {
-    # Commerce and media picker: the CSS lands in icvoss/brickwork Unreleased
-    # (docs/components/commerce.md, media-picker.md). Expires when this package
-    # vendors the next @bwui/css pin that carries .bw-price*, .bw-product-*,
-    # .bw-cart-summary* and .bw-media-*.
-    "bw-cart-summary",
-    "bw-cart-summary__actions",
-    "bw-cart-summary__count",
-    "bw-cart-summary__empty",
-    "bw-cart-summary__heading",
-    "bw-cart-summary__line",
-    "bw-cart-summary__line-body",
-    "bw-cart-summary__line-price",
-    "bw-cart-summary__lines",
-    "bw-cart-summary__name",
-    "bw-cart-summary__quantity",
-    "bw-cart-summary__row",
-    "bw-cart-summary__row--total",
-    "bw-cart-summary__thumb",
-    "bw-cart-summary__totals",
-    "bw-media-field__actions",
-    "bw-media-field__empty",
-    "bw-media-field__icon",
-    "bw-media-field__name",
-    "bw-media-field__preview",
-    "bw-media-field__thumb",
-    "bw-media-picker",
-    "bw-media-picker__check",
-    "bw-media-picker__grid",
-    "bw-media-picker__input",
-    "bw-media-picker__legend",
-    "bw-media-picker__media",
-    "bw-media-picker__meta",
-    "bw-media-picker__name",
-    "bw-media-picker__option",
-    "bw-media-picker__thumb",
-    "bw-price",
-    "bw-price--sale",
-    "bw-price--size-lg",
-    "bw-price--size-md",
-    "bw-price--size-sm",
-    "bw-price__amount",
-    "bw-price__compare",
-    "bw-price__note",
-    "bw-product-card",
-    "bw-product-card--featured",
-    "bw-product-card--unavailable",
-    "bw-product-card__actions",
-    "bw-product-card__badge",
-    "bw-product-card__body",
-    "bw-product-card__description",
-    "bw-product-card__form",
-    "bw-product-card__image",
-    "bw-product-card__link",
-    "bw-product-card__media",
-    "bw-product-card__title",
-    "bw-product-grid",
-    "bw-product-grid--cols-2",
-    "bw-product-grid--cols-3",
-    "bw-product-grid--cols-4",
-    "bw-product-grid__empty",
-    "bw-product-grid__heading",
-    "bw-product-grid__item",
-    "bw-product-grid__items",
-}
+PENDING_BWUI_CSS_PIN: set[str] = set()
 UNSTYLED_BY_DESIGN |= PENDING_BWUI_CSS_PIN

@@ -23,6 +23,5 @@
   - `{% bw_media_field %}`: the read-back half placed beside a field's hidden
     input: label, preview, choose/change and clear links (optionally
     htmx-enhanced with `hx_target=`) and the field error list.
-- Templates and CSS are mirrored from icvoss/brickwork. The CSS ships in the
-  wheel with the next `@bwui/css` pin; until then the new classes are listed
-  in the class contract's `PENDING_BWUI_CSS_PIN`.
+- Templates and CSS are mirrored from icvoss/brickwork, and the CSS ships in
+  the wheel through the `@bwui/css` 0.1.19 pin.
