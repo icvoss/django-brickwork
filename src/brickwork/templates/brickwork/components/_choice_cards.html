@@ -43,7 +43,7 @@ Closed options (ADR-060 s2): columns is validated through {% bw_options %}.
   <div class="bw-choice-cards__list">
     {% for option in options %}
     <label class="bw-choice-card" for="{{ bw_cc_id }}-{{ forloop.counter }}">
-      <input class="{% if multiple %}bw-checkbox bw-checkbox--size-md{% else %}bw-radio bw-radio--size-md{% endif %} bw-choice-card__input"
+      <input class="{% if multiple %}bw-checkbox bw-checkbox--size-sm{% else %}bw-radio bw-radio--size-sm{% endif %} bw-choice-card__input"
              type="{% if multiple %}checkbox{% else %}radio{% endif %}"
              id="{{ bw_cc_id }}-{{ forloop.counter }}"
              {% bw_attr "name" bw_cc_name %}
