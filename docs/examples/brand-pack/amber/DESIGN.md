@@ -24,10 +24,10 @@ decorative brand noise.
 | Surface | oklch(0.97 0.012 75) | `--bw-color-surface` |
 | Foreground | oklch(0.28 0.03 55) | `--bw-color-fg` |
 | Border | oklch(0.88 0.02 75) | `--bw-color-border` |
-| Accent | oklch(0.68 0.14 70) | `--bw-color-accent` |
+| Accent | oklch(0.62 0.14 70) | `--bw-color-accent` |
 | Danger | oklch(0.52 0.19 25) | `--bw-color-danger` |
 | Success | oklch(0.55 0.12 150) | `--bw-color-success` |
-| Warning | oklch(0.72 0.13 85) | `--bw-color-warning` |
+| Warning | oklch(0.62 0.13 85) | `--bw-color-warning` |
 | fg-on-accent | oklch(0.22 0.03 55) | `--bw-color-fg-on-accent` (verify >= 4.5:1) |
 
 ### Dark (`[data-theme="dark"]` / compound amber dark)

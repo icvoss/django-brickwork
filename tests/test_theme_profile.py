@@ -37,7 +37,7 @@ _L1_COLOURS = {
     "--bw-color-accent": "oklch(0.42 0.11 330)",
     "--bw-color-danger": "oklch(0.55 0.18 25)",
     "--bw-color-success": "oklch(0.56 0.13 155)",
-    "--bw-color-warning": "oklch(0.70 0.14 75)",
+    "--bw-color-warning": "oklch(0.64 0.14 75)",
     "--bw-color-fg-on-accent": "oklch(1 0 0)",
 }
 
