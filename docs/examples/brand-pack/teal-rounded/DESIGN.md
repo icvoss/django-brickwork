@@ -27,7 +27,7 @@ see L3 without DevTools archaeology.
 | Accent | oklch(0.52 0.11 200) | `--bw-color-accent` |
 | Danger | oklch(0.55 0.18 25) | `--bw-color-danger` |
 | Success | oklch(0.56 0.13 155) | `--bw-color-success` |
-| Warning | oklch(0.70 0.14 75) | `--bw-color-warning` |
+| Warning | oklch(0.64 0.14 75) | `--bw-color-warning` |
 | fg-on-accent | oklch(0.99 0 0) | `--bw-color-fg-on-accent` |
 
 ### Dark

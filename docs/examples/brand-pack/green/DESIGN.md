@@ -27,7 +27,7 @@ noise.
 | Accent | oklch(0.42 0.09 155) | `--bw-color-accent` |
 | Danger | oklch(0.54 0.18 20) | `--bw-color-danger` |
 | Success | oklch(0.52 0.11 160) | `--bw-color-success` |
-| Warning | oklch(0.68 0.12 80) | `--bw-color-warning` |
+| Warning | oklch(0.62 0.12 80) | `--bw-color-warning` |
 | fg-on-accent | oklch(0.98 0.005 120) | `--bw-color-fg-on-accent` (verify >= 4.5:1) |
 
 ### Dark (`[data-theme="dark"]` / compound green dark)
