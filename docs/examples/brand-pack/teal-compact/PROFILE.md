@@ -1,18 +1,18 @@
-# Ashlar profile
+# Teal-compact profile
 
 Level claimed: L4
 Light + dark: yes
 Axes authored:
   - L1 colours + `--bw-color-surface-raised`
   - L2 font families
-  - L3 radius + elevation (same material language as plaster,
+  - L3 radius + elevation (same material language as teal-rounded,
     including `--bw-radius-xl` and `--bw-elevation-4` for overlay chrome)
   - L4 `--bw-space-1` (`0.1875rem`)
   - L4 brand default density: `data-density="compact"` plus tighter
     `--bw-density-*` under that mode
 Kit exceptions: none
 Preview routes: shell, card, form, marketing band with
-  `data-bw-brand="ashlar"` and `data-density="compact"`;
+  `data-bw-brand="teal-compact"` and `data-density="compact"`;
   prefer `{% bw_token_specimen %}` plus live kit surfaces
 Contrast: fg-on-accent light and dark (verify ≥ 4.5:1)
 Deferred: spacious/comfortable brand tuning; page margins stay page-owned;

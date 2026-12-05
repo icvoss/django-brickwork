@@ -1,8 +1,8 @@
 """Render the VISUAL-BAR scorecard surfaces (S1 to S8) for private stills.
 
 Default: package-only CSS (compiled brickwork.css inlined). No showcase or
-kiln brand. Optional brand pack via ``VISUAL_BAR_BRAND`` (``basalt``,
-``ochre``, or ``linen``): after inlining brickwork.css, append that pack's
+site theme. Optional brand pack via ``VISUAL_BAR_BRAND`` (``teal``,
+``amber``, or ``green``): after inlining brickwork.css, append that pack's
 ``tokens.css`` and set ``bw_brand`` so the shell emits ``data-bw-brand``.
 
 Density via ``VISUAL_BAR_DENSITY`` (``comfortable`` default, or ``compact``):
@@ -31,15 +31,15 @@ Run::
     DJANGO_SETTINGS_MODULE=tests.settings PYTHONPATH=src:.:tests \\
       python a11y/generate_visual_bar_fixtures.py
 
-Brand pack (basalt skeleton)::
+Brand pack (teal skeleton)::
 
-    VISUAL_BAR_BRAND=basalt \\
+    VISUAL_BAR_BRAND=teal \\
       DJANGO_SETTINGS_MODULE=tests.settings PYTHONPATH=src:.:tests \\
       python a11y/generate_visual_bar_fixtures.py
 
 F.1 torture subset (brand × density × S1/S3/S5)::
 
-    VISUAL_BAR_BRAND=ochre VISUAL_BAR_DENSITY=compact \\
+    VISUAL_BAR_BRAND=amber VISUAL_BAR_DENSITY=compact \\
       VISUAL_BAR_SURFACES=s1,s3,s5 \\
       DJANGO_SETTINGS_MODULE=tests.settings PYTHONPATH=src:.:tests \\
       python a11y/generate_visual_bar_fixtures.py
@@ -74,9 +74,9 @@ KNOWN_DENSITIES = frozenset({"comfortable", "compact"})
 
 # Supported brand packs for the second scorecard leg. Empty env = package-only.
 KNOWN_BRANDS: dict[str, Path] = {
-    "basalt": ROOT / "docs/examples/brand-pack/basalt/tokens.css",
-    "ochre": ROOT / "docs/examples/brand-pack/ochre/tokens.css",
-    "linen": ROOT / "docs/examples/brand-pack/linen/tokens.css",
+    "teal": ROOT / "docs/examples/brand-pack/teal/tokens.css",
+    "amber": ROOT / "docs/examples/brand-pack/amber/tokens.css",
+    "green": ROOT / "docs/examples/brand-pack/green/tokens.css",
 }
 
 # Frozen map from docs/VISUAL-BAR.md section 3. Keys are scorecard surface IDs.
@@ -237,7 +237,7 @@ def main() -> None:
     if brand:
         css_note = (
             f"package brickwork.css inlined, then docs/examples/brand-pack/{brand}/tokens.css; "
-            f'data-bw-brand="{brand}" on html root (no showcase/kiln)'
+            f'data-bw-brand="{brand}" on html root (no showcase/site theme)'
         )
     else:
         css_note = "package-only (brickwork.css inlined; no showcase brand)"

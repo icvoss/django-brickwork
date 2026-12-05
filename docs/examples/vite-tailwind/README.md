@@ -37,7 +37,7 @@ That replaces AgentPM-style hand copies from site-packages. See
 @import "../src/brickwork-theme.css";
 
 /* Optional: your L1 to L4 brand delta (after projection). */
-/* @import "../brands/basalt/tokens.css"; */
+/* @import "../brands/teal/tokens.css"; */
 ```
 
 ## `package.json` (devDependencies excerpt)

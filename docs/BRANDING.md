@@ -16,7 +16,7 @@ is the portable pack unit.
 
 **In a hurry?** [QUICKSTART.md](QUICKSTART.md#one-sitting-install-to-a-branded-page)
 is the install-to-branded-page path: it points at the ~16-token L1 starter in
-[examples/brand-pack/basalt/tokens.css](examples/brand-pack/basalt/tokens.css).
+[examples/brand-pack/teal/tokens.css](examples/brand-pack/teal/tokens.css).
 Read on here for the rules behind it.
 
 ## The mechanism: override tokens, don't touch classes
@@ -839,8 +839,8 @@ can load as one artefact), use the consumer **brand-pack contract** in
 preview path. Every numeric claim must cite a `--bw-*` override or be marked
 deferred to base-theme: a reviewer rejects parallel spacing, elevation, or
 type scales. The package ships one fictional skeleton
-([examples/brand-pack/basalt/](examples/brand-pack/basalt/)); kiln and
-demo identities stay out of django-brickwork. Present the live specimen with
+([examples/brand-pack/teal/](examples/brand-pack/teal/));
+the brickworkui.com site theme and demo identities stay out of django-brickwork. Present the live specimen with
 `{% bw_token_specimen %}` (THM-016, icvoss/django-brickwork#268): load-bearing
 token names, cascade swatches, light/dark panes, and contrast-pair chips.
 Wrap any live component render in `{% include "brickwork/components/_preview_frame.html" %}`

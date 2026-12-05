@@ -139,7 +139,7 @@ bar and a one-line borrow idea.
 | Brandability | The same composition still holds after a seven-token brand override |
 
 **Out of scope for this scorecard:** axe CI green alone, inventory counts,
-kiln or demo identity preference, whether every `INTERFACE-SYSTEM.md`
+site-theme or demo identity preference, whether every `INTERFACE-SYSTEM.md`
 archetype exists.
 
 ---
@@ -174,19 +174,19 @@ this section when one exists.
 [audits/2026-09-12-visual-bar-scorecard-phase3.md](audits/2026-09-12-visual-bar-scorecard-phase3.md)
 (Phase 3 craft),
 [audits/2026-09-12-visual-bar-brand-northline.md](audits/2026-09-12-visual-bar-brand-northline.md)
-(Phase 4.3 Brandability under the basalt pack, then named northline).
+(Phase 4.3 Brandability under the teal pack, then named northline).
 
 **Package-default proof gallery (Phase 4.2):** `npm run visual-bar:fixtures`
 then `npm run visual-bar:capture` **is** the package-default proof gallery for
 S1 to S8. It uses package-only CSS (compiled `brickwork.css` inlined). It does
-**not** apply showcase, kiln, or any product identity. Private stills land
+**not** apply showcase, site theme, or any product identity. Private stills land
 under [audits/_stills/](audits/_stills/) (gitignored PNGs; README only
 committed). Not a CI gate.
 
 **Brand pack second leg (Phase 4.3 / Beat F.1):** npm scripts
 `visual-bar:fixtures:<brand>` then `visual-bar:capture:<brand>` reuse the same
 S1 to S8 map with the fictional skeletons under
-`docs/examples/brand-pack/` (`basalt`, `ochre`, `linen`). Stills land
+`docs/examples/brand-pack/` (`teal`, `amber`, `green`). Stills land
 under `_stills/<date>-<brand>/`. Density: set `VISUAL_BAR_DENSITY=compact`
 (default `comfortable`) on both fixtures and capture; fixture dirs and
 default stills folders append `-compact` when non-default. Surface subset:

@@ -9,7 +9,7 @@ agent) authors when a brand needs measured identity prose bound to an exact
 override delta.
 
 A brand pack is **consumer-owned**. The package owns this empty contract and
-ships one fictional skeleton to copy. It does not ship kiln, demo-restaurant,
+ships one fictional skeleton to copy. It does not ship the brickworkui.com site theme, demo-restaurant,
 demo-saas, or any other product identity (OSS-APPS package-worthiness Q4;
 ADR-054 brand themes as consumer deltas).
 
@@ -119,7 +119,7 @@ Also reject packs that:
   as `--accent` / `--bg` used as the brand contract alongside or instead of
   `--bw-*`)
 - restyle `.bw-*` classes or ship a `components.html` kit as brand content
-- place kiln, demo, or other product identity into django-brickwork itself
+- place the site theme, demo, or other product identity into django-brickwork itself
 
 Colour hex or oklch values that appear in `DESIGN.md` tables must match the
 override fragment for the same role, or be labelled non-authoritative working
@@ -136,7 +136,7 @@ This contract deliberately excludes:
 | A second token schema | brickwork already owns `--bw-*` names, derivation, and the load-bearing manifest (DESIGN.md, ADR-054). |
 | A `components.html` / component-manifest kit in the pack | Component chrome is substrate-owned; brands override tokens, never fork templates. |
 | Trademark-inspired catalogue content | Same reasoning as the Tailwind Plus reference-only ruling: look and idea only; clean-room on `--bw-*`. |
-| Kiln, demo-restaurant, demo-saas, or other product identity in this package | OSS-APPS Q4; filled packs live on the consuming site (for example brickworkui.com) after this contract exists. |
+| The brickworkui.com site theme, demo-restaurant, demo-saas, or other product identity in this package | OSS-APPS Q4; filled packs live on the consuming site (for example brickworkui.com) after this contract exists. |
 | open-design daemon / craft / manifest runtime fields | Optional discovery tooling is a later consumer choice, not part of this contract. |
 | Releasing brand content from this package | The package ships the contract and one fictional skeleton only. |
 
@@ -169,29 +169,29 @@ Do not treat static open-design-style preview HTML as a second component kit.
 
 ## Worked skeleton
 
-Copy [examples/brand-pack/basalt/](examples/brand-pack/basalt/) into the
-consuming project and rename the slug. Basalt is a **fictional** B2B
+Copy [examples/brand-pack/teal/](examples/brand-pack/teal/) into the
+consuming project and rename the slug. Teal is a **fictional** B2B
 console brand written only to demonstrate the contract. It is not a product
-identity and must not be treated as kiln or as a recommended look.
+identity and must not be treated as the brickworkui.com theme or as a recommended look.
 
 The primary skeleton includes:
 
-- `PROFILE.md` declaring claimed level (basalt is L2: colours + fonts)
+- `PROFILE.md` declaring claimed level (teal is L2: colours + fonts)
 - `DESIGN.md` with all nine H2 jobs, several sections deliberately deferred
 - `tokens.css` with a small light and dark override delta
 - `preview/README.md` pointing at the interim preview expectation and #268
 
 Optional torture skeletons (fictional; not recommended product looks):
 
-- [examples/brand-pack/plaster/](examples/brand-pack/plaster/): **L3** soft radius, raised surface, heavier elevation
-- [examples/brand-pack/ashlar/](examples/brand-pack/ashlar/): **L4** same material plus tighter `--bw-space-1` and compact density
+- [examples/brand-pack/teal-rounded/](examples/brand-pack/teal-rounded/): **L3** soft radius, raised surface, heavier elevation
+- [examples/brand-pack/teal-compact/](examples/brand-pack/teal-compact/): **L4** same material plus tighter `--bw-space-1` and compact density
 
-`ochre/` and `linen/` are additional L2 voice examples; each ships
+`amber/` and `green/` are additional L2 voice examples; each ships
 `PROFILE.md` with the same contract shape.
 
 **Visual-bar Brandability leg:** the private scorecard harness can render
-S1 to S8 under the basalt skeleton via `npm run visual-bar:fixtures:basalt` and
-`npm run visual-bar:capture:basalt` (see [VISUAL-BAR.md](VISUAL-BAR.md)
+S1 to S8 under the teal skeleton via `npm run visual-bar:fixtures:teal` and
+`npm run visual-bar:capture:teal` (see [VISUAL-BAR.md](VISUAL-BAR.md)
 section 5 and [audits/_stills/README.md](audits/_stills/README.md)). That
 proves the composition holds after the seven-token override; it is not a
 beauty certification and does not ship product identity from this package.

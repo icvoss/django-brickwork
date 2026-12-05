@@ -1,4 +1,4 @@
-"""Phase E: L3 kit chrome reads theme tokens; plaster moves them.
+"""Phase E: L3 kit chrome reads theme tokens; teal-rounded moves them.
 
 Source-wiring half of #600. Computed-style half lives in
 a11y/theme_l3_chrome.spec.mjs (Playwright probe on a white canvas).
@@ -11,7 +11,7 @@ from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parent.parent
 _COMPONENTS = (_ROOT / "frontend" / "src" / "components.css").read_text(encoding="utf-8")
-_PACK = (_ROOT / "docs" / "examples" / "brand-pack" / "plaster" / "tokens.css").read_text(encoding="utf-8")
+_PACK = (_ROOT / "docs" / "examples" / "brand-pack" / "teal-rounded" / "tokens.css").read_text(encoding="utf-8")
 _DEFAULTS = (_ROOT / "src" / "brickwork" / "static" / "brickwork" / "dist" / "tokens.css").read_text(encoding="utf-8")
 
 
@@ -87,7 +87,7 @@ def test_modal_chrome_reads_surface_radius_and_elevation_tokens() -> None:
     assert "var(--bw-elevation-4)" in open_panel[0]
 
 
-def test_plaster_differs_from_defaults_on_gate_axes() -> None:
+def test_teal_rounded_differs_from_defaults_on_gate_axes() -> None:
     """Torture pack must actually change the axes card/modal/button read."""
     for name in (
         "--bw-radius-md",
@@ -100,7 +100,7 @@ def test_plaster_differs_from_defaults_on_gate_axes() -> None:
     ):
         pack_val = _decl_value(_PACK, name)
         default_val = _decl_value(_DEFAULTS, name)
-        assert pack_val, f"plaster missing {name}"
+        assert pack_val, f"teal-rounded missing {name}"
         assert default_val, f"defaults missing {name}"
         assert pack_val != default_val, f"{name} torture value equals package default"
 
