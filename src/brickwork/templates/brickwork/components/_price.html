@@ -1,0 +1,37 @@
+{% load i18n brickwork_components %}
+{% comment %}
+Price (docs/components/commerce.md, COM-001 to COM-004). A product or line
+price, with an optional was-price for a sale and an optional note such as
+"inc. VAT" or "/ month". Consumed through {% bw_price %} or {% include %}.
+
+Amounts are display strings the host has already formatted: currency,
+locale, rounding and tax are the host's business, never Brickwork's. Pass
+"£24.00", not 24.
+
+Accessibility: a strikethrough is not announced by screen readers, so on a
+sale the current amount is preceded by visually hidden "Sale price" text and
+the struck amount by "Original price". The sale state is never carried by
+colour or the line-through alone.
+
+Required context:
+  amount: the current price, pre-formatted.
+Optional:
+  compare_at: the original price when on sale, pre-formatted. Adds
+      bw-price--sale.
+  note: a short qualifier after the price ("inc. VAT", "/ month", "From").
+  size ("sm" | "md" default | "lg"): emitted as bw-price--size-<step>.
+
+States: regular, sale (compare_at set).
+Responsive: an inline flex row that wraps; no breakpoint switch.
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): size is validated here through {% bw_options %},
+so an {% include %} or an {% extends %} that reaches this template without its tag raises
+TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
+A consumer that renders this template registers these vocabularies in its validator when it
+vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+{% endcomment %}{% firstof size '' as size %}{% bw_options component="brickwork/components/_price.html" size=size %}{% bw_require amount=amount %}
+<span class="bw-price{% if compare_at %} bw-price--sale{% endif %} bw-price--size-{% firstof size 'md' %}">
+  {% if compare_at %}<span class="bw-visually-hidden">{% translate "Sale price" %} </span>{% endif %}<span class="bw-price__amount">{{ amount }}</span>
+  {% if compare_at %}<s class="bw-price__compare"><span class="bw-visually-hidden">{% translate "Original price" %} </span>{{ compare_at }}</s>{% endif %}
+  {% if note %}<span class="bw-price__note">{{ note }}</span>{% endif %}
+</span>

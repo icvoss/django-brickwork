@@ -95,6 +95,18 @@ _COMPOSED: dict[str, int] = {
     "forms/_form.html|class|layout": 1,
     "forms/_form.html|style|grid_columns": 1,
     "components/_command.html|x-data|id|escapejs|action|escapejs|name|escapejs": 1,
+    # Commerce and media picker (icvoss/brickwork commerce.md, media-picker.md):
+    # each id is a component-owned prefix composed with a fixed suffix or the
+    # loop counter, never a consumer string placed raw.
+    "components/_cart_summary.html|aria-labelledby|bw_cart_summary_id": 1,
+    "components/_cart_summary.html|id|bw_cart_summary_id": 1,
+    "components/_media_field.html|aria-describedby|bw_media_field_id|bw_media_field_id": 1,
+    "components/_media_field.html|aria-labelledby|bw_media_field_id": 1,
+    "components/_media_field.html|id|bw_media_field_id": 3,
+    "components/_media_picker.html|for|bw_media_picker_id|forloop.counter": 1,
+    "components/_media_picker.html|id|bw_media_picker_id|forloop.counter": 1,
+    "components/_product_grid.html|aria-labelledby|bw_product_grid_id": 1,
+    "components/_product_grid.html|id|bw_product_grid_id": 1,
     "nav/_flyout.html|id|panel.key": 1,
     "nav/_flyout.html|x-show|panel.key|escapejs": 1,
     "nav/_nav_rail.html|aria-controls|item.key": 1,
@@ -218,6 +230,8 @@ _KNOWN_EXEMPT: dict[str, int] = {
     "nav/_nav.html|href|item.href|default:'#'": 1,
     "nav/_nav_header.html|href|item.href|default:'#'": 1,
     "nav/_flyout.html|aria-label|panel.label|default:panel.key": 1,
+    "components/_cart_summary.html|id|bw_cart_summary_id": 1,
+    "components/_product_grid.html|id|bw_product_grid_id": 1,
     "nav/_flyout.html|data-bw-flyout-panel|panel.key": 1,
     "nav/_flyout.html|href|link.href": 1,
     "nav/_nav_rail.html|data-bw-nav-menu-trigger|item.key": 1,

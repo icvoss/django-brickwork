@@ -34,13 +34,19 @@ from brickwork.appearance import (
     BUTTON_TYPES,
     BUTTON_VARIANTS,
     CHART_DATA_TABLE_MODES,
+    EMPTY_STATE_VARIANTS,
     GAUGE_SIZES,
     GAUGE_THRESHOLD_TOKENS,
+    HEADING_LEVELS,
     PLACEMENTS,
+    PRICE_SIZES,
+    PRODUCT_CARD_LAYOUTS,
+    PRODUCT_GRID_COLUMNS,
     SKELETON_VARIANTS,
     SPARKLINE_TONES,
     validate_options,
 )
+from brickwork.icons.registry import has_icon
 
 register = template.Library()
 
@@ -724,6 +730,514 @@ def bw_notifications(
         "label": label,
         "empty_message": empty_message,
         "open": bool(opened),
+    }
+
+
+# --- Commerce: price, product card, product grid, cart summary ---------------
+#
+# The template half lives in icvoss/brickwork (docs/components/commerce.md).
+# Amounts are display strings the host formats: currency, locale, tax and
+# rounding are never Brickwork's, so a bare number is a render error rather
+# than a silently currency-less "24". Checkout progress is not a tag here:
+# it is the Stepper (``_stepper.html`` with ``mode="progress"``).
+
+_AMOUNT_TYPES_REJECTED = int | float | Decimal
+
+
+def _display_amount(value: object, *, tag: str, name: str) -> str:
+    """A pre-formatted amount, or ``""`` when omitted. Rejects bare numbers."""
+    if value is None or value == "":
+        return ""
+    if isinstance(value, bool | _AMOUNT_TYPES_REJECTED):
+        raise TemplateSyntaxError(
+            f"{tag} {name}= must be a pre-formatted display string such as '£24.00', got the number {value!r}. "
+            "Format currency and locale in the view (Brickwork never guesses a currency)."
+        )
+    return str(value)
+
+
+def _heading_level(value: object, *, tag: str, default: str) -> str:
+    level = default if value in (None, "") else str(value)
+    if level not in HEADING_LEVELS:
+        raise TemplateSyntaxError(f"{tag} heading_level must be one of {sorted(HEADING_LEVELS)}, got {value!r}")
+    return level
+
+
+def _closed(value: object, allowed: frozenset[str], *, tag: str, name: str) -> str:
+    text = str(value)
+    if text not in allowed:
+        raise TemplateSyntaxError(f"{tag} {name} must be one of {sorted(allowed)}, got {value!r}")
+    return text
+
+
+def _required_text(value: object, *, tag: str, name: str) -> str:
+    text = "" if value is None else str(value).strip()
+    if not text:
+        raise TemplateSyntaxError(f"{tag} requires a non-empty {name}=.")
+    return text
+
+
+_PRODUCT_KEYS = frozenset(
+    {
+        "title",
+        "href",
+        "image_url",
+        "image_alt",
+        "description",
+        "price",
+        "compare_at_price",
+        "price_note",
+        "badge",
+        "badge_variant",
+        "unavailable",
+        "unavailable_label",
+        "cart_action",
+        "cart_fields",
+        "cart_label",
+    }
+)
+
+
+def _shape_product(
+    *,
+    tag: str,
+    title: object,
+    href: object,
+    image_url: object = "",
+    image_alt: object = "",
+    description: object = "",
+    price: object = "",
+    compare_at_price: object = "",
+    price_note: object = "",
+    badge: object = "",
+    badge_variant: object = "",
+    unavailable: object = False,
+    unavailable_label: object = "",
+    cart_action: object = "",
+    cart_fields: object = None,
+    cart_label: object = "",
+) -> dict:
+    shaped_title = normalise_accessible_name(title)
+    if not shaped_title:
+        raise TemplateSyntaxError(f"{tag} requires a non-empty title (the product name, which names the card).")
+    shaped_href = _required_text(href, tag=tag, name="href (the product page URL)")
+    amount = _display_amount(price, tag=tag, name="price")
+    compare_at = _display_amount(compare_at_price, tag=tag, name="compare_at_price")
+    if compare_at and not amount:
+        raise TemplateSyntaxError(f"{tag} compare_at_price= needs price= (the current price it is compared with).")
+    variant = _closed(badge_variant or "neutral", BADGE_VARIANTS, tag=tag, name="badge_variant")
+    if cart_fields in (None, ""):
+        fields: dict[str, str] = {}
+    elif isinstance(cart_fields, Mapping):
+        fields = {str(k): "" if v is None else str(v) for k, v in cart_fields.items()}
+        if any(not k for k in fields):
+            raise TemplateSyntaxError(f"{tag} cart_fields= names must be non-empty.")
+    else:
+        raise TemplateSyntaxError(f"{tag} cart_fields= must be a mapping of hidden input names to values.")
+    if fields and not cart_action:
+        raise TemplateSyntaxError(f"{tag} cart_fields= needs cart_action= (the add-to-cart POST URL).")
+    return {
+        "title": shaped_title,
+        "href": shaped_href,
+        "image_url": str(image_url or ""),
+        "image_alt": str(image_alt or ""),
+        "description": description or "",
+        "price": amount,
+        "compare_at_price": compare_at,
+        "price_note": price_note or "",
+        "badge": badge or "",
+        "badge_variant": variant,
+        "unavailable": bool(unavailable),
+        "unavailable_label": unavailable_label or "",
+        "cart_action": str(cart_action or ""),
+        "cart_fields": fields,
+        "cart_label": cart_label or "",
+    }
+
+
+@register.inclusion_tag("brickwork/components/_price.html")
+def bw_price(amount: object, *, compare_at: object = "", note: str = "", size: str = "md") -> dict:
+    """A product or line price (icvoss/brickwork commerce.md COM-001).
+
+    ``amount`` and ``compare_at`` are pre-formatted display strings
+    (``"£24.00"``); a bare number raises, because Brickwork never guesses a
+    currency. ``compare_at`` is the original price on a sale: it renders
+    struck through, with visually hidden "Sale price" / "Original price"
+    text so the sale is announced, not only drawn. ``note`` is a short
+    qualifier ("inc. VAT", "/ month"). ``size`` is ``sm``, ``md`` or ``lg``.
+    """
+    shaped_amount = _display_amount(amount, tag="bw_price", name="amount")
+    if not shaped_amount:
+        raise TemplateSyntaxError("bw_price requires a non-empty amount= (the pre-formatted current price).")
+    shaped_compare = _display_amount(compare_at, tag="bw_price", name="compare_at")
+    _closed(size, PRICE_SIZES, tag="bw_price", name="size")
+    return {"amount": shaped_amount, "compare_at": shaped_compare, "note": note, "size": size}
+
+
+@register.inclusion_tag("brickwork/components/_product_card.html", takes_context=True)
+def bw_product_card(
+    context: template.Context,
+    title: object,
+    href: object,
+    *,
+    image_url: str = "",
+    image_alt: str = "",
+    description: str = "",
+    price: object = "",
+    compare_at_price: object = "",
+    price_note: str = "",
+    badge: str = "",
+    badge_variant: str = "neutral",
+    layout: str = "stacked",
+    heading_level: object = "3",
+    unavailable: bool = False,
+    unavailable_label: str = "",
+    cart_action: str = "",
+    cart_fields: object = None,
+    cart_label: str = "",
+) -> dict:
+    """One product in a grid or a featured slot (commerce.md COM-010).
+
+    The title links to ``href`` and that link is stretched over the card.
+    ``cart_action`` (the host's add-to-cart POST URL) with ``cart_fields`` (a
+    mapping of hidden inputs, such as the product id and quantity) renders a
+    real POST form; the page's ``csrf_token`` is forwarded from the calling
+    context. ``unavailable`` disables that button and labels it "Sold out"
+    (or ``unavailable_label``). ``layout`` is ``stacked`` or ``featured``;
+    ``heading_level`` is 2, 3 or 4. Amounts are pre-formatted strings.
+    """
+    product = _shape_product(
+        tag="bw_product_card",
+        title=title,
+        href=href,
+        image_url=image_url,
+        image_alt=image_alt,
+        description=description,
+        price=price,
+        compare_at_price=compare_at_price,
+        price_note=price_note,
+        badge=badge,
+        badge_variant=badge_variant,
+        unavailable=unavailable,
+        unavailable_label=unavailable_label,
+        cart_action=cart_action,
+        cart_fields=cart_fields,
+        cart_label=cart_label,
+    )
+    product["layout"] = _closed(layout, PRODUCT_CARD_LAYOUTS, tag="bw_product_card", name="layout")
+    product["heading_level"] = _heading_level(heading_level, tag="bw_product_card", default="3")
+    product["csrf_token"] = context.get("csrf_token")
+    return product
+
+
+@register.inclusion_tag("brickwork/components/_product_grid.html", takes_context=True)
+def bw_product_grid(
+    context: template.Context,
+    products: object,
+    *,
+    heading: str = "",
+    label: str = "",
+    heading_level: object = "2",
+    columns: object = "auto",
+    empty_message: str = "",
+    id: str = "",
+) -> dict:
+    """A list of product cards that fills the row (commerce.md COM-020).
+
+    ``products`` is a list of mappings with the ``bw_product_card`` keys
+    (``title`` and ``href`` required). Each is validated as the card tag
+    validates it, and an unknown key raises so a misspelt ``image`` cannot
+    silently drop a picture. ``heading`` gives the grid a visible heading
+    (``heading_level`` 2, 3 or 4; cards take the next level down); without
+    one, ``label`` names it. ``columns`` is ``auto`` (fill with 14rem tracks)
+    or 2, 3 or 4. An empty list renders ``empty_message``.
+    """
+    if products is None or products == "":
+        products = ()
+    if not isinstance(products, list | tuple):
+        raise TemplateSyntaxError("bw_product_grid products= must be a list or tuple of product mappings.")
+    shaped = []
+    for raw in products:
+        if not isinstance(raw, Mapping):
+            raise TemplateSyntaxError(f"bw_product_grid products must be mappings, got {raw!r}")
+        unknown = set(raw) - _PRODUCT_KEYS
+        if unknown:
+            raise TemplateSyntaxError(
+                f"bw_product_grid product has unknown keys {sorted(unknown)}; known keys: {sorted(_PRODUCT_KEYS)}."
+            )
+        if "title" not in raw or "href" not in raw:
+            raise TemplateSyntaxError(f'bw_product_grid products require "title" and "href", got {dict(raw)!r}')
+        shaped.append(_shape_product(tag="bw_product_grid", **raw))
+    return {
+        "products": shaped,
+        "heading": heading,
+        "label": label,
+        "heading_level": _heading_level(heading_level, tag="bw_product_grid", default="2"),
+        "columns": _closed(columns, PRODUCT_GRID_COLUMNS, tag="bw_product_grid", name="columns"),
+        "empty_message": empty_message,
+        "id": id,
+        "csrf_token": context.get("csrf_token"),
+    }
+
+
+def _shape_cart_line(raw: object) -> dict:
+    if not isinstance(raw, Mapping):
+        raise TemplateSyntaxError(f"bw_cart_summary lines must be mappings, got {raw!r}")
+    name = normalise_accessible_name(raw.get("name", ""))
+    if not name:
+        raise TemplateSyntaxError(f'bw_cart_summary lines require a non-empty "name", got {dict(raw)!r}')
+    price = _display_amount(raw.get("price", ""), tag="bw_cart_summary", name="line price")
+    if not price:
+        raise TemplateSyntaxError(f'bw_cart_summary lines require a "price" (the line total), got {dict(raw)!r}')
+    quantity = raw.get("quantity", "")
+    if quantity not in ("", None) and (isinstance(quantity, bool) or not str(quantity).strip().isdigit()):
+        raise TemplateSyntaxError(f"bw_cart_summary line quantity must be a whole number, got {quantity!r}")
+    return {
+        "name": name,
+        "price": price,
+        "quantity": "" if quantity in ("", None) else int(str(quantity).strip()),
+        "href": str(raw.get("href", "") or ""),
+        "image_url": str(raw.get("image_url", "") or ""),
+    }
+
+
+@register.inclusion_tag("brickwork/components/_cart_summary.html")
+def bw_cart_summary(
+    lines: object = (),
+    *,
+    count: object = None,
+    subtotal: object = "",
+    adjustments: object = (),
+    total: object = "",
+    heading: str = "",
+    heading_level: object = "2",
+    checkout_href: str = "",
+    checkout_label: str = "",
+    cart_href: str = "",
+    cart_label: str = "",
+    empty_message: str = "",
+    id: str = "",
+) -> dict:
+    """A mini cart: lines, totals and the way on (commerce.md COM-030).
+
+    ``lines`` is a list of ``{name, price}`` mappings (``quantity``, ``href``
+    and ``image_url`` optional). ``count`` is the item count shown in the
+    heading and defaults to the number of lines. ``subtotal``, each
+    ``adjustments`` row's ``value`` (``{label, value}``: shipping, tax, a
+    discount) and ``total`` are pre-formatted strings. ``checkout_href`` and
+    ``cart_href`` render the two actions. Read-only: quantity editing is the
+    cart page's own form.
+    """
+    if lines is None or lines == "":
+        lines = ()
+    if not isinstance(lines, list | tuple):
+        raise TemplateSyntaxError("bw_cart_summary lines= must be a list or tuple of line mappings.")
+    shaped_lines = [_shape_cart_line(raw) for raw in lines]
+    if count in (None, ""):
+        shaped_count = len(shaped_lines)
+    elif isinstance(count, bool) or not str(count).strip().isdigit():
+        raise TemplateSyntaxError(f"bw_cart_summary count= must be a whole number, got {count!r}")
+    else:
+        shaped_count = int(str(count).strip())
+    if adjustments is None or adjustments == "":
+        adjustments = ()
+    if not isinstance(adjustments, list | tuple):
+        raise TemplateSyntaxError("bw_cart_summary adjustments= must be a list or tuple of {label, value} mappings.")
+    shaped_adjustments = []
+    for row in adjustments:
+        if not isinstance(row, Mapping) or not row.get("label") or row.get("value") in (None, ""):
+            raise TemplateSyntaxError(f"bw_cart_summary adjustments rows need a label and a value, got {row!r}")
+        shaped_adjustments.append(
+            {
+                "label": row["label"],
+                "value": _display_amount(row["value"], tag="bw_cart_summary", name="adjustment value"),
+            }
+        )
+    return {
+        "lines": shaped_lines,
+        "count": shaped_count,
+        "subtotal": _display_amount(subtotal, tag="bw_cart_summary", name="subtotal"),
+        "adjustments": shaped_adjustments,
+        "total": _display_amount(total, tag="bw_cart_summary", name="total"),
+        "heading": heading,
+        "heading_level": _heading_level(heading_level, tag="bw_cart_summary", default="2"),
+        "checkout_href": checkout_href,
+        "checkout_label": checkout_label,
+        "cart_href": cart_href,
+        "cart_label": cart_label,
+        "empty_message": empty_message,
+        "id": id,
+    }
+
+
+# --- Media picker and media field (icvoss/brickwork media-picker.md) --------
+
+
+def _media_icon(raw: Mapping, *, tag: str) -> str:
+    icon = str(raw.get("icon", "") or "")
+    if icon and not has_icon(icon):
+        raise TemplateSyntaxError(f"{tag} asset icon {icon!r} is not a registered Brickwork icon.")
+    return icon
+
+
+def _selected_values(selected: object, *, multiple: bool) -> set[str]:
+    if selected is None or selected == "":
+        return set()
+    if isinstance(selected, list | tuple | set | frozenset):
+        if not multiple and len(selected) > 1:
+            raise TemplateSyntaxError(
+                "bw_media_picker selected= holds several values but multiple=False; pass one value, or multiple=True."
+            )
+        return {str(value) for value in selected}
+    return {str(selected)}
+
+
+@register.inclusion_tag("brickwork/components/_media_picker.html")
+def bw_media_picker(
+    assets: object,
+    *,
+    label: str,
+    name: str = "asset_id",
+    selected: object = None,
+    multiple: bool = False,
+    form_id: str = "",
+    label_hidden: bool = False,
+    required: bool = False,
+    id: str = "bw-media-picker",
+    empty_variant: str = "no_data",
+    empty_heading: str = "",
+    empty_body: str = "",
+) -> dict:
+    """A grid of assets to choose from (media-picker.md MPK-001).
+
+    ``assets`` is a list of ``{value, name}`` mappings (``thumbnail_url``,
+    ``alt``, ``meta``, ``icon`` and ``disabled`` optional). ``label`` names
+    the group (a ``<legend>``) and is required. Each asset is a native radio
+    (or checkbox with ``multiple=True``) named ``name``; ``selected`` is the
+    current value (or values) and checks the matching options. ``form_id``
+    ties the inputs to a form elsewhere on the page. An empty ``assets``
+    renders the empty state: ``empty_variant="no_results"`` for a search that
+    matched nothing. The library, search, upload and pagination are the
+    host's.
+    """
+    legend = normalise_accessible_name(label)
+    if not legend:
+        raise TemplateSyntaxError("bw_media_picker requires a non-empty label= (the group's legend).")
+    if not str(name or "").strip():
+        raise TemplateSyntaxError("bw_media_picker requires a non-empty name= for the submitted value.")
+    if not str(id or "").strip():
+        raise TemplateSyntaxError("bw_media_picker requires a non-empty id= (the input id prefix).")
+    _closed(empty_variant, EMPTY_STATE_VARIANTS, tag="bw_media_picker", name="empty_variant")
+    if assets is None or assets == "":
+        assets = ()
+    if not isinstance(assets, list | tuple):
+        raise TemplateSyntaxError("bw_media_picker assets= must be a list or tuple of asset mappings.")
+    chosen = _selected_values(selected, multiple=bool(multiple))
+    shaped = []
+    seen: set[str] = set()
+    for raw in assets:
+        if not isinstance(raw, Mapping):
+            raise TemplateSyntaxError(f"bw_media_picker assets must be mappings, got {raw!r}")
+        value = "" if raw.get("value") is None else str(raw.get("value")).strip()
+        asset_name = normalise_accessible_name(raw.get("name", ""))
+        if not value or not asset_name:
+            raise TemplateSyntaxError(
+                f'bw_media_picker assets require a non-empty "value" and "name", got {dict(raw)!r}'
+            )
+        if value in seen:
+            raise TemplateSyntaxError(f"bw_media_picker asset values must be unique; {value!r} appears twice.")
+        seen.add(value)
+        shaped.append(
+            {
+                "value": value,
+                "name": asset_name,
+                "thumbnail_url": str(raw.get("thumbnail_url", "") or ""),
+                "alt": raw.get("alt", "") or "",
+                "meta": raw.get("meta", "") or "",
+                "icon": _media_icon(raw, tag="bw_media_picker"),
+                "checked": value in chosen,
+                "disabled": bool(raw.get("disabled", False)),
+            }
+        )
+    return {
+        "assets": shaped,
+        "label": legend,
+        "name": name,
+        "multiple": bool(multiple),
+        "form_id": form_id,
+        "label_hidden": bool(label_hidden),
+        "required": bool(required),
+        "id": id,
+        "empty_variant": empty_variant,
+        "empty_heading": empty_heading,
+        "empty_body": empty_body,
+    }
+
+
+@register.inclusion_tag("brickwork/components/_media_field.html")
+def bw_media_field(
+    *,
+    label: str,
+    choose_href: str,
+    id: str = "bw-media-field",
+    asset: object = None,
+    clear_href: str = "",
+    hx_target: str = "",
+    help_text: str = "",
+    required: bool = False,
+    errors: object = (),
+    choose_label: str = "",
+    change_label: str = "",
+    clear_label: str = "",
+    empty_label: str = "",
+) -> dict:
+    """The read-back half of a media picker round trip (MPK-020).
+
+    Place beside the field's own hidden input. Shows ``label``, a preview of
+    ``asset`` (``{name}`` with optional ``thumbnail_url``, ``alt``, ``icon``)
+    and real links: choose or change (``choose_href``, the picker's URL) and
+    clear (``clear_href``). ``hx_target`` makes the choose link open the
+    picker in that htmx target. ``errors`` is a list of strings, for example
+    ``form.hero_image.errors``, so a rejected selection is visible.
+    """
+    field_label = normalise_accessible_name(label)
+    if not field_label:
+        raise TemplateSyntaxError("bw_media_field requires a non-empty label=.")
+    if not str(choose_href or "").strip():
+        raise TemplateSyntaxError("bw_media_field requires choose_href= (the media picker URL).")
+    if not str(id or "").strip():
+        raise TemplateSyntaxError("bw_media_field requires a non-empty id= (the host's hidden input id).")
+    shaped_asset = None
+    if asset not in (None, ""):
+        if not isinstance(asset, Mapping):
+            raise TemplateSyntaxError(f"bw_media_field asset= must be a mapping with a name, got {asset!r}")
+        asset_name = normalise_accessible_name(asset.get("name", ""))
+        if not asset_name:
+            raise TemplateSyntaxError(f'bw_media_field asset= requires a non-empty "name", got {dict(asset)!r}')
+        shaped_asset = {
+            "name": asset_name,
+            "thumbnail_url": str(asset.get("thumbnail_url", "") or ""),
+            "alt": asset.get("alt", "") or "",
+            "icon": _media_icon(asset, tag="bw_media_field"),
+        }
+    if errors is None or errors == "":
+        errors = ()
+    if isinstance(errors, str) or not isinstance(errors, Iterable):
+        raise TemplateSyntaxError("bw_media_field errors= must be a list of error strings.")
+    return {
+        "label": field_label,
+        "choose_href": choose_href,
+        "id": id,
+        "asset": shaped_asset,
+        "clear_href": clear_href,
+        "hx_target": hx_target,
+        "help_text": help_text,
+        "required": bool(required),
+        "errors": list(errors),
+        "choose_label": choose_label,
+        "change_label": change_label,
+        "clear_label": clear_label,
+        "empty_label": empty_label,
     }
 
 
