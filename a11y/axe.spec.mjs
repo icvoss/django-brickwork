@@ -536,6 +536,9 @@ const TAP_TARGET_EXEMPT_SELECTORS = [
   // same clip technique as the dropzone input): the target is its wrapping
   // .bw-media-picker__option label, a card at least 10rem wide.
   ".bw-media-picker__input",
+  // The product gallery's radio is clipped the same way; its target is the
+  // thumbnail label (at least 4.5rem). The compare range covers the whole frame.
+  ".bw-product-gallery__input",
   "button:not([class])",
   "input:not([class])",
   "a:not([class])",
