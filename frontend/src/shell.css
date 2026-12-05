@@ -100,9 +100,11 @@
    * touching nav link / active overlays (border only, no fill change). */
   border-inline-end: var(--bw-size-border-hairline) solid
     color-mix(in oklab, var(--bw-color-fg) 14%, var(--bw-color-surface));
-  /* space-2 at the top puts the first nav row on the topbar's centreline. */
-  padding-block: var(--bw-space-2) var(--bw-density-stack-gap);
-  padding-inline: var(--bw-space-3);
+  /* The header owns the top band (topbar height, below), so the brand row
+   * shares the topbar's centreline; rows sit on an 8px inline inset so the
+   * row icons, the brand mark and the section labels share one edge. */
+  padding-block: 0 var(--bw-space-2);
+  padding-inline: var(--bw-space-2);
   inline-size: var(--bw-density-sidebar-width);
   transition: inline-size var(--bw-duration-normal) var(--bw-ease-standard);
 }
@@ -166,8 +168,17 @@
   display: flex;
   align-items: center;
   gap: var(--bw-space-2);
+  /* Exactly the topbar band, so the brand row and the topbar read as one
+   * strip across the shell (the misaligned brand row was the loudest shell
+   * defect before the navigation raise). */
+  min-block-size: var(--bw-density-topbar-height);
   padding-inline: var(--bw-space-2);
-  padding-block-end: var(--bw-density-stack-gap);
+  margin-block-end: var(--bw-space-2);
+  font-weight: var(--bw-font-weight-semibold);
+}
+.bw-sidebar__header :where(a) {
+  color: inherit;
+  text-decoration: none;
 }
 
 /* The brand wrappers (app.html) give the collapsed rail a stable element to
@@ -231,8 +242,25 @@
 }
 
 .bw-sidebar__footer {
-  padding-block-start: var(--bw-density-stack-gap);
+  padding-block-start: var(--bw-space-2);
   border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+/* An account menu in the sidebar footer is the full-width user row of the
+ * shadcn/Linear sidebar: it fills the column and opens upwards. */
+.bw-sidebar__footer .bw-account-menu {
+  display: block;
+}
+.bw-sidebar__footer .bw-account-menu__trigger {
+  display: flex;
+  inline-size: 100%;
+}
+.bw-sidebar__footer .bw-account-menu__caret {
+  margin-inline-start: auto;
+}
+.bw-sidebar__footer .bw-account-menu__panel {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--bw-space-1));
+  inset-inline: 0;
 }
 
 .bw-app__main {
@@ -257,11 +285,9 @@
   padding-inline: var(--bw-density-page-gutter-inline);
   min-block-size: var(--bw-density-topbar-height);
   background: var(--bw-color-surface);
+  /* A hairline alone (navigation raise 2026-12): app chrome is flat; the
+   * edge separates it from the workspace without a floating shadow. */
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
-  /* Light elev-1 + soft ambient so sticky chrome reads on a white canvas. */
-  box-shadow:
-    var(--bw-elevation-1),
-    var(--bw-elevation-ambient-1);
   position: var(--bw-component-topbar-position);
   inset-block-start: 0;
   z-index: var(--bw-z-sticky);
@@ -274,7 +300,7 @@
 .bw-topbar__search {
   flex: 1 1 18rem;
   min-inline-size: 0;
-  max-inline-size: 42rem;
+  max-inline-size: 28rem;
 }
 
 /* The account cluster is the widest fixed-content item on the row (icon +
@@ -700,8 +726,15 @@
   transition: var(--bw-transition-colors);
 }
 .bw-breadcrumbs__link:hover {
-  color: var(--bw-color-accent);
-  text-decoration: underline;
+  color: var(--bw-color-fg);
+}
+
+/* Chrome icons follow their control's ink (the wave-e glyph tile sets a
+ * muted colour on every .bw-icon): topbar, drawer, sidebar header,
+ * pagination, tabs and menu triggers. */
+:where(.bw-drawer__trigger, .bw-sidebar__header, .bw-sidebar__toggle, .bw-topbar,
+  .bw-pagination__link, .bw-tabs__tab, .bw-site-header) svg.bw-icon {
+  color: inherit;
 }
 
 @media (pointer: coarse) {
@@ -728,6 +761,7 @@
   justify-content: center;
   padding: var(--bw-space-2);
   border-radius: var(--bw-radius-md);
+  color: var(--bw-color-fg);
   min-block-size: var(--bw-size-touch-target-min);
   min-inline-size: var(--bw-size-touch-target-min);
   cursor: pointer;
@@ -745,19 +779,36 @@
   inset-block-start: var(--bw-density-topbar-height); /* sits flush under the topbar */
   inset-inline-start: 0;
   inline-size: var(--bw-component-drawer-width);
+  max-inline-size: 100vw;
+  max-block-size: calc(100dvh - var(--bw-density-topbar-height));
+  overflow-y: auto;
   background: var(--bw-color-surface-raised);
   border-inline-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
   box-shadow: var(--bw-elevation-4);
-  padding: var(--bw-density-stack-gap) var(--bw-space-3);
+  padding: var(--bw-space-2);
   z-index: var(--bw-z-drawer);
+}
+/* Bare consumer lists in the drawer get the nav list reset, so a plain
+ * <ul> of links never renders as a bulleted document list. */
+.bw-drawer__panel :where(ul, ol):not([class]) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 /* Bare consumer links in the drawer list (no nav classes) keep the WCAG 2.2
  * 24px target at the 14px foundation v2 type base, where a text line alone
  * is shorter than the floor. */
 .bw-drawer__panel :where(li) > a:not([class]) {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-block-size: 1.5rem;
+  min-block-size: var(--bw-size-touch-target-min);
+  padding-inline: var(--bw-space-2);
+  border-radius: var(--bw-radius-md);
+  color: var(--bw-color-fg);
+  text-decoration: none;
+}
+.bw-drawer__panel :where(li) > a:not([class]):hover {
+  background-color: var(--bw-state-hover-overlay);
 }
 
 /* --- Shared site chrome (ADR-113 / BR-BW-TPL-008) --------------------------
@@ -772,9 +823,6 @@
 .bw-site-header {
   background: var(--bw-color-surface);
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
-  box-shadow:
-    var(--bw-elevation-1),
-    var(--bw-elevation-ambient-1);
   position: sticky;
   inset-block-start: 0;
   z-index: var(--bw-z-sticky);
@@ -837,7 +885,7 @@
   transition: var(--bw-transition-colors);
 }
 
-.bw-site-header__nav :where(a:hover):not(.bw-btn) {
+.bw-site-header__nav :where(a:hover, a[aria-current="page"]):not(.bw-btn) {
   color: var(--bw-color-fg);
 }
 

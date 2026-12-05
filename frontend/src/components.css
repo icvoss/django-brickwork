@@ -2699,7 +2699,9 @@ input.bw-toggle:disabled::before {
   display: inline-flex;
   align-items: center;
   gap: var(--bw-space-2);
-  min-block-size: var(--bw-size-touch-target-min);
+  /* Control height on a fine pointer (the touch tier is below), so the
+   * trigger lines up with the buttons and search beside it. */
+  min-block-size: var(--bw-size-control-height-md);
   padding: var(--bw-space-1) var(--bw-space-2);
   border-radius: var(--bw-radius-md);
   cursor: pointer;
@@ -2715,6 +2717,20 @@ input.bw-toggle:disabled::before {
 }
 .bw-account-menu__trigger-label {
   font-size: var(--bw-text-body-sm-size); /* chrome rhythm: matches nav + crumbs */
+  font-weight: var(--bw-font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bw-account-menu__trigger > .bw-icon:first-child {
+  inline-size: var(--bw-size-control-icon-md);
+  block-size: var(--bw-size-control-icon-md);
+  color: var(--bw-color-icon-muted);
+}
+@media (pointer: coarse) {
+  .bw-account-menu__trigger {
+    min-block-size: var(--bw-size-touch-target-min);
+  }
 }
 .bw-account-menu__caret {
   color: var(--bw-color-fg-muted);
@@ -2729,7 +2745,8 @@ input.bw-toggle:disabled::before {
   min-inline-size: var(--bw-component-menu-min-width);
   padding: var(--bw-space-1);
   background: var(--bw-color-surface-raised);
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-fg) 12%, var(--bw-color-surface-raised));
   border-radius: var(--bw-radius-lg); /* card radius family */
   /* Ring treatment (0.7.0 craft): the card family's light-theme top-light
    * (documented at .bw-card); the highlight is a per-theme token, zero in dark. */
@@ -2772,8 +2789,13 @@ input.bw-toggle:disabled::before {
   display: flex;
   align-items: center;
   gap: var(--bw-space-2);
-  padding: var(--bw-space-2) var(--bw-space-3);
-  border-radius: var(--bw-radius-md);
+  /* The menu row (navigation raise 2026-12): 32px at comfortable, an 8px
+   * inline inset, and a radius concentric with the panel's (radius-lg minus
+   * the space-1 panel padding). Shared with dropdown, context menu and the
+   * command palette so every menu in the kit has one row. */
+  min-block-size: var(--bw-size-control-height-sm);
+  padding: var(--bw-space-1) var(--bw-space-2);
+  border-radius: var(--bw-radius-sm);
   color: var(--bw-color-fg);
   text-decoration: none;
   white-space: nowrap;
@@ -2811,6 +2833,13 @@ button.bw-account-menu__item {
 }
 .bw-account-menu__item-icon {
   color: var(--bw-color-icon-muted);
+}
+.bw-account-menu__item > .bw-account-menu__item-icon {
+  inline-size: var(--bw-size-control-icon-md);
+  block-size: var(--bw-size-control-icon-md);
+}
+.bw-account-menu__item--danger .bw-account-menu__item-icon {
+  color: inherit;
 }
 .bw-account-menu__item:hover .bw-account-menu__item-icon {
   color: inherit;
@@ -3030,17 +3059,32 @@ button.bw-account-menu__item {
   align-items: center;
   gap: var(--bw-space-2);
 }
+/* Prev/next are square secondary-weight controls at the control height
+ * (36px at comfortable, 44px on a coarse pointer below), matching the
+ * buttons they usually sit beside under a table. */
 .bw-pagination__link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--bw-size-touch-target-min);
-  min-inline-size: var(--bw-size-touch-target-min);
+  min-block-size: var(--bw-size-control-height-md);
+  min-inline-size: var(--bw-size-control-height-md);
   padding: var(--bw-space-1);
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
-  border-radius: var(--bw-radius-md);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
+  border-radius: var(--bw-control-radius);
+  background: var(--bw-color-surface);
+  box-shadow: var(--bw-elevation-1);
   color: var(--bw-color-fg);
   transition: var(--bw-transition-colors);
+}
+.bw-pagination__link > .bw-icon {
+  inline-size: var(--bw-size-control-icon-md);
+  block-size: var(--bw-size-control-icon-md);
+}
+@media (pointer: coarse) {
+  .bw-pagination__link {
+    min-block-size: var(--bw-size-touch-target-min);
+    min-inline-size: var(--bw-size-touch-target-min);
+  }
 }
 .bw-pagination__link:not(.bw-pagination__link--disabled):hover {
   background-color: var(--bw-state-hover-overlay);
@@ -3050,16 +3094,18 @@ button.bw-account-menu__item {
   transition-duration: var(--bw-duration-instant);
 }
 .bw-pagination__link--disabled {
-  background: var(--bw-color-action-disabled-bg);
+  background: transparent;
+  box-shadow: none;
   color: var(--bw-color-action-disabled-text);
   border-color: var(--bw-color-action-disabled-border);
   cursor: not-allowed;
 }
 .bw-pagination__status {
+  padding-inline: var(--bw-space-1);
   color: var(--bw-color-fg-muted);
-  font-size: var(--bw-text-caption-size);
-  font-weight: var(--bw-text-caption-weight);
-  line-height: var(--bw-text-caption-line-height);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- Skeleton (loading, STA-004) ------------------------------------------- */
@@ -4864,8 +4910,10 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   display: flex;
   align-items: center;
   gap: var(--bw-space-2);
-  padding: var(--bw-space-2) var(--bw-space-3);
-  border-radius: var(--bw-radius-md);
+  /* The kit menu row: see .bw-account-menu__item. */
+  min-block-size: var(--bw-size-control-height-sm);
+  padding: var(--bw-space-1) var(--bw-space-2);
+  border-radius: var(--bw-radius-sm);
   color: var(--bw-color-fg);
   text-decoration: none;
   white-space: nowrap;
@@ -4882,6 +4930,13 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 .bw-dropdown__item-icon {
   color: var(--bw-color-icon-muted);
+}
+.bw-dropdown__item > .bw-dropdown__item-icon {
+  inline-size: var(--bw-size-control-icon-md);
+  block-size: var(--bw-size-control-icon-md);
+}
+.bw-dropdown__item--danger .bw-dropdown__item-icon {
+  color: inherit;
 }
 .bw-dropdown__item:hover .bw-dropdown__item-icon {
   color: inherit;
@@ -4924,7 +4979,9 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-tabs__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--bw-space-1);
+  /* Underline tabs sit tight to their labels with wide gaps between them
+   * (the GitHub/Vercel rail), so the marker hugs the word it marks. */
+  gap: var(--bw-space-5);
   /* The hairline rail the active marker sits on (underline style). */
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
 }
@@ -4937,9 +4994,12 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   display: inline-flex;
   align-items: center;
   gap: var(--bw-space-2);
-  min-block-size: var(--bw-size-touch-target-min);
-  padding-block: var(--bw-density-row-padding-block);
-  padding-inline: var(--bw-space-3);
+  /* Control height on a fine pointer (36px at comfortable), the 44px touch
+   * tier on a coarse one (below): a 44px desktop tab strip read as a
+   * toolbar of buttons, not a tab rail. */
+  min-block-size: var(--bw-size-control-height-md);
+  padding-block: calc(var(--bw-density-row-padding-block) / 2);
+  padding-inline: var(--bw-space-1);
   background: transparent;
   border: 0;
   /* The marker slot: transparent at rest so rows never shift on selection;
@@ -4959,6 +5019,14 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 .bw-tabs__tab:hover {
   color: var(--bw-color-fg);
+}
+.bw-tabs__tab:focus-visible {
+  border-radius: var(--bw-radius-sm);
+}
+@media (pointer: coarse) {
+  .bw-tabs__tab {
+    min-block-size: var(--bw-size-touch-target-min);
+  }
 }
 .bw-tabs__tab:active {
   transition-duration: var(--bw-duration-instant);
@@ -4980,11 +5048,11 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   flex-shrink: 0;
   min-inline-size: var(--bw-space-5);
   padding-block: var(--bw-space-0-5);
-  padding-inline: var(--bw-space-1);
+  padding-inline: var(--bw-space-1-5);
   border-radius: var(--bw-radius-full);
-  background: var(--bw-color-surface-sunken);
+  /* A borderless count pill (navigation raise 2026-12). */
+  background: color-mix(in oklab, var(--bw-color-fg) 8%, var(--bw-color-surface));
   color: var(--bw-color-fg);
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   font-size: var(--bw-text-caption-size);
   font-weight: var(--bw-font-weight-medium);
   font-variant-numeric: tabular-nums;
@@ -5002,19 +5070,30 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
  * class). The underline treatment is the base .bw-tabs__tab marker, so this
  * rule states that relationship rather than inventing a second look. */
 .bw-tabs--underline .bw-tabs__list {
-  gap: var(--bw-space-1);
+  gap: var(--bw-space-5);
 }
 
+/* Pill style (navigation raise 2026-12): the shadcn tab list. A sunken
+ * track holds the tabs; the selected tab is a raised surface chip with ink
+ * text and elevation-1, so selection reads as "this one is on top" rather
+ * than as an accent badge. */
 .bw-tabs--pill .bw-tabs__list {
+  display: inline-flex;
+  gap: var(--bw-space-0-5);
+  padding: var(--bw-space-0-5);
   border-block-end: 0;
+  border-radius: var(--bw-radius-lg);
+  background: color-mix(in oklab, var(--bw-color-fg) 6%, var(--bw-color-surface));
 }
 .bw-tabs--pill .bw-tabs__tab {
-  border-block-end: 0;
+  min-block-size: calc(var(--bw-size-control-height-md) - 2 * var(--bw-space-0-5));
+  padding-inline: var(--bw-space-3);
+  border: var(--bw-size-border-hairline) solid transparent;
   margin-block-end: 0;
-  border-radius: var(--bw-radius-full);
+  border-radius: var(--bw-radius-md);
 }
 .bw-tabs--pill .bw-tabs__tab:hover {
-  background-color: var(--bw-state-hover-overlay);
+  background-color: transparent;
 }
 .bw-tabs--pill .bw-tabs__tab:active {
   background-color: var(--bw-state-active-overlay);
@@ -5022,12 +5101,10 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 .bw-tabs--pill .bw-tabs__tab:is(.bw-tabs__tab--active, [data-bw-active], [aria-selected="true"]),
 .bw-tabs--pill .bw-tabs__tab:is(.bw-tabs__tab--active, [data-bw-active], [aria-selected="true"]):hover {
-  background-color: var(--bw-color-accent-subtle);
+  background-color: var(--bw-color-surface-raised);
   color: var(--bw-component-nav-item-active-text);
-  border: var(--bw-size-border-hairline) solid var(--bw-color-accent);
-}
-.bw-tabs--pill .bw-tabs__tab:is(.bw-tabs__tab--active, [data-bw-active], [aria-selected="true"]):hover {
-  background-image: linear-gradient(var(--bw-state-hover-overlay), var(--bw-state-hover-overlay));
+  border-color: color-mix(in oklab, var(--bw-color-fg) 10%, var(--bw-color-surface-raised));
+  box-shadow: var(--bw-elevation-1);
 }
 /* Panel spacing: the stack gap between the tablist and the panel. */
 .bw-tabs__panel {
@@ -6444,6 +6521,13 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-stepper__step--current .bw-stepper__marker {
   border-color: var(--bw-color-accent);
   color: var(--bw-color-accent);
+}
+/* The complete-step check follows the marker ink (fg-on-accent); the wave-e
+ * glyph tile otherwise paints it muted, invisible on the accent disc. */
+.bw-stepper__marker > svg.bw-icon {
+  inline-size: var(--bw-size-control-icon-sm);
+  block-size: var(--bw-size-control-icon-sm);
+  color: inherit;
 }
 .bw-stepper__label {
   font-size: var(--bw-text-label-size);
@@ -8094,23 +8178,11 @@ a.bw-chip[aria-disabled="true"] {
 
 .bw-token-specimen__heading {
   margin: 0;
-  font-family: var(--bw-text-heading-md-family);
-  font-size: var(--bw-text-heading-md-size);
-  font-weight: var(--bw-text-heading-md-weight);
-  line-height: var(--bw-text-heading-md-line-height);
+  font-family: var(--bw-font-family-sans);
+  font-size: var(--bw-font-size-2xl);
+  font-weight: var(--bw-font-weight-semibold);
   color: var(--bw-color-fg);
-}
-.bw-token-specimen__heading--lg {
-  font-family: var(--bw-text-heading-lg-family);
-  font-size: var(--bw-text-heading-lg-size);
-  font-weight: var(--bw-text-heading-lg-weight);
-  line-height: var(--bw-text-heading-lg-line-height);
-}
-.bw-token-specimen__heading--sm {
-  font-family: var(--bw-text-heading-sm-family);
-  font-size: var(--bw-text-heading-sm-size);
-  font-weight: var(--bw-text-heading-sm-weight);
-  line-height: var(--bw-text-heading-sm-line-height);
+  line-height: var(--bw-font-line-height-snug);
 }
 
 .bw-token-specimen__panes {

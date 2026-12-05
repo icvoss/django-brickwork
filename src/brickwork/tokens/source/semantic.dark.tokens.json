@@ -396,18 +396,20 @@
       }
     },
     "nav-item-active-bg": {
-      "$value": "oklch(0.212 0.05 254.62)",
+      "$value": "oklch(0.255 0.005 265)",
+      "$description": "Navigation raise (2026-12): a neutral ink wash, not an accent tint, so the selected nav row reads as quiet chrome (the shadcn/Linear convention) and the accent stays reserved for actions. A brand that wants a tinted row repoints this token at var(--bw-color-accent-subtle).",
       "$extensions": {
         "bw": {
-          "derived": "var(--bw-color-accent-subtle)"
+          "derived": "color-mix(in oklab, var(--bw-color-fg) 10%, var(--bw-color-surface))"
         }
       }
     },
     "nav-item-active-text": {
-      "$value": "oklch(0.927 0.041 254.62)",
+      "$value": "oklch(0.93 0.002 265)",
+      "$description": "Navigation raise (2026-12): selected nav and tab labels are ink, not accent; selection is carried by the neutral wash, the weight and the tab marker.",
       "$extensions": {
         "bw": {
-          "derived": "color-mix(in oklab, var(--bw-color-accent) 25%, white)"
+          "derived": "var(--bw-color-fg)"
         }
       }
     },
