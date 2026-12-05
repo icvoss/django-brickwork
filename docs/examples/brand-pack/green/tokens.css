@@ -5,8 +5,13 @@
  * Editorial / cool paper; forest ink accent. Not a product identity.
  */
 
+/* Light values also apply to a light region nested inside a dark one, and
+ * dark values to a dark region nested inside a brand subtree, so a
+ * [data-theme] section keeps the brand in either direction. */
 :root,
-[data-bw-brand="green"] {
+[data-theme="light"],
+[data-bw-brand="green"],
+[data-bw-brand="green"] [data-theme="light"] {
   --bw-color-surface: oklch(0.978 0.006 120);
   --bw-color-fg: oklch(0.25 0.025 150);
   --bw-color-border: oklch(0.89 0.012 140);
@@ -22,7 +27,8 @@
 }
 
 [data-theme="dark"],
-[data-bw-brand="green"][data-theme="dark"] {
+[data-bw-brand="green"][data-theme="dark"],
+[data-bw-brand="green"] [data-theme="dark"] {
   --bw-color-surface: oklch(0.22 0.02 150);
   --bw-color-fg: oklch(0.93 0.012 120);
   --bw-color-border: oklch(0.35 0.02 150);
