@@ -151,7 +151,7 @@
       }
     },
     "accent": {
-      "$value": "{primitive.blue.600}",
+      "$value": "oklch(0.55 0.19 264)",
       "$extensions": {
         "bw": {
           "loadBearing": true
@@ -159,7 +159,7 @@
       }
     },
     "accent-hover": {
-      "$value": "oklch(0.486 0.218 262.88)",
+      "$value": "oklch(0.49 0.169 264)",
       "$extensions": {
         "bw": {
           "derived": "color-mix(in oklab, var(--bw-color-accent) 89%, black)"
@@ -167,7 +167,7 @@
       }
     },
     "accent-subtle": {
-      "$value": "oklch(0.968 0.017 262.88)",
+      "$value": "oklch(0.968 0.013 264)",
       "$description": "Literal, not the blue.50 alias: the achromatic light surface is hue-powerless in the mix, so the resolved hue stays the accent's 262, not the ramp's 254.",
       "$extensions": {
         "bw": {
@@ -176,7 +176,7 @@
       }
     },
     "accent-wash": {
-      "$value": "oklch(0.546 0.245 262.88 / 0.08)",
+      "$value": "oklch(0.55 0.19 264 / 0.08)",
       "$description": "Translucent accent wash for a highlighted table column (comparison and pricing). Authored per theme: the wash is stronger on dark so it still reads.",
       "$extensions": {
         "bw": {
@@ -189,7 +189,7 @@
       "$description": "Mix target for the darker edge on filled buttons (accent and danger at 80% toward this colour). Theme-variant so a theme can retune or flatten the edge."
     },
     "danger": {
-      "$value": "{primitive.red.600}",
+      "$value": "oklch(0.555 0.205 27)",
       "$extensions": {
         "bw": {
           "loadBearing": true
@@ -197,7 +197,7 @@
       }
     },
     "danger-subtle": {
-      "$value": "oklch(0.97 0.017 27.33)",
+      "$value": "oklch(0.969 0.014 27)",
       "$description": "Literal, not the red.50 alias: the achromatic surface is hue-powerless, so the resolved hue stays the danger base's 27, not the ramp's 18.",
       "$extensions": {
         "bw": {
@@ -206,7 +206,7 @@
       }
     },
     "danger-border": {
-      "$value": "oklch(0.873 0.074 27.33)",
+      "$value": "oklch(0.866 0.062 27)",
       "$description": "Tinted badge/alert border for the danger intent.",
       "$extensions": {
         "bw": {
@@ -215,7 +215,7 @@
       }
     },
     "danger-strong": {
-      "$value": "oklch(0.508 0.216 27.32)",
+      "$value": "oklch(0.488 0.18 27)",
       "$extensions": {
         "bw": {
           "derived": "color-mix(in oklab, var(--bw-color-danger) 88%, black)"
@@ -223,7 +223,7 @@
       }
     },
     "danger-fg": {
-      "$value": "oklch(0.529 0.213 27.12)",
+      "$value": "oklch(0.51 0.178 26.75)",
       "$description": "brickwork#289: text on danger-subtle (and on plain surface: .bw-field__error, .bw-account-menu__item--danger). Was a fixed mix toward literal black, independent of --bw-color-surface; danger-subtle mixes toward surface, so a brand darkening surface closed the gap and dropped contrast below AA with no warning. brickwork#289 review round 2: mixing toward var(--bw-color-fg) traded that failure for an equivalent one under an --bw-color-fg override (fg is itself a documented, brand-authored token, BRANDING.md's load-bearing seven), so the mix now targets var(--bw-color-status-fg-ink), a dedicated token defaulting to the same gray.900 ink but never moved by an ordinary --bw-color-fg override. This keeps the SAME numeric floor as the var(--bw-color-fg) attempt (status-fg-ink defaults to that attempt's resolution) while closing the fg-override hole: verified >= 4.5:1 against both danger-subtle and plain surface for --bw-color-surface overridden anywhere down to L 0.94 (conservative; the measured worst-family crossing is L 0.9390), independent of any --bw-color-fg value. Not the red.700 alias: mixing toward status-fg-ink resolves a fractionally different hue than a pure-black mix. Robustness is one-directional: this pairing is NOT protected against overriding --bw-color-danger itself to an extreme lightness, which is out of scope for #289 (that failure mode is the fg-on-accent class, docs/BRANDING.md).",
       "$extensions": {
         "bw": {
@@ -413,8 +413,8 @@
       }
     },
     "focus-ring": {
-      "$value": "oklch(0.519 0.233 262.88)",
-      "$description": "brickwork#134: derived from accent, not a flat literal. A hardcoded amber broke brand-agnosticism: every white-label tenant would get an amber ring regardless of their brand accent, contradicting the overridable-manifest contract (this token was previously `derived: var(--bw-color-accent)`, which failed WCAG 1.4.11 at only 2.53:1 against surface). The fix keeps the accent's hue and mixes it toward black to force a contrast-safe lightness: 95% accent, 5% black, in oklab (never oklch, which rotates hue toward 0 on a tint mix). A tenant's `--bw-color-accent` still flows through as the ring's hue. Resolved literal for the default blue.600 accent, not an alias: clears 3:1 against every surface the ring is painted on (the global :focus-visible rule and the marketing hero/CTA bands) at surface/surface-raised 5.73:1 and surface-inverse (gray.900) 3.13:1.",
+      "$value": "oklch(0.522 0.18 264)",
+      "$description": "brickwork#134: derived from accent, not a flat literal. A hardcoded amber broke brand-agnosticism: every white-label tenant would get an amber ring regardless of their brand accent, contradicting the overridable-manifest contract (this token was previously `derived: var(--bw-color-accent)`, which failed WCAG 1.4.11 at only 2.53:1 against surface). The fix keeps the accent's hue and mixes it toward black to force a contrast-safe lightness: 95% accent, 5% black, in oklab (never oklch, which rotates hue toward 0 on a tint mix). A tenant's `--bw-color-accent` still flows through as the ring's hue. Resolved literal for the default accent (oklch 0.55 0.19 264, the calmer quality-pass blue), not an alias: clears 3:1 against every surface the ring is painted on (the global :focus-visible rule and the marketing hero/CTA bands), about 5.6:1 at surface/surface-raised and 3.1:1 at surface-inverse (zinc.900).",
       "$extensions": {
         "bw": {
           "derived": "color-mix(in oklab, var(--bw-color-accent) 95%, black)"
@@ -440,7 +440,7 @@
       }
     },
     "nav-item-active-border": {
-      "$value": "{primitive.blue.600}",
+      "$value": "oklch(0.55 0.19 264)",
       "$extensions": {
         "bw": {
           "derived": "var(--bw-color-accent)"
@@ -498,7 +498,7 @@
       }
     },
     "surface-marketing-tint": {
-      "$value": "oklch(0.964 0.02 262.88)",
+      "$value": "oklch(0.964 0.015 264)",
       "$description": "1.2.0 marketing token (BR-BW-MKT marketing tokens): a subtle tinted section background for marketing bands (_cta.html and any tinted section), derived from the accent/surface pair so a brand recolours it for free. Mixed at a low percentage (8%, one step past accent-subtle's 7%) so text placed on it clears WCAG AA in both themes (BR-BW-MKT-002's both-themes axe gate). Resolved literal (hue rotates toward the achromatic surface's own hue under oklab interpolation, unlike accent-subtle which mixes toward an achromatic-in-oklch literal), not an alias.",
       "$extensions": {
         "bw": {
@@ -507,7 +507,7 @@
       }
     },
     "stage-wash": {
-      "$value": "oklch(0.546 0.245 262.88 / 0.08)",
+      "$value": "oklch(0.55 0.19 264 / 0.08)",
       "$description": "4.2.0 soft-stage wash (BR-BW-MKT-007 / #570): accent at 8% over transparent, the same low percentage as surface-marketing-tint so text on the band clears WCAG AA (BR-BW-MKT-002). Mixed toward transparent rather than toward surface: the wash is a decorative layer behind the copy, not a background fill, so alpha carries the whole effect.",
       "$extensions": {
         "bw": {
@@ -670,7 +670,7 @@
       "$value": "oklch(0 0 0 / 0.08)"
     },
     "selected-bg": {
-      "$value": "oklch(0.968 0.017 262.88)",
+      "$value": "oklch(0.968 0.013 264)",
       "$description": "Follows accent-subtle's resolved literal (hue 262, not the blue.50 ramp's 254).",
       "$extensions": {
         "bw": {

@@ -306,7 +306,9 @@
   /* transparent hairline so intent variants (tinted borders) keep the same
      geometry as the neutral badge */
   border: var(--bw-size-border-hairline) solid transparent;
-  border-radius: var(--bw-radius-full);
+  /* Quality pass 2: status badges are 6px rounded rectangles; pills stay
+   * for chips and counts. */
+  border-radius: var(--bw-radius-md);
   font-size: var(--bw-text-caption-size);
   font-weight: var(--bw-font-weight-medium);
   line-height: var(--bw-text-caption-line-height);
@@ -344,25 +346,29 @@
 .bw-badge--success {
   background: var(--bw-color-success-subtle);
   color: var(--bw-color-success-fg);
-  border-color: var(--bw-color-success-border);
+  /* Quality pass 2: soft fill only; a tinted outline made badges busy. */
+  border-color: transparent;
 }
 
 .bw-badge--warning {
   background: var(--bw-color-warning-subtle);
   color: var(--bw-color-warning-fg);
-  border-color: var(--bw-color-warning-border);
+  /* Quality pass 2: soft fill only; a tinted outline made badges busy. */
+  border-color: transparent;
 }
 
 .bw-badge--danger {
   background: var(--bw-color-danger-subtle);
   color: var(--bw-color-danger-fg);
-  border-color: var(--bw-color-danger-border);
+  /* Quality pass 2: soft fill only; a tinted outline made badges busy. */
+  border-color: transparent;
 }
 
 .bw-badge--info {
   background: var(--bw-color-info-subtle);
   color: var(--bw-color-info-fg);
-  border-color: var(--bw-color-info-border);
+  /* Quality pass 2: soft fill only; a tinted outline made badges busy. */
+  border-color: transparent;
 }
 
 .bw-badge__icon {
@@ -382,7 +388,7 @@
   align-items: flex-start;
   gap: var(--bw-space-3);
   padding: var(--bw-space-4);
-  border-radius: var(--bw-radius-lg); /* joins the card radius family */
+  border-radius: var(--bw-radius-xl); /* joins the card radius family */
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   color: var(--bw-color-fg);
   background: var(--bw-color-surface);
@@ -929,26 +935,47 @@ select.bw-input[multiple] {
  * option input (the option_inherits_attrs route), and the wrapper must stay
  * unstyled.
  *
- * Checkbox (R05) and Radio (R06) each read the control role variables: the
- * box is --bw-control-height (floored at 1.5rem by the step tokens), the
- * checkbox tick is --bw-control-icon-size, and the label gap is
- * --bw-control-gap. Size classes bw-checkbox--size-* and bw-radio--size-*
- * re-point those variables (ADR-125). The two grammars stay separate. */
+ * Checkbox (R05) and Radio (R06) each read the control role variables. The
+ * drawn box is --bw-choice-box: 4/9 of --bw-control-height (16px at md,
+ * comfortable; 12 to 20px across xs to xl), floored at --bw-space-3, so a
+ * checkbox reads as a checkbox beside 14px text instead of a button-sized
+ * tile (foundation v2, pass 1).
+ * The element is --bw-choice-target, the drawn box floored at --bw-space-6
+ * (1.5rem, the WCAG 2.5.8 minimum), so the WCAG 2.5.8 target is the element box itself: a
+ * transparent border of --bw-choice-inset pads the drawn box out to it. The drawn
+ * edge is an inset box-shadow in --bw-choice-edge (the colour the border used
+ * to carry) and the fill is clipped to the padding box in --bw-choice-fill;
+ * state rules re-point those two variables. The checkbox tick is 3/4 of the
+ * box, the radio dot 0.4 of it, and the label gap is --bw-control-gap less
+ * the inset, so text sits beside the drawn box. Size classes
+ * bw-checkbox--size-* and bw-radio--size-* re-point the role variables
+ * (ADR-125). The two grammars stay separate. */
 
+input.bw-checkbox,
+input.bw-radio {
+  --bw-choice-box: max(var(--bw-space-3), calc(var(--bw-control-height) * 4 / 9));
+  --bw-choice-target: max(var(--bw-space-6), var(--bw-choice-box)); /* 1.5rem: the WCAG 2.5.8 minimum */
+  --bw-choice-inset: calc((var(--bw-choice-target) - var(--bw-choice-box)) / 2);
+  --bw-choice-edge: var(--bw-color-border-control);
+  --bw-choice-fill: var(--bw-color-surface);
+}
 input.bw-checkbox {
   appearance: none;
   display: inline-grid;
   place-content: center;
-  inline-size: var(--bw-control-height);
-  block-size: var(--bw-control-height);
+  box-sizing: border-box;
+  inline-size: var(--bw-choice-target);
+  block-size: var(--bw-choice-target);
   flex-shrink: 0;
   margin: 0;
-  margin-inline-end: var(--bw-control-gap);
+  margin-inline-end: max(0px, calc(var(--bw-control-gap) - var(--bw-choice-inset)));
   vertical-align: middle;
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  border-radius: var(--bw-radius-sm);
-  background: var(--bw-color-surface);
+  border: var(--bw-choice-inset) solid transparent;
+  background: var(--bw-choice-fill) padding-box;
+  box-shadow: inset 0 0 0 var(--bw-size-border-hairline) var(--bw-choice-edge);
   transition: var(--bw-transition-colors);
+  /* Outer radius = drawn radius + inset keeps radius-sm on the drawn box. */
+  border-radius: calc(var(--bw-radius-sm) + var(--bw-choice-inset));
 }
 /* Size classes: re-point role variables only (CBX-003). md is the default
  * from :root; React always emits an explicit size class. */
@@ -1033,30 +1060,32 @@ input.bw-radio {
   appearance: none;
   display: inline-grid;
   place-content: center;
-  inline-size: var(--bw-control-height);
-  block-size: var(--bw-control-height);
+  box-sizing: border-box;
+  inline-size: var(--bw-choice-target);
+  block-size: var(--bw-choice-target);
   flex-shrink: 0;
   margin: 0;
-  margin-inline-end: var(--bw-control-gap);
+  margin-inline-end: max(0px, calc(var(--bw-control-gap) - var(--bw-choice-inset)));
   vertical-align: middle;
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  border-radius: var(--bw-radius-full);
-  background: var(--bw-color-surface);
+  border: var(--bw-choice-inset) solid transparent;
+  background: var(--bw-choice-fill) padding-box;
+  box-shadow: inset 0 0 0 var(--bw-size-border-hairline) var(--bw-choice-edge);
   transition: var(--bw-transition-colors);
+  border-radius: var(--bw-radius-full);
 }
 
 /* Shared hover pre-light, the input's own mix (constant documented there). */
 input.bw-checkbox:hover:where(:not(:disabled):not(:checked):not(:indeterminate)),
 input.bw-radio:hover:where(:not(:disabled):not(:checked)) {
-  border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
+  --bw-choice-edge: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
 }
 /* Checked / indeterminate: solid accent fill (measured 5.11:1 light /
  * 7.14:1 dark against the surface, the 1.4.11 state boundary). */
 input.bw-checkbox:checked,
 input.bw-checkbox:indeterminate,
 input.bw-radio:checked {
-  border-color: var(--bw-color-accent);
-  background-color: var(--bw-color-accent);
+  --bw-choice-edge: var(--bw-color-accent);
+  --bw-choice-fill: var(--bw-color-accent);
 }
 /* The tick: --bw-component-checkbox-glyph is a colour-free alpha shape
  * consumed as a mask and PAINTED with fg-on-accent, so the glyph ink flips
@@ -1064,8 +1093,8 @@ input.bw-radio:checked {
  * animation: the fill change is feedback enough. */
 input.bw-checkbox:checked::before {
   content: "";
-  inline-size: var(--bw-control-icon-size);
-  block-size: var(--bw-control-icon-size);
+  inline-size: calc(var(--bw-choice-box) * 0.75);
+  block-size: calc(var(--bw-choice-box) * 0.75);
   background-color: var(--bw-color-fg-on-accent);
   mask-image: var(--bw-component-checkbox-glyph);
   mask-repeat: no-repeat;
@@ -1076,29 +1105,32 @@ input.bw-checkbox:checked::before {
  * hairline border token so no parallel rem table appears. */
 input.bw-checkbox:indeterminate::before {
   content: "";
-  inline-size: var(--bw-control-icon-size);
+  inline-size: calc(var(--bw-choice-box) * 0.5);
   block-size: var(--bw-size-border-hairline);
   background-color: var(--bw-color-fg-on-accent);
   border-radius: var(--bw-radius-full);
   box-shadow: 0 0 0 var(--bw-size-border-hairline) var(--bw-color-fg-on-accent);
 }
-/* The radio dot uses the border-width trick: accent border thickens and the
- * background becomes the dot. Width is 0.278 of the box (5/18 of the original
- * 18px control), so the dot keeps its proportion at every step (RAD-013). */
-input.bw-radio:checked {
-  border-width: calc(var(--bw-control-height) * 0.278);
+/* The radio dot: a centred disc 0.4 of the drawn box, painted with
+ * fg-on-accent on the accent fill, so the dot keeps its proportion at every
+ * step without border-width pixel snapping (RAD-013). */
+input.bw-radio:checked::before {
+  content: "";
+  inline-size: calc(var(--bw-choice-box) * 0.4);
+  block-size: calc(var(--bw-choice-box) * 0.4);
+  border-radius: var(--bw-radius-full);
   background-color: var(--bw-color-fg-on-accent);
 }
 input.bw-checkbox:disabled,
 input.bw-radio:disabled {
-  border-color: var(--bw-color-action-disabled-border);
-  background: var(--bw-color-action-disabled-bg);
+  --bw-choice-edge: var(--bw-color-action-disabled-border);
+  --bw-choice-fill: var(--bw-color-action-disabled-bg);
   cursor: not-allowed;
 }
 input.bw-checkbox:disabled:checked,
 input.bw-checkbox:disabled:indeterminate {
-  border-color: var(--bw-color-action-disabled-border);
-  background-color: var(--bw-color-action-disabled-text);
+  --bw-choice-edge: var(--bw-color-action-disabled-border);
+  --bw-choice-fill: var(--bw-color-action-disabled-text);
 }
 input.bw-checkbox:disabled:checked::before,
 input.bw-checkbox:disabled:indeterminate::before {
@@ -1106,19 +1138,22 @@ input.bw-checkbox:disabled:indeterminate::before {
   box-shadow: none;
 }
 input.bw-radio:disabled:checked {
-  border-color: var(--bw-color-action-disabled-text);
+  --bw-choice-edge: var(--bw-color-action-disabled-text);
+  --bw-choice-fill: var(--bw-color-action-disabled-text);
+}
+input.bw-radio:disabled:checked::before {
   background-color: var(--bw-color-action-disabled-bg);
 }
 /* Invalid: Field chrome or aria-invalid paints a danger border (CBX-034). */
 .bw-field--invalid input.bw-checkbox,
 input.bw-checkbox[aria-invalid="true"] {
-  border-color: var(--bw-color-danger);
+  --bw-choice-edge: var(--bw-color-danger);
 }
 /* Invalid (RAD-034): danger ring on unchecked, enabled radios of an invalid
  * group only. A checked radio keeps its accent ring; disabled keeps disabled. */
 .bw-field--invalid input.bw-radio:where(:not(:checked):not(:disabled)),
 input.bw-radio[aria-invalid="true"]:where(:not(:checked):not(:disabled)) {
-  border-color: var(--bw-color-danger);
+  --bw-choice-edge: var(--bw-color-danger);
 }
 
 /* --- Toggle switch (0.13.0, BR-BW-INPUT-001, brickwork#57) ------------------ */
@@ -2323,8 +2358,10 @@ input.bw-toggle:disabled::before {
 .bw-data-table__th {
   text-align: start;
   padding: var(--bw-density-row-padding-block) var(--bw-density-row-padding-inline);
-  background: var(--bw-color-surface-sunken);
-  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border-strong);
+  /* Foundation v2 pass 1: the header sits on the table's own surface with a
+   * hairline under it, not a sunken band, so the data carries the weight. */
+  background: var(--bw-color-surface);
+  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
   color: var(--bw-color-fg-muted);
   font-size: var(--bw-font-size-xs);
   font-weight: var(--bw-font-weight-medium);
@@ -3397,7 +3434,9 @@ button.bw-account-menu__item {
    * recipes keep using --bw-color-border where they draw their own rules. */
   border: var(--bw-size-border-hairline) solid
     color-mix(in oklab, var(--bw-color-fg) 12%, var(--bw-color-surface));
-  border-radius: var(--bw-radius-lg);
+  /* Quality pass 2: containers take radius-xl (12px), one step above the
+   * 8px control radius, so cards read as containers rather than controls. */
+  border-radius: var(--bw-radius-xl);
   /* A grid item's default min-inline-size is auto (its content's intrinsic
    * width), not 0: without this, a card holding a wide child (a data table
    * scroll wrap) refuses to shrink below that content width and blows out
@@ -3405,13 +3444,10 @@ button.bw-account-menu__item {
    * never gets a constrained width to scroll within and the whole page
    * drags sideways instead (icvoss/django-brickwork#136). */
   min-inline-size: 0;
-  /* Beautiful-defaults craft: keep elevation-1 as the named resting step,
-   * then add a soft ambient so the card reads on white without a paper
-   * sheen (white-on-white inset catch-light was invisible). Dark themes
-   * zero the ambient tokens, so modifiers fall back to plain elevation. */
-  box-shadow:
-    var(--bw-elevation-1),
-    var(--bw-elevation-ambient-1);
+  /* Quality pass 2: elevation-1 alone at rest, a crisp 1px shadow under the
+   * hairline. The soft ambient glow made default cards look blurred next to
+   * shadcn/Linear; floating surfaces keep the layered steps. */
+  box-shadow: var(--bw-elevation-1);
   /* The active inset is declared once as a component variable (the same
    * inline-token mechanism as --bw-component-stat-tile-value-size), so the
    * padding and every bleed margin below read one value and a size step
