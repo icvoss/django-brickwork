@@ -13,7 +13,7 @@
   --bw-color-accent: oklch(0.42 0.09 155);
   --bw-color-danger: oklch(0.54 0.18 20);
   --bw-color-success: oklch(0.52 0.11 160);
-  --bw-color-warning: oklch(0.68 0.12 80);
+  --bw-color-warning: oklch(0.62 0.12 80);
   --bw-color-fg-on-accent: oklch(0.98 0.005 120);
 
   --bw-font-family-sans: "Libre Franklin", system-ui, sans-serif;

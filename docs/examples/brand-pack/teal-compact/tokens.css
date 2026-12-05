@@ -15,7 +15,7 @@
   --bw-color-accent: oklch(0.52 0.11 200);
   --bw-color-danger: oklch(0.55 0.18 25);
   --bw-color-success: oklch(0.56 0.13 155);
-  --bw-color-warning: oklch(0.70 0.14 75);
+  --bw-color-warning: oklch(0.64 0.14 75);
   --bw-color-fg-on-accent: oklch(0.99 0 0);
 
   --bw-font-family-sans: "Source Sans 3", system-ui, sans-serif;
