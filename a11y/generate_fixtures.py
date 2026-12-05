@@ -5172,7 +5172,9 @@ def render_command(theme: str) -> str:
 # on a page where the flyout root is rendered AFTER the rail and the main
 # content, as the docs prescribe ("once per page, away from the rail"), so the
 # Tab bridge between trigger and panel is genuinely load-bearing. A link
-# precedes the rail and the rail carries a link after its trigger, so Shift+Tab
+# precedes the rail (held at the 24px target floor, since a bare 14px link
+# beside the rail fails WCAG 2.2 target spacing) and the rail carries a link
+# after its trigger, so Shift+Tab
 # off the trigger and Tab past the last panel link both have a real DOM
 # neighbour to land on. a11y/nav_flyout.spec.mjs drives it.
 
@@ -5185,7 +5187,7 @@ _NAV_FLYOUT_PAGE = """<!doctype html>
 __CSS__
 </head>
 <body class="bw-body">
-<a id="before-rail" href="#before-rail">Before the rail</a>
+<a id="before-rail" href="#before-rail" style="display: inline-block; min-block-size: 24px">Before the rail</a>
 <nav aria-label="Primary">
 __RAIL__
 </nav>
