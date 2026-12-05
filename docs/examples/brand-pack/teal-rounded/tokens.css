@@ -1,12 +1,12 @@
 /*
- * Plaster brand-pack skeleton (fictional L3 torture).
+ * Teal-rounded brand-pack skeleton (fictional L3 torture).
  * Load AFTER brickwork's tokens.css / brickwork.css.
- * Soft radius + raised surface + heavier elevation on basalt colours.
+ * Soft radius + raised surface + heavier elevation on teal colours.
  * Not a product identity. Values deliberately exaggerated for level demos.
  */
 
 :root,
-[data-bw-brand="plaster"] {
+[data-bw-brand="teal-rounded"] {
   --bw-color-surface: oklch(0.985 0.004 240);
   --bw-color-surface-raised: oklch(1 0.002 240);
   --bw-color-fg: oklch(0.26 0.02 250);
@@ -38,7 +38,7 @@
 }
 
 [data-theme="dark"],
-[data-bw-brand="plaster"][data-theme="dark"] {
+[data-bw-brand="teal-rounded"][data-theme="dark"] {
   --bw-color-surface: oklch(0.23 0.02 250);
   --bw-color-surface-raised: oklch(0.28 0.02 250);
   --bw-color-fg: oklch(0.93 0.01 90);

@@ -16,15 +16,15 @@
  *   npm run visual-bar:fixtures
  *   npm run visual-bar:capture
  *
- * Brand packs (basalt / ochre / linen skeletons):
- *   npm run visual-bar:fixtures:ochre
- *   npm run visual-bar:capture:ochre
+ * Brand packs (teal / amber / green skeletons):
+ *   npm run visual-bar:fixtures:amber
+ *   npm run visual-bar:capture:amber
  *
  * Density and surface filter (env; no separate npm scripts required):
  *   VISUAL_BAR_DENSITY=compact VISUAL_BAR_SURFACES=s1,s3,s5 \
- *     npm run visual-bar:fixtures:ochre
- *   VISUAL_BAR_DENSITY=compact VISUAL_BAR_STILLS_DATE=2026-09-13-beat-f1-ochre-compact \
- *     npm run visual-bar:capture:ochre
+ *     npm run visual-bar:fixtures:amber
+ *   VISUAL_BAR_DENSITY=compact VISUAL_BAR_STILLS_DATE=2026-09-13-beat-f1-amber-compact \
+ *     npm run visual-bar:capture:amber
  *
  * Optional:
  *   VISUAL_BAR_STILLS_DATE=2026-09-11 npm run visual-bar:capture
@@ -43,7 +43,7 @@ const VIEWPORTS = [
   { label: "375", width: 375, height: 812 },
 ];
 const THEMES = ["light", "dark"];
-const KNOWN_BRANDS = new Set(["basalt", "ochre", "linen"]);
+const KNOWN_BRANDS = new Set(["teal", "amber", "green"]);
 const KNOWN_DENSITIES = new Set(["comfortable", "compact"]);
 
 function brandFromEnv() {

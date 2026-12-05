@@ -1,8 +1,8 @@
-# Design system: Plaster (fictional L3 torture)
+# Design system: Teal-rounded (fictional L3 torture)
 
-> Category: exaggerated material language on the basalt colour voice.
+> Category: exaggerated material language on the teal colour voice.
 > Status: skeleton only. Copy when you need an L3 PROFILE example.
-> Not kiln. Not a recommended look. Values are invented for the contract demo.
+> Not the site theme. Not a recommended look. Values are invented for the contract demo.
 
 Demonstrates [THEME.md](../../../THEME.md) **L3** on the consumer brand-pack
 contract in [docs/brand-pack.md](../../brand-pack.md). Every numeric claim
@@ -10,7 +10,7 @@ cites [tokens.css](tokens.css) or is marked deferred.
 
 ## 1. Visual theme and atmosphere
 
-Same cool-paper basalt ink and teal, but chrome softens (large radius) and
+Same cool-paper teal ink and teal, but chrome softens (large radius) and
 lifts (raised surface + heavier shadows). Intentionally loud so an author can
 see L3 without DevTools archaeology.
 
@@ -71,7 +71,7 @@ Radius and elevation changes must flow through tokens into kit chrome.
 | `--bw-radius-md` | `0.875rem` |
 | `--bw-radius-lg` | `1.25rem` |
 
-Spacing scale: **deferred** (see ashlar for L4).
+Spacing scale: **deferred** (see teal-compact for L4).
 
 ## 6. Depth and elevation
 
@@ -102,7 +102,7 @@ Do not:
 
 Read [THEME.md](../../../THEME.md). This pack claims **L3** (material:
 radius + elevation + surface-raised on an L2 voice). Override only documented
-`--bw-*` names on `[data-bw-brand="plaster"]` after brickwork
+`--bw-*` names on `[data-bw-brand="teal-rounded"]` after brickwork
 tokens. Verify fg-on-accent at 4.5:1 in both themes. Preview kit chrome, not
 only swatches. Do not fork components. For rhythm (L4) copy
-`ashlar` instead of inventing spacing ad hoc.
+`teal-compact` instead of inventing spacing ad hoc.

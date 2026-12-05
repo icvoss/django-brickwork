@@ -1,9 +1,9 @@
 // Phase E gate (#600): L3 torture pack changes measured kit chrome on a white canvas.
 //
 // Self-contained (no a11y/fixtures generate step): inlines dist/brickwork.css
-// and docs/examples/brand-pack/plaster/tokens.css, then compares
+// and docs/examples/brand-pack/teal-rounded/tokens.css, then compares
 // computed border-radius and box-shadow for card / primary button / modal panel
-// with and without data-bw-brand="plaster".
+// with and without data-bw-brand="teal-rounded".
 
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -17,7 +17,7 @@ const BRICKWORK_CSS = readFileSync(
   "utf8",
 );
 const PACK_CSS = readFileSync(
-  join(ROOT, "docs/examples/brand-pack/plaster/tokens.css"),
+  join(ROOT, "docs/examples/brand-pack/teal-rounded/tokens.css"),
   "utf8",
 );
 
@@ -67,13 +67,13 @@ async function measure(page) {
   });
 }
 
-test("plaster changes measured card, button, and modal chrome", async ({ page }) => {
+test("teal-rounded changes measured card, button, and modal chrome", async ({ page }) => {
   // Pack CSS uses :root as well as [data-bw-brand]; only load it for the
   // themed document so the base probe sees package defaults alone.
   await page.setContent(pageHtml({ brand: null, includePack: false }), { waitUntil: "load" });
   const base = await measure(page);
 
-  await page.setContent(pageHtml({ brand: "plaster", includePack: true }), {
+  await page.setContent(pageHtml({ brand: "teal-rounded", includePack: true }), {
     waitUntil: "load",
   });
   const themed = await measure(page);

@@ -976,7 +976,7 @@ not an alias of sans: `heading-display`, `heading-2xl`, `heading-xl` and
 `heading-section`
 consume it so hierarchy is not size-only out of the box. Brands override
 `--bw-font-family-display` (and/or sans) with their own faces; see the
-basalt brand-pack example.
+teal brand-pack example.
 
 ### 7.2 Size scale (`--bw-font-size-*`; every shipped value preserved)
 

@@ -1,12 +1,12 @@
 /*
- * Ochre brand-pack skeleton (fictional).
+ * Amber brand-pack skeleton (fictional).
  * Load AFTER brickwork's tokens.css / brickwork.css.
  * Override delta only: no parallel token schema.
  * Hospitality / warm paper; amber accent. Not a product identity.
  */
 
 :root,
-[data-bw-brand="ochre"] {
+[data-bw-brand="amber"] {
   --bw-color-surface: oklch(0.97 0.012 75);
   --bw-color-fg: oklch(0.28 0.03 55);
   --bw-color-border: oklch(0.88 0.02 75);
@@ -22,7 +22,7 @@
 }
 
 [data-theme="dark"],
-[data-bw-brand="ochre"][data-theme="dark"] {
+[data-bw-brand="amber"][data-theme="dark"] {
   --bw-color-surface: oklch(0.24 0.025 55);
   --bw-color-fg: oklch(0.94 0.015 85);
   --bw-color-border: oklch(0.38 0.02 55);

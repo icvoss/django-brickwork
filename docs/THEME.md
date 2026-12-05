@@ -190,10 +190,10 @@ Worked composition: [examples/theming/theme-preview.html](examples/theming/theme
 | Artefact | Role |
 |---|---|
 | [examples/vite-tailwind/](examples/vite-tailwind/) | Vite + Tailwind 4 recipe + projection sync (#601) |
-| [examples/brand-pack/basalt/](examples/brand-pack/basalt/) | Fictional **L2** skeleton (`PROFILE.md`) |
-| [examples/brand-pack/plaster/](examples/brand-pack/plaster/) | Fictional **L3** torture (radius + elevation + raised surface) |
-| [examples/brand-pack/ashlar/](examples/brand-pack/ashlar/) | Fictional **L4** torture (material + space-1 + compact density) |
-| `ochre/`, `linen/` | Additional fictional **L2** voices |
+| [examples/brand-pack/teal/](examples/brand-pack/teal/) | Fictional **L2** skeleton (`PROFILE.md`) |
+| [examples/brand-pack/teal-rounded/](examples/brand-pack/teal-rounded/) | Fictional **L3** torture (radius + elevation + raised surface) |
+| [examples/brand-pack/teal-compact/](examples/brand-pack/teal-compact/) | Fictional **L4** torture (material + space-1 + compact density) |
+| `amber/`, `green/` | Additional fictional **L2** voices |
 | `render_brand_css()` | Emitter for validated overrides (colours + L2 to L4 overridable values) |
 | `infer_theme_level` / `check_theme_level` | Pure level inference and claimed-vs-evidenced check (`brickwork.services.theme_profile`, re-exported from `brickwork.services.tokens`) |
 | `recommended_tokens_for_level` | Checklist-driven recommended token names per level |

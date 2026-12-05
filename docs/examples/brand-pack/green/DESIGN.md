@@ -1,8 +1,8 @@
-# Design system: Ochre (fictional brand-pack skeleton)
+# Design system: Green (fictional brand-pack skeleton)
 
-> Category: fictional hospitality console on django-brickwork.
+> Category: fictional editorial console on django-brickwork.
 > Status: skeleton only. Copy into a consuming project and rename.
-> Not kiln. Not a product identity. Values are invented for the contract demo.
+> Not the site theme. Not a product identity. Values are invented for the contract demo.
 
 This pack demonstrates the consumer brand-pack contract in
 [docs/brand-pack.md](../../brand-pack.md). Every numeric claim either cites a
@@ -11,37 +11,37 @@ base-theme.
 
 ## 1. Visual theme and atmosphere
 
-Warm paper, soft brown ink, one amber accent for primary actions, and a
-distinct coral for danger. Hospitality calm: welcoming density, no
-decorative brand noise.
+Cool paper, forest ink, one restrained green accent for primary actions, and a
+distinct coral for danger. Editorial quiet: type first, no decorative brand
+noise.
 
 ## 2. Colour roles
 
-### Light (`:root` / `[data-bw-brand="ochre"]`)
+### Light (`:root` / `[data-bw-brand="green"]`)
 
 | Role | oklch | Maps to |
 |------|-------|---------|
-| Surface | oklch(0.97 0.012 75) | `--bw-color-surface` |
-| Foreground | oklch(0.28 0.03 55) | `--bw-color-fg` |
-| Border | oklch(0.88 0.02 75) | `--bw-color-border` |
-| Accent | oklch(0.68 0.14 70) | `--bw-color-accent` |
-| Danger | oklch(0.52 0.19 25) | `--bw-color-danger` |
-| Success | oklch(0.55 0.12 150) | `--bw-color-success` |
-| Warning | oklch(0.72 0.13 85) | `--bw-color-warning` |
-| fg-on-accent | oklch(0.22 0.03 55) | `--bw-color-fg-on-accent` (verify >= 4.5:1) |
+| Surface | oklch(0.978 0.006 120) | `--bw-color-surface` |
+| Foreground | oklch(0.25 0.025 150) | `--bw-color-fg` |
+| Border | oklch(0.89 0.012 140) | `--bw-color-border` |
+| Accent | oklch(0.42 0.09 155) | `--bw-color-accent` |
+| Danger | oklch(0.54 0.18 20) | `--bw-color-danger` |
+| Success | oklch(0.52 0.11 160) | `--bw-color-success` |
+| Warning | oklch(0.68 0.12 80) | `--bw-color-warning` |
+| fg-on-accent | oklch(0.98 0.005 120) | `--bw-color-fg-on-accent` (verify >= 4.5:1) |
 
-### Dark (`[data-theme="dark"]` / compound ochre dark)
+### Dark (`[data-theme="dark"]` / compound green dark)
 
 | Role | oklch | Maps to |
 |------|-------|---------|
-| Surface | oklch(0.24 0.025 55) | `--bw-color-surface` |
-| Foreground | oklch(0.94 0.015 85) | `--bw-color-fg` |
-| Border | oklch(0.38 0.02 55) | `--bw-color-border` |
-| Accent | oklch(0.78 0.12 75) | `--bw-color-accent` |
-| Danger | oklch(0.68 0.16 25) | `--bw-color-danger` |
-| Success | oklch(0.68 0.11 150) | `--bw-color-success` |
-| Warning | oklch(0.76 0.11 85) | `--bw-color-warning` |
-| fg-on-accent | oklch(0.22 0.03 55) | `--bw-color-fg-on-accent` (dark ink on lifted accent) |
+| Surface | oklch(0.22 0.02 150) | `--bw-color-surface` |
+| Foreground | oklch(0.93 0.012 120) | `--bw-color-fg` |
+| Border | oklch(0.35 0.02 150) | `--bw-color-border` |
+| Accent | oklch(0.72 0.08 155) | `--bw-color-accent` |
+| Danger | oklch(0.66 0.15 20) | `--bw-color-danger` |
+| Success | oklch(0.68 0.10 160) | `--bw-color-success` |
+| Warning | oklch(0.74 0.11 80) | `--bw-color-warning` |
+| fg-on-accent | oklch(0.20 0.02 150) | `--bw-color-fg-on-accent` (dark ink on lifted accent) |
 
 Derived surface and status tiers: deferred to base-theme.
 
@@ -49,9 +49,9 @@ Derived surface and status tiers: deferred to base-theme.
 
 ### Font families (sourced in tokens.css)
 
-- Sans: `"Nunito Sans", system-ui, sans-serif` -> `--bw-font-family-sans`
-- Display: `"Fraunces", Georgia, serif` -> `--bw-font-family-display`
-- Mono: `"JetBrains Mono", ui-monospace, monospace` -> `--bw-font-family-mono`
+- Sans: `"Libre Franklin", system-ui, sans-serif` -> `--bw-font-family-sans`
+- Display: `"Newsreader", Georgia, serif` -> `--bw-font-family-display`
+- Mono: `"Source Code Pro", ui-monospace, monospace` -> `--bw-font-family-mono`
 
 ### Hierarchy
 
@@ -92,13 +92,13 @@ Do not:
 ## 8. Responsive behaviour
 
 **Deferred to base-theme** and package shells (`--bw-breakpoint-*`). No
-ochre-specific collapse table.
+green-specific collapse table.
 
 ## 9. Agent brief
 
 Read [THEME.md](../../../THEME.md) first and declare the claimed level in
 `PROFILE.md`. This pack is **L2** (recolour + font families). Override only
-documented `--bw-*` names on `[data-bw-brand="ochre"]` after brickwork
+documented `--bw-*` names on `[data-bw-brand="green"]` after brickwork
 tokens. Never invent token names. Verify fg-on-accent at 4.5:1 in both
 themes. Compose pages from brickwork sections; do not fork components. Mark
 any undecided metric deferred to base-theme rather than inventing values.

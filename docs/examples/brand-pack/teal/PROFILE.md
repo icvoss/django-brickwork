@@ -1,4 +1,4 @@
-# Basalt profile
+# Teal profile
 
 Level claimed: L2
 Light + dark: yes
@@ -11,7 +11,7 @@ Live L1 specimen: https://brickworkui.com/templates/ with `brand=l1` (Free pages
 Contrast: fg-on-accent documented in DESIGN.md
 Deferred: L3 radius/elevation/surfaces; L4 spacing/density (base-theme)
 
-Basalt is a fictional B2B console brand for the brand-pack contract only.
+Teal is a fictional B2B console brand for the brand-pack contract only.
 See [THEME.md](../../../THEME.md) for the L1 to L4 ladder.
-For L3/L4 torture copies see [plaster/](../plaster/) and
-[ashlar/](../ashlar/).
+For L3/L4 torture copies see [teal-rounded/](../teal-rounded/) and
+[teal-compact/](../teal-compact/).
