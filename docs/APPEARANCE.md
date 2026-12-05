@@ -220,6 +220,9 @@ Status values:
 | price | N/A (defaults) | Pre-formatted amounts; sale state announced, not only struck |
 | product_card | N/A (defaults) | Stretched title link; layout stacked or featured |
 | product_grid | N/A (defaults) | List of product cards; columns auto, 2, 3 or 4 |
+| product_gallery | N/A (local) | `aspect` square or portrait, `fit` contain or cover; no carousel (product-gallery.md) |
+| choice_cards | N/A (local) | `columns` 1 to 3 from md; visible native controls (choice-cards.md) |
+| compare | N/A (keep lean) | Position only; frame paint is fixed (compare.md) |
 | page_header | Adopted | `surface` default/tint |
 | pager | N/A (defaults) | Matches pagination craft |
 | pagination | N/A (defaults) | Hit targets/spacing authored |

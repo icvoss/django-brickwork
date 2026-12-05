@@ -1,0 +1,46 @@
+{% load i18n brickwork_components brickwork_icons %}
+{% comment %}
+Compare (docs/components/compare.md, CMPR-001 to CMPR-008). Before and after:
+two images of the same size stacked in one frame, with a divider the reader
+drags (or moves with the arrow keys) to reveal more of either. Consumed
+through {% include %}; enhanced by bwCompare (frontend js/compare.js).
+
+No-JS floor: the frame rests at position (default 50), so both images show
+either side of the divider; the range is still a real native control but
+nothing follows it. With bwCompare, the range's value drives the root's
+--bw-compare-position and the after image's clip follows it.
+
+Accessibility: both images carry their own alt. The range is named by
+range_label (default "Reveal the after image") and announces its value as a
+percentage natively. The Before and After labels are visible text, so which
+side is which is never carried by position alone. Focus on the range paints
+the kit focus ring around the frame.
+
+Required context:
+  before_src, before_alt, after_src, after_alt.
+Optional:
+  id: the range's id (default "bw-compare").
+  position (0-100, default 50): the authored resting position.
+  before_label / after_label: visible corner labels (default "Before" and
+      "After"); pass an empty string to omit one.
+  range_label: the range's accessible name.
+  caption: a visible figcaption.
+
+States: rest, dragging, focus-visible.
+Responsive: the frame takes the before image's intrinsic ratio at full width.
+{% endcomment %}{% bw_require before_src=before_src before_alt=before_alt after_src=after_src after_alt=after_alt %}
+{% firstof id "bw-compare" as bw_cmp_id %}{% firstof position 50 as bw_cmp_position %}
+{% translate "Before" as bw_cmp_before_default %}{% translate "After" as bw_cmp_after_default %}{% translate "Reveal the after image" as bw_cmp_range_default %}
+<figure class="bw-compare" x-data="bwCompare()" style="--bw-compare-position: {{ bw_cmp_position|floatformat:"0" }}">
+  <div class="bw-compare__stage">
+    <img class="bw-compare__before" {% bw_attr "src" before_src %} {% bw_attr "alt" before_alt %}>
+    <img class="bw-compare__after" {% bw_attr "src" after_src %} {% bw_attr "alt" after_alt %}>
+    <span class="bw-compare__divider" aria-hidden="true"></span>
+    <span class="bw-compare__handle" aria-hidden="true">{% bw_icon "chevron-left" size="sm" decorative=True %}{% bw_icon "chevron-right" size="sm" decorative=True %}</span>
+    {% if before_label is None %}<span class="bw-compare__label bw-compare__label--before">{{ bw_cmp_before_default }}</span>{% elif before_label %}<span class="bw-compare__label bw-compare__label--before">{{ before_label }}</span>{% endif %}
+    {% if after_label is None %}<span class="bw-compare__label bw-compare__label--after">{{ bw_cmp_after_default }}</span>{% elif after_label %}<span class="bw-compare__label bw-compare__label--after">{{ after_label }}</span>{% endif %}
+    <label class="bw-visually-hidden" {% bw_attr "for" bw_cmp_id %}>{% firstof range_label bw_cmp_range_default %}</label>
+    <input class="bw-compare__range" type="range" {% bw_attr "id" bw_cmp_id %} min="0" max="100" step="1" value="{{ bw_cmp_position|floatformat:"0" }}">
+  </div>
+  {% if caption %}<figcaption class="bw-compare__caption">{{ caption }}</figcaption>{% endif %}
+</figure>

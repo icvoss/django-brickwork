@@ -320,14 +320,14 @@ sight, and are refreshed by hand at the next audit.
 
 | Fact | Value | Note |
 |---|---|---|
-| Components | 96 | 69 core, 27 marketing. **Gated** against `catalogue-manifest.json` |
+| Components | 99 | 72 core, 27 marketing. **Gated** against `catalogue-manifest.json` |
 | Shells | 6 | base, app, auth, centred, docs, marketing. **Gated** against `catalogue-manifest.json` |
 | Sections | 44 | **Gated** against `catalogue-manifest.json` |
 | Archetypes | 52 | **Gated** against `catalogue-manifest.json`. `examples/base.html` moved out of this count into its own `skeleton` kind (icvoss/django-brickwork#464): it is a raw document skeleton a consumer copies, not a complete page, and was the only archetype ever carrying `family: null` |
 | Template tag registrations | 41 total | 30 `inclusion_tag`, 10 `simple_tag`, 1 `filter`. Write "30 component tags" or state the 41 total; never a bare "30 template tags". **Gated** by importing the templatetags libraries and counting `register.tags`/`register.filters` |
 
 | Tokens | 358 unique `--bw-*` | 387 overridable; 11 load-bearing, 9 unconditional. **Overridable count gated** against `token-manifest.json`; the 358 total (all custom properties in compiled `tokens.css`) is **dated** at 3.12.0 |
-| Alpine components | 20 | bwDropdown, bwTabs, bwModal, bwToastRegion, bwToast, bwCombobox, bwDismissible, bwTooltip, bwPopover, bwTagInput, bwDropzone, bwSidebarCollapse, bwSlideOver, bwTableSelection, bwSortable, bwThemeSwitch, bwCodeCopy, bwDisclosure, bwCommand, bwNavFlyout. **Gated** by parsing the `Alpine.data(...)` calls in `frontend/src/js/index.js`'s single registration point |
+| Alpine components | 21 | bwDropdown, bwTabs, bwModal, bwToastRegion, bwToast, bwCombobox, bwDismissible, bwTooltip, bwPopover, bwTagInput, bwDropzone, bwSidebarCollapse, bwSlideOver, bwTableSelection, bwSortable, bwThemeSwitch, bwCodeCopy, bwDisclosure, bwCommand, bwNavFlyout, bwCompare. **Gated** by parsing the `Alpine.data(...)` calls in `frontend/src/js/index.js`'s single registration point |
 | Examples | 96 | 52 archetype pages, 44 sections. **Gated** against `catalogue-manifest.json` |
 | Icons | 53 vendored Lucide SVG files | exposed as 57 callable names (4 aliases). State precisely; never a bare "53" or bare "57". **Dated** at 4.7.4 |
 | Tests | 1023 test functions | across 58 files containing at least one `def test_` (90 Python files exist under `tests/` in total; most are fixtures, conftest or helpers with no test functions of their own). **Dated** at 3.10.0 (counted via `git grep -hE '^def test_' -- tests \| wc -l` for the function count, `git grep -lE '^def test_' -- tests \| wc -l` for the file count); not gated, this count moves with every PR |

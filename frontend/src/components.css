@@ -9504,3 +9504,356 @@ a.bw-cart-summary__name:hover {
     transition: none;
   }
 }
+
+/* --- Product gallery (docs/components/product-gallery.md) ------------------ */
+
+/* A product's images: one large figure and a row of thumbnails, no carousel.
+ * Each image is a sibling triple, [radio][thumbnail label][figure], directly
+ * inside the gallery, so choosing works with zero JavaScript: Tab reaches the
+ * radio group, arrow keys and clicks change the image, and only the chosen
+ * figure is rendered (the others are display:none, so assistive technology
+ * reads one image, not all of them). Every figure shares the first grid row;
+ * thumbnails flow into the rows below it. */
+.bw-product-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(4.5rem, 100%), 1fr));
+  gap: var(--bw-size-gap-sm);
+  min-inline-size: 0;
+}
+.bw-product-gallery__input {
+  position: absolute;
+  inline-size: var(--bw-space-px);
+  block-size: var(--bw-space-px);
+  margin: calc(var(--bw-space-px) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.bw-product-gallery__figure {
+  display: none;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-inline-size: 0;
+  margin: 0;
+}
+.bw-product-gallery__input:checked + .bw-product-gallery__thumb + .bw-product-gallery__figure,
+.bw-product-gallery:not(:has(.bw-product-gallery__input:checked)) .bw-product-gallery__figure:first-of-type {
+  display: block;
+}
+.bw-product-gallery__image {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--bw-radius-lg);
+  background: var(--bw-color-surface-sunken);
+  object-fit: contain;
+}
+.bw-product-gallery--portrait .bw-product-gallery__image {
+  aspect-ratio: 4 / 5;
+}
+.bw-product-gallery--cover .bw-product-gallery__image {
+  object-fit: cover;
+}
+.bw-product-gallery__caption {
+  margin-block-start: var(--bw-space-2);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+}
+.bw-product-gallery__thumb {
+  display: block;
+  min-inline-size: 0;
+  padding: var(--bw-space-1);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-color-surface-raised);
+  cursor: pointer;
+  transition: var(--bw-transition-colors);
+}
+.bw-product-gallery__thumb:hover {
+  border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
+}
+.bw-product-gallery__input:checked + .bw-product-gallery__thumb {
+  border-color: var(--bw-color-focus-ring);
+  box-shadow: inset 0 0 0 var(--bw-size-border-hairline) var(--bw-color-focus-ring);
+}
+.bw-product-gallery__input:focus-visible + .bw-product-gallery__thumb {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+.bw-product-gallery__thumb-image {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--bw-radius-sm);
+  background: var(--bw-color-surface-sunken);
+  object-fit: cover;
+}
+
+/* --- Choice cards (docs/components/choice-cards.md) ----------------------- */
+
+/* A fieldset of native radios (or checkboxes) drawn as cards: delivery
+ * options, plans, shipping speeds. The radio stays visible (input.bw-radio or
+ * input.bw-checkbox carries its own look and focus ring), so the control is
+ * never hidden behind the card; the whole card is its label. Selection is not
+ * colour alone: the native control shows its checked mark AND the card takes
+ * the focus-ring-coloured double border. */
+.bw-choice-cards {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bw-choice-cards__legend {
+  padding: 0;
+  margin-block-end: var(--bw-size-gap-sm);
+  color: var(--bw-color-fg);
+  font-family: var(--bw-text-label-family);
+  font-size: var(--bw-text-label-size);
+  font-weight: var(--bw-text-label-weight);
+  line-height: var(--bw-text-label-line-height);
+}
+.bw-choice-cards__list {
+  display: grid;
+  gap: var(--bw-size-gap-sm);
+}
+@media (min-width: --theme(--breakpoint-md)) {
+  .bw-choice-cards--cols-2 .bw-choice-cards__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bw-choice-cards--cols-3 .bw-choice-cards__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.bw-choice-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--bw-space-3);
+  min-inline-size: 0;
+  padding: var(--bw-density-card-padding);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
+  border-radius: var(--bw-radius-lg);
+  background: var(--bw-color-surface-raised);
+  color: var(--bw-color-fg);
+  cursor: pointer;
+  transition: var(--bw-transition-colors);
+}
+.bw-choice-card:hover {
+  border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
+}
+.bw-choice-card:has(.bw-choice-card__input:checked) {
+  border-color: var(--bw-color-focus-ring);
+  box-shadow: inset 0 0 0 var(--bw-size-border-hairline) var(--bw-color-focus-ring);
+  background: var(--bw-state-selected-bg);
+}
+.bw-choice-card:has(.bw-choice-card__input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.bw-choice-card__input {
+  margin-block-start: var(--bw-space-px);
+}
+.bw-choice-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-1);
+  min-inline-size: 0;
+}
+.bw-choice-card__title {
+  font-size: var(--bw-text-body-md-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-md-line-height);
+}
+.bw-choice-card__description {
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-choice-card__meta {
+  font-size: var(--bw-text-body-md-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--bw-text-body-md-line-height);
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* --- Grid spans (docs/components/layout.md, grid spans) -------------------- */
+
+/* A closed span set for children of .bw-grid--cols-N. A span wider than the
+ * grid would open implicit tracks, so below the md breakpoint, where a page's
+ * columns are already narrow, every spanned item takes the full row. */
+.bw-grid__item--span-2 { grid-column: span 2; }
+.bw-grid__item--span-3 { grid-column: span 3; }
+.bw-grid__item--span-4 { grid-column: span 4; }
+.bw-grid__item--span-5 { grid-column: span 5; }
+.bw-grid__item--span-6 { grid-column: span 6; }
+.bw-grid__item--span-full { grid-column: 1 / -1; }
+.bw-grid__item--row-span-2 { grid-row: span 2; }
+@media (width < --theme(--breakpoint-md)) {
+  .bw-grid__item--span-2,
+  .bw-grid__item--span-3,
+  .bw-grid__item--span-4,
+  .bw-grid__item--span-5,
+  .bw-grid__item--span-6 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- Compare (docs/components/compare.md) ---------------------------------- */
+
+/* Before and after: two images stacked in one frame, the after image clipped
+ * from the inline start to --bw-compare-position (an unqualified 0-100 number,
+ * like --bw-progress-value). A native range input covers the frame, so the
+ * divider moves by pointer, touch and arrow keys; the frame shows the kit ring
+ * while the range has keyboard focus. With no JavaScript the frame rests at
+ * the authored position (50 by default). */
+.bw-compare {
+  --bw-compare-position: 50;
+  min-inline-size: 0;
+  margin: 0;
+}
+.bw-compare__stage {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--bw-radius-lg);
+  background: var(--bw-color-surface-sunken);
+  isolation: isolate;
+}
+.bw-compare__stage:has(.bw-compare__range:focus-visible) {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+.bw-compare__before,
+.bw-compare__after {
+  display: block;
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.bw-compare__after {
+  clip-path: inset(0 0 0 calc(var(--bw-compare-position) * 1%));
+}
+.bw-compare__divider {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--bw-compare-position) * 1%);
+  inline-size: var(--bw-size-border-thick);
+  translate: -50% 0;
+  background: var(--bw-color-surface);
+  box-shadow: 0 0 0 var(--bw-size-border-hairline) color-mix(in oklab, var(--bw-color-fg) 40%, transparent);
+  pointer-events: none;
+}
+.bw-compare__handle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--bw-compare-position) * 1%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--bw-space-8);
+  block-size: var(--bw-space-8);
+  translate: -50% -50%;
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+  box-shadow: var(--bw-elevation-2);
+  pointer-events: none;
+}
+.bw-compare__label {
+  position: absolute;
+  inset-block-start: var(--bw-space-3);
+  padding: var(--bw-space-1) var(--bw-space-2);
+  border-radius: var(--bw-radius-sm);
+  background: var(--bw-color-surface-inverse);
+  color: var(--bw-color-fg-on-inverse);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  pointer-events: none;
+}
+.bw-compare__label--before {
+  inset-inline-start: var(--bw-space-3);
+}
+.bw-compare__label--after {
+  inset-inline-end: var(--bw-space-3);
+}
+.bw-compare__range {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.bw-compare__caption {
+  margin-block-start: var(--bw-space-2);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+}
+
+/* --- Inspector highlight (docs/components/inspector-highlight.md) ---------- */
+
+/* Editor chrome for a page builder or inspector: the element under the
+ * pointer and the selected element. State lives in data-bw-inspect on the
+ * target ("hover" or "selected"); the target keeps its own layout and the ring
+ * is drawn with box-shadow, so nothing shifts when the state changes. The
+ * optional label names the element ("Hero", "Button") as text, so the state
+ * is never carried by the ring colour alone. */
+.bw-inspect-target {
+  position: relative;
+}
+.bw-inspect-target[data-bw-inspect="hover"] {
+  box-shadow: 0 0 0 var(--bw-size-border-hairline) var(--bw-color-accent);
+}
+.bw-inspect-target[data-bw-inspect="selected"] {
+  box-shadow:
+    0 0 0 var(--bw-size-border-thick) var(--bw-color-accent),
+    0 0 0 calc(var(--bw-size-border-thick) * 3) var(--bw-color-accent-wash);
+}
+.bw-inspect-target__label {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: calc(var(--bw-size-border-thick) * -1);
+  z-index: var(--bw-z-dropdown);
+  display: none;
+  padding: 0 var(--bw-space-2);
+  border-start-start-radius: var(--bw-radius-sm);
+  border-start-end-radius: var(--bw-radius-sm);
+  background: var(--bw-color-accent);
+  color: var(--bw-color-fg-on-accent);
+  font-size: var(--bw-text-caption-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-caption-line-height);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bw-inspect-target[data-bw-inspect] > .bw-inspect-target__label {
+  display: block;
+}
+
+/* --- Theme region (docs/components/theme-region.md) ------------------------ */
+
+/* Per-region theming: a band, card or panel that carries its own data-theme
+ * (and optionally data-bw-brand and data-density) paints itself from the
+ * tokens resolved on it, instead of inheriting the page's paint. Semantic
+ * colour derivations are re-declared under [data-theme], so they recompute on
+ * the region; the one component token that is only declared at :root is
+ * re-pointed here. */
+.bw-theme-region {
+  --bw-component-hero-eyebrow-marker-color: var(--bw-color-accent);
+  background-color: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+}
+.bw-theme-region--sunken {
+  background-color: var(--bw-color-surface-sunken);
+}
+.bw-theme-region--raised {
+  background-color: var(--bw-color-surface-raised);
+}

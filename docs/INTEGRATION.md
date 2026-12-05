@@ -957,8 +957,9 @@ to render:
 
 <!-- chrome-icon-names:start -->
 `arrow-down`, `arrow-up`, `bell`, `check`, `chevron-back`, `chevron-down`,
-`chevron-forward`, `close`, `copy`, `external-link`, `folder`, `info`,
-`menu`, `minus`, `search`, `sidebar`, `sort`, `upload`
+`chevron-forward`, `chevron-left`, `chevron-right`, `close`, `copy`,
+`external-link`, `folder`, `info`, `menu`, `minus`, `search`, `sidebar`,
+`sort`, `upload`
 <!-- chrome-icon-names:end -->
 
 Plus whatever names your own `NavItem.icon` values reference. A drift-guard

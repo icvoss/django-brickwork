@@ -125,6 +125,9 @@ PRICE_SIZES: Final[frozenset[str]] = size_subset("sm", "md", "lg")
 PRODUCT_CARD_LAYOUTS: Final[frozenset[str]] = frozenset({"stacked", "featured"})
 PRODUCT_GRID_COLUMNS: Final[frozenset[str]] = frozenset({"auto", "2", "3", "4"})
 EMPTY_STATE_VARIANTS: Final[frozenset[str]] = frozenset({"no_data", "no_results"})
+PRODUCT_GALLERY_ASPECTS: Final[frozenset[str]] = frozenset({"square", "portrait"})
+PRODUCT_GALLERY_FITS: Final[frozenset[str]] = frozenset({"contain", "cover"})
+CHOICE_CARD_COLUMNS: Final[frozenset[str]] = frozenset({"1", "2", "3"})
 
 # The two components whose stylesheet renders only comfortable and compact.
 DENSITIES_COMFORTABLE_COMPACT: Final[frozenset[str]] = frozenset({"comfortable", "compact"})
@@ -275,6 +278,11 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
     },
     "brickwork/components/_cart_summary.html": {"heading_level": HEADING_LEVELS},
     "brickwork/components/_media_picker.html": {"empty_variant": EMPTY_STATE_VARIANTS},
+    "brickwork/components/_product_gallery.html": {
+        "aspect": PRODUCT_GALLERY_ASPECTS,
+        "fit": PRODUCT_GALLERY_FITS,
+    },
+    "brickwork/components/_choice_cards.html": {"columns": CHOICE_CARD_COLUMNS},
     "brickwork/components/_stepper.html": {
         "orientation": NAV_ORIENTATIONS,
         "mode": frozenset({"progress", "sequence"}),
