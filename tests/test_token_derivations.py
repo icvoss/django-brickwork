@@ -80,6 +80,11 @@ _PER_INSTANCE_VAR_HOOKS = frozenset(
 # file, so a misspelled read still fails.
 _LOCALLY_DECLARED_VARS = frozenset(
     {
+        "--bw-choice-box",
+        "--bw-choice-edge",
+        "--bw-choice-fill",
+        "--bw-choice-inset",
+        "--bw-choice-target",
         "--bw-combobox-end-gutter",
         "--bw-combobox-clear-size",
         "--bw-chip-inset",

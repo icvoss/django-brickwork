@@ -65,7 +65,7 @@ def test_card_chrome_reads_l3_radius_elevation_and_surface_tokens() -> None:
     card = _bodies(".bw-card")
     assert card, "missing .bw-card"
     body = card[0]
-    assert "var(--bw-radius-lg)" in body
+    assert "var(--bw-radius-xl)" in body
     assert "var(--bw-elevation-1)" in body
     assert "var(--bw-color-surface)" in body
     raised = _bodies(".bw-card--surface-raised")

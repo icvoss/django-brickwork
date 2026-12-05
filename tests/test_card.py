@@ -405,14 +405,14 @@ def test_extends_filler_receives_surface_elevation_from_include_context() -> Non
     assert "<p>Body</p>" in out
 
 
-def test_beautiful_default_bare_card_has_hairline_radius_elevation_and_ambient() -> None:
+def test_beautiful_default_bare_card_has_hairline_xl_radius_and_single_elevation() -> None:
     rules = _css_rules(_frontend_css())
     base = [body for sel, body in rules if sel.strip() == ".bw-card"]
     assert base, "missing .bw-card rule"
     body = base[0]
     assert "var(--bw-elevation-1)" in body
-    assert "var(--bw-radius-lg)" in body
+    assert "var(--bw-radius-xl)" in body
     assert "var(--bw-size-border-hairline)" in body
     assert "color-mix(in oklab, var(--bw-color-fg)" in body
     assert "inset 0 1px 0 0" not in body
-    assert "var(--bw-elevation-ambient-1)" in body
+    assert "var(--bw-elevation-ambient-1)" not in body
