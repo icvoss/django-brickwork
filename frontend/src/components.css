@@ -729,7 +729,7 @@
   block-size: var(--bw-control-height);
   padding-inline: var(--bw-control-padding-inline);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  border-radius: var(--bw-radius-md);
+  border-radius: var(--bw-control-radius);
   background: var(--bw-color-surface);
   color: var(--bw-color-fg);
   font: inherit;
@@ -862,7 +862,7 @@ select.bw-input {
     var(--bw-control-padding-inline) + var(--bw-control-icon-size) + var(--bw-space-1)
   );
   border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  border-radius: var(--bw-radius-md);
+  border-radius: var(--bw-control-radius);
   /* background-color + background-image, never the shorthand: state rules that
    * change fill must not wipe the chevron (0.7.0 craft). */
   background-color: var(--bw-color-surface);
@@ -3741,7 +3741,7 @@ a.bw-card {
      size="md" and the bare tile agree. The token is re-emitted for every
      density in @bwui/tokens so density cascades work without a component-
      level density block. */
-  --bw-component-stat-tile-value-size: var(--bw-font-size-2xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-3xl);
   padding: var(--bw-size-inset-md);
 }
 /* Clickable tile (VIZ-024): an anchor stat is definitionally hoverable, so it
@@ -3779,7 +3779,7 @@ a.bw-stat:hover {
      now emitted by the token build (2xl, 1.5rem at comfortable, APP-CRAFT
      section 4 kpi-value pick); the fallback retains the token so the cascade
      always wins when the stylesheet ships. */
-  font-size: var(--bw-component-stat-tile-value-size, var(--bw-font-size-2xl));
+  font-size: var(--bw-component-stat-tile-value-size, var(--bw-font-size-3xl));
   font-weight: var(--bw-font-weight-semibold);
   line-height: var(--bw-font-line-height-tight);
   /* STA-007 (CB-17 typography, APP-001): tight tracking on large numerals
@@ -3802,15 +3802,15 @@ a.bw-stat:hover {
    3xl→lg). Padding rides the container inset scale (ADR-126 section 5). md
    restates the base so an explicit size="md" and the bare tile agree. */
 .bw-stat--sm, .bw-stat--size-sm {
-  --bw-component-stat-tile-value-size: var(--bw-font-size-xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-2xl);
   padding: var(--bw-size-inset-sm);
 }
 .bw-stat--md, .bw-stat--size-md {
-  --bw-component-stat-tile-value-size: var(--bw-font-size-2xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-3xl);
   padding: var(--bw-size-inset-md);
 }
 .bw-stat--lg, .bw-stat--size-lg {
-  --bw-component-stat-tile-value-size: var(--bw-font-size-3xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-4xl);
   padding: var(--bw-size-inset-lg);
 }
 /* chrome="plain" (#694): proof figures without card chrome. Default remains
@@ -3969,7 +3969,7 @@ a.bw-stat--chrome-plain:hover {
   gap: var(--bw-space-1);
   /* APP-002 (STA-002): same hairline-only resting chrome as .bw-stat above;
      raw oklch drop shadow removed (CB-16). */
-  --bw-component-stat-tile-value-size: var(--bw-font-size-2xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-3xl);
   background: var(--bw-color-surface);
   border: var(--bw-size-border-hairline) solid
     color-mix(in oklab, var(--bw-color-fg) 50%, var(--bw-color-surface));
@@ -3987,7 +3987,7 @@ a.bw-stat--chrome-plain:hover {
 }
 .bw-stat-comparison__current {
   margin: 0;
-  font-size: var(--bw-component-stat-tile-value-size, var(--bw-font-size-2xl));
+  font-size: var(--bw-component-stat-tile-value-size, var(--bw-font-size-3xl));
   font-weight: var(--bw-font-weight-semibold);
   line-height: var(--bw-font-line-height-tight);
   letter-spacing: var(--bw-font-tracking-tight);
@@ -4011,15 +4011,15 @@ a.bw-stat--chrome-plain:hover {
    sits at the same scale as a plain stat tile sharing its grid. Steps are
    coherent with .bw-stat: sm→xl, (md default→2xl), lg→3xl. */
 .bw-stat-comparison--sm, .bw-stat-comparison--size-sm {
-  --bw-component-stat-tile-value-size: var(--bw-font-size-xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-2xl);
   padding: var(--bw-size-inset-sm);
 }
 .bw-stat-comparison--md, .bw-stat-comparison--size-md {
-  --bw-component-stat-tile-value-size: var(--bw-font-size-2xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-3xl);
   padding: var(--bw-size-inset-md);
 }
 .bw-stat-comparison--lg, .bw-stat-comparison--size-lg {
-  --bw-component-stat-tile-value-size: var(--bw-font-size-3xl);
+  --bw-component-stat-tile-value-size: var(--bw-font-size-4xl);
   padding: var(--bw-size-inset-lg);
 }
 /* The trend row (_trend_indicator.html's css_class seam, matching #334's own
@@ -5823,7 +5823,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   padding-inline: var(--bw-control-padding-inline) var(--bw-combobox-end-gutter);
   background: var(--bw-color-surface);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  border-radius: var(--bw-radius-md);
+  border-radius: var(--bw-control-radius);
   box-shadow: var(--bw-elevation-control-inset);
   transition: var(--bw-transition-colors), var(--bw-transition-shadow);
 }
@@ -6658,7 +6658,7 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   inline-size: var(--bw-size-touch-target-min);
   block-size: var(--bw-size-touch-target-min);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
-  border-radius: var(--bw-radius-md);
+  border-radius: var(--bw-control-radius);
   background: var(--bw-color-surface);
   color: var(--bw-color-fg-muted);
   cursor: pointer;
@@ -7860,7 +7860,7 @@ a.bw-chip[aria-disabled="true"] {
   align-items: stretch;
   gap: var(--bw-control-gap);
   padding: var(--bw-space-1);
-  border-radius: var(--bw-radius-md);
+  border-radius: var(--bw-control-radius);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   background: var(--bw-color-surface-sunken);
   vertical-align: middle;
@@ -7877,7 +7877,7 @@ a.bw-chip[aria-disabled="true"] {
   padding-block: 0;
   padding-inline: var(--bw-control-padding-inline);
   border: var(--bw-size-border-hairline) solid transparent;
-  border-radius: calc(var(--bw-radius-md) - 2px);
+  border-radius: calc(var(--bw-control-radius) - 2px);
   background: transparent;
   color: var(--bw-color-fg-muted);
   font: inherit;
@@ -8646,14 +8646,14 @@ a.bw-article-meta__tag-link:focus-visible {
 
 /* Attached geometry: shared border, collapsed adjacent edges, end radii. */
 .bw-input-group__addon--prefix {
-  border-start-start-radius: var(--bw-radius-md);
-  border-end-start-radius: var(--bw-radius-md);
+  border-start-start-radius: var(--bw-control-radius);
+  border-end-start-radius: var(--bw-control-radius);
   border-inline-end-width: 0;
 }
 
 .bw-input-group__addon--suffix {
-  border-start-end-radius: var(--bw-radius-md);
-  border-end-end-radius: var(--bw-radius-md);
+  border-start-end-radius: var(--bw-control-radius);
+  border-end-end-radius: var(--bw-control-radius);
   border-inline-start-width: 0;
 }
 
@@ -9516,7 +9516,7 @@ a.bw-cart-summary__name:hover {
  * thumbnails flow into the rows below it. */
 .bw-product-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(4.5rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--bw-space-12) * 1.5), 100%), 1fr));
   gap: var(--bw-size-gap-sm);
   min-inline-size: 0;
 }
