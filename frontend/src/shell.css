@@ -525,6 +525,13 @@
   margin-inline: auto;
 }
 
+/* A page header inside the region takes the free track, so its own actions
+ * sit at the content's inline end instead of beside a short description. */
+.bw-page-header-region > .bw-page-header {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
 /* Narrow viewports: seat title + description full width before page actions
  * (icvoss/django-brickwork#739). */
 @media (width < --theme(--breakpoint-sm)) {

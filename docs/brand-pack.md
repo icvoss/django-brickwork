@@ -179,6 +179,13 @@ The primary skeleton includes:
 - `PROFILE.md` declaring claimed level (teal is L2: colours + fonts)
 - `DESIGN.md` with all nine H2 jobs, several sections deliberately deferred
 - `tokens.css` with a small light and dark override delta
+
+Nested theme regions keep the brand. Each skeleton's light block also matches
+`[data-theme="light"]` and `[data-bw-brand="…"] [data-theme="light"]`, and its
+dark block matches `[data-bw-brand="…"] [data-theme="dark"]`, so a dark band
+inside a light branded page (or the reverse) takes the brand's values for that
+theme instead of the kit defaults. Put `data-theme` on the region itself; a
+brand element without its own `data-theme` takes the brand's light values.
 - `preview/README.md` pointing at the interim preview expectation and #268
 
 Optional torture skeletons (fictional; not recommended product looks):

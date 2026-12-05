@@ -2064,6 +2064,18 @@ input.bw-toggle:disabled::before {
 .bw-form-errors__list li::marker {
   color: var(--bw-color-danger);
 }
+/* Each entry links to its field (the GOV.UK error-summary pattern): the link
+ * keeps the body ink with a danger underline, so the list stays readable. */
+.bw-form-errors__list a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--bw-color-danger);
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.2em;
+}
+.bw-form-errors__list a:hover {
+  text-decoration-thickness: 2px;
+}
 
 /* --- Whole-form renderer (brickwork#53, FRM-002/003/019) -------------------- */
 
@@ -3348,6 +3360,19 @@ button.bw-account-menu__item {
   background: var(--bw-color-surface);
   padding: var(--bw-space-2) var(--bw-space-3);
   color: var(--bw-color-fg);
+  transition: var(--bw-transition-colors);
+}
+/* The chip is the visible control: it takes the hover pre-light and carries
+ * the focus ring when its inner select is keyboard-focused. */
+.bw-window-control:hover {
+  border-color: color-mix(in oklab, var(--bw-color-border) 70%, var(--bw-color-fg));
+}
+.bw-window-control:has(:focus-visible) {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+.bw-window-control :focus-visible {
+  outline: none;
 }
 .bw-window-control__icon {
   display: inline-flex;

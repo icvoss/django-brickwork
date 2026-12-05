@@ -5,8 +5,13 @@
  * Not a product identity. Values deliberately exaggerated for level demos.
  */
 
+/* Light values also apply to a light region nested inside a dark one, and
+ * dark values to a dark region nested inside a brand subtree, so a
+ * [data-theme] section keeps the brand in either direction. */
 :root,
-[data-bw-brand="teal-rounded"] {
+[data-theme="light"],
+[data-bw-brand="teal-rounded"],
+[data-bw-brand="teal-rounded"] [data-theme="light"] {
   --bw-color-surface: oklch(0.985 0.004 240);
   --bw-color-surface-raised: oklch(1 0.002 240);
   --bw-color-fg: oklch(0.26 0.02 250);
@@ -38,7 +43,8 @@
 }
 
 [data-theme="dark"],
-[data-bw-brand="teal-rounded"][data-theme="dark"] {
+[data-bw-brand="teal-rounded"][data-theme="dark"],
+[data-bw-brand="teal-rounded"] [data-theme="dark"] {
   --bw-color-surface: oklch(0.23 0.02 250);
   --bw-color-surface-raised: oklch(0.28 0.02 250);
   --bw-color-fg: oklch(0.93 0.01 90);
