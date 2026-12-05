@@ -105,9 +105,11 @@ def test_teal_rounded_differs_from_defaults_on_gate_axes() -> None:
         assert pack_val != default_val, f"{name} torture value equals package default"
 
 
-def test_component_button_radius_aliases_radius_md() -> None:
-    assert "var(--bw-radius-md)" in _DEFAULTS
+def test_component_button_radius_aliases_radius_lg() -> None:
+    # Foundation v2 (@bwui 0.2.0, icvoss/brickwork#360) moved buttons and the
+    # shared control radius from md to lg.
+    assert "var(--bw-radius-lg)" in _DEFAULTS
     assert re.search(
-        r"--bw-component-button-radius\s*:\s*var\(--bw-radius-md\)",
+        r"--bw-component-button-radius\s*:\s*var\(--bw-radius-lg\)",
         _DEFAULTS,
-    ), "button radius must track --bw-radius-md so L3 md moves buttons"
+    ), "button radius must track --bw-radius-lg so L3 lg moves buttons"

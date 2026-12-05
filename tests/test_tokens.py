@@ -486,9 +486,9 @@ def test_heading_section_role_ships_with_heading_xl_defaults() -> None:
     tokens_css = (_DIST / "tokens.css").read_text()
     for prop, scale in (
         ("family", "var(--bw-font-family-display)"),
-        # ADR-127: the role picks the ladder step that renders heading-xl's size
-        # (1.5rem at comfortable); the raw names above lg moved up one step.
-        ("size", "var(--bw-font-size-2xl)"),
+        # Foundation v2 (@bwui 0.2.0): heading-xl and heading-section both pick
+        # 3xl on the sevenths scale (24px at the 14px comfortable base).
+        ("size", "var(--bw-font-size-3xl)"),
         ("line-height", "var(--bw-font-line-height-tight)"),
         ("weight", "var(--bw-font-weight-semibold)"),
         ("tracking", "var(--bw-font-tracking-tight)"),

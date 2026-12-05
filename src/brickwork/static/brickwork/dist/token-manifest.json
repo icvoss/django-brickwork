@@ -249,6 +249,7 @@
     "--bw-control-height",
     "--bw-control-icon-size",
     "--bw-control-padding-inline",
+    "--bw-control-radius",
     "--bw-debounce-search",
     "--bw-density-card-padding",
     "--bw-density-control-height",

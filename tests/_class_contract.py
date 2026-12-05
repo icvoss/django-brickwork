@@ -130,39 +130,5 @@ UNSTYLED_BY_DESIGN: set[str] = {
 # design": tests/test_combobox.py::test_pending_pin_classes_expire_once_the_pin_styles_them
 # fails the moment the vendored CSS styles one of them, so an entry here cannot
 # go stale. Add an entry only when a template ships ahead of the pin.
-PENDING_BWUI_CSS_PIN: set[str] = {
-    # icvoss/brickwork#359 (product gallery, choice cards, compare): styled in
-    # the monorepo, shipped in the next @bwui/css publish.
-    "bw-product-gallery",
-    "bw-product-gallery--portrait",
-    "bw-product-gallery--cover",
-    "bw-product-gallery__input",
-    "bw-product-gallery__thumb",
-    "bw-product-gallery__thumb-image",
-    "bw-product-gallery__figure",
-    "bw-product-gallery__image",
-    "bw-product-gallery__caption",
-    "bw-choice-cards",
-    "bw-choice-cards--cols-2",
-    "bw-choice-cards--cols-3",
-    "bw-choice-cards__legend",
-    "bw-choice-cards__list",
-    "bw-choice-card",
-    "bw-choice-card__input",
-    "bw-choice-card__body",
-    "bw-choice-card__title",
-    "bw-choice-card__description",
-    "bw-choice-card__meta",
-    "bw-compare",
-    "bw-compare__stage",
-    "bw-compare__before",
-    "bw-compare__after",
-    "bw-compare__divider",
-    "bw-compare__handle",
-    "bw-compare__label",
-    "bw-compare__label--before",
-    "bw-compare__label--after",
-    "bw-compare__range",
-    "bw-compare__caption",
-}
+PENDING_BWUI_CSS_PIN: set[str] = set()
 UNSTYLED_BY_DESIGN |= PENDING_BWUI_CSS_PIN
