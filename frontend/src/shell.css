@@ -358,8 +358,11 @@
   block-size: 1rem;
   padding-inline: 0.2rem;
   border-radius: var(--bw-radius-full);
-  background: var(--bw-color-danger);
-  color: var(--bw-color-fg-on-accent);
+  /* The solid danger pair (icvoss/brickwork#291), as .bw-btn--danger: the
+   * ink is contrast-paired with the fill, never the accent foreground, which
+   * a brand can tune for a hue that fails on danger (brickwork#271). */
+  background: var(--bw-color-danger-solid);
+  color: var(--bw-color-danger-solid-fg);
   font-size: 0.625rem;
   font-weight: var(--bw-font-weight-bold);
   display: grid;
@@ -1022,6 +1025,20 @@
   min-block-size: 100vh;
 }
 
+/* Site-chrome parent (ADR-130, icvoss/brickwork#347): <div class="bw-site">
+ * wraps brickwork/shell/site.html's header, the layout's <main> and the
+ * footer in a flex column at min-block-size: 100vh, the role .bw-marketing
+ * and .bw-docs-shell play for their shells. The layout's <main>
+ * (.bw-marketing__content or .bw-docs) is the one growing member and
+ * .bw-site-footer takes margin-block-start: auto, so a short page pins the
+ * footer to the viewport bottom. Defined here, not in marketing.css, because
+ * site.html is core and family-neutral (ADR-090). */
+.bw-site {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+}
+
 .bw-docs-site-header:empty,
 .bw-docs-site-footer:empty {
   display: none;
@@ -1152,7 +1169,7 @@
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-md);
   color: var(--bw-color-fg);
-  font-family: var(--bw-font-family-display);
+  font-family: var(--bw-text-label-family); /* role token, not the display face (#310) */
   font-weight: var(--bw-font-weight-semibold);
   text-decoration: none;
 }
@@ -1171,7 +1188,7 @@
   padding-inline: var(--bw-space-3);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-md);
-  font-family: var(--bw-font-family-display);
+  font-family: var(--bw-text-label-family); /* role token, not the display face (#310) */
   font-weight: var(--bw-font-weight-semibold);
   color: var(--bw-color-fg);
   cursor: pointer;
@@ -1314,7 +1331,9 @@
   margin: 0;
   margin-block-end: var(--bw-space-3);
   color: var(--bw-color-fg);
-  font-family: var(--bw-font-family-display);
+  /* A role token, not the raw display face (icvoss/brickwork#310), so the
+   * title follows the label role a product repoints. */
+  font-family: var(--bw-text-label-family);
   font-size: var(--bw-text-label-size);
   font-weight: var(--bw-font-weight-semibold);
 }

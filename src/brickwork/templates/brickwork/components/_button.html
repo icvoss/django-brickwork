@@ -12,8 +12,8 @@ form with several submits can tell the server which one was pressed:
 read server-side as request.POST["bulk_action"]. bw_button rejects name/value
 alongside href rather than dropping them silently.
 
-form_id (icvoss/brickwork#263; the bw_button tag argument is pending
-icvoss/django-brickwork#777; until it lands the tag does not forward it) rides on the
+form_id (icvoss/brickwork#263; the bw_button tag forwards it from django-brickwork
+4.8.0, icvoss/django-brickwork#777) rides on the
 <button> branch only and renders the HTML `form` attribute, so a button that
 sits outside its <form> in the DOM (a page-header Save, a modal footer) still
 submits it, once the tag forwards it:

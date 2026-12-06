@@ -127,8 +127,9 @@ Responsive: no breakpoint switch; no width-dependent CSS on any .bw-trend*
 Closed options (icvoss/brickwork#320, ADR-060 s2): trend, sentiment are validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof trend '' as trend %}{% firstof sentiment '' as sentiment %}{% bw_options component="brickwork/components/_trend_indicator.html" trend=trend sentiment=sentiment %}
 {% if trend %}
 <span class="bw-trend bw-trend--{% if trend == "up" %}up{% elif trend == "down" %}down{% else %}flat{% endif %}{% if sentiment == "good" %} bw-trend--good{% elif sentiment == "bad" %} bw-trend--bad{% endif %}{% if css_class %} {{ css_class }} {{ css_class }}--{% if trend == "up" %}up{% elif trend == "down" %}down{% else %}flat{% endif %}{% if sentiment == "good" %} {{ css_class }}--good{% elif sentiment == "bad" %} {{ css_class }}--bad{% endif %}{% endif %}">

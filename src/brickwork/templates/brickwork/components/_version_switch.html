@@ -34,8 +34,9 @@ Responsive: no breakpoint switch; the panel uses the same menu min-width
 Closed options (icvoss/brickwork#320, ADR-060 s2): placement is validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
   placement ("start" default | "end")
 {% endcomment %}{% firstof placement '' as placement %}{% bw_options component="brickwork/components/_version_switch.html" placement=placement %}
 <details class="bw-version-switch{% if placement == 'end' %} bw-version-switch--end{% endif %}">

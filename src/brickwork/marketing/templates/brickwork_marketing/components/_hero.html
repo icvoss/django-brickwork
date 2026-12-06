@@ -193,8 +193,9 @@ Responsive: media_placement="below" (the default), "behind" and "above"
 Closed options (icvoss/brickwork#320, ADR-060 s2): align, eyebrow_marker, eyebrow_tone, media_placement, media_shape, atmosphere, reveal, width are validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof align '' as align %}{% firstof eyebrow_marker '' as eyebrow_marker %}{% firstof eyebrow_tone '' as eyebrow_tone %}{% firstof media_placement '' as media_placement %}{% firstof media_shape '' as media_shape %}{% firstof atmosphere '' as atmosphere %}{% firstof reveal '' as reveal %}{% firstof width '' as width %}{% bw_options component="brickwork_marketing/components/_hero.html" align=align eyebrow_marker=eyebrow_marker eyebrow_tone=eyebrow_tone media_placement=media_placement media_shape=media_shape atmosphere=atmosphere reveal=reveal width=width %}
 <section class="bw-hero bw-hero--{% firstof align 'start' %}{% if media_placement == 'behind' %} bw-hero--media-behind{% elif media_placement == 'beside' %} bw-hero--media-beside{% elif media_placement == 'above' %} bw-hero--media-above{% endif %}{% if media_shape == 'circle' %} bw-hero--media-circle{% endif %}{% if atmosphere == 'soft-stage' %} bw-hero--atmosphere-soft-stage{% endif %}{% if reveal == 'enter' %} bw-hero--reveal-enter{% endif %}{% if width == 'bleed' %} bw-hero--bleed{% endif %}">
   {% if atmosphere == 'soft-stage' %}<div class="bw-stage" aria-hidden="true"></div>{% endif %}<div class="bw-hero__copy">

@@ -78,6 +78,9 @@ _COMPOSED: dict[str, int] = {
     "components/_popover.html|x-data|id|escapejs": 1,
     "components/_ranked_list.html|style|row.percent": 1,
     "components/_site_header.html|class|site_header_modifiers": 1,
+    # ADR-130: site.html carries the same header markup inline (parity with
+    # _site_header.html), so the same composed modifier site appears twice.
+    "shell/site.html|class|site_header_modifiers": 1,
     "components/_skeleton.html|class|variant": 1,
     "components/_sparkline.html|class|tone|direction": 1,
     "components/_sparkline.html|d|marker_cx|marker_cy": 1,

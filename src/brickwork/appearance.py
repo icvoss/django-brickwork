@@ -293,12 +293,20 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
     "brickwork/components/_tooltip.html": {"placement": ANCHOR_PLACEMENTS},
     "brickwork/components/_trend_indicator.html": {"trend": TREND_DIRECTIONS, "sentiment": SENTIMENTS},
     "brickwork/components/_version_switch.html": {"placement": PLACEMENTS},
+    # Validated on include as well as by their tags (icvoss/brickwork#296).
+    "brickwork/components/_filter_bar.html": {"submit_variant": BUTTON_VARIANTS},
+    "brickwork/components/_token_specimen.html": {"heading_level": frozenset({"sm", "md", "lg"})},
     "brickwork/forms/_form.html": {"layout": FORM_LAYOUTS},
     "brickwork/nav/_nav.html": {"orientation": NAV_ORIENTATIONS, "labels": NAV_LABELS},
     "brickwork/nav/_nav_rail.html": {"variant": RAIL_VARIANTS},
     "brickwork/shell/app.html": {"layout": frozenset({"sidebar", "topbar", "regions"})},
     "brickwork_marketing/components/_cta.html": {"align": frozenset({"center", "start"})},
-    "brickwork_marketing/components/_feature_grid.html": {"variant": frozenset({"cards", "bordered"})},
+    # columns arrives as an int or a digit string; the template normalises it
+    # through {% firstof %}, which renders a string (icvoss/brickwork#344).
+    "brickwork_marketing/components/_feature_grid.html": {
+        "variant": frozenset({"cards", "bordered"}),
+        "columns": frozenset({"2", "3", "4"}),
+    },
     "brickwork_marketing/components/_hero.html": {
         "align": frozenset({"start", "center", "end"}),
         "eyebrow_marker": frozenset({"none", "rule"}),

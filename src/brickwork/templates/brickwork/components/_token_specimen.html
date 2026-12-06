@@ -41,7 +41,10 @@ Accessibility: the specimen is a section with an h2; each theme pane is a
 Responsive: panes stack to one column below --bw-breakpoint-md; row grid
   remains name | sample | value at every width, with the contrast sample
   wrapping under the name when needed.
-{% endcomment %}
+
+Closed options (icvoss/brickwork#296, ADR-060 s2): heading_level is validated
+through {% bw_options %} on an include too, not only by the tag.
+{% endcomment %}{% firstof heading_level '' as bw_specimen_heading_level %}{% bw_options component="brickwork/components/_token_specimen.html" heading_level=bw_specimen_heading_level %}
 <section class="bw-token-specimen" data-bw-token-specimen>
   {% if heading %}<h2 class="bw-token-specimen__heading{% if heading_level != "md" %} bw-token-specimen__heading--{{ heading_level }}{% endif %}">{{ heading }}</h2>{% endif %}
   <div class="bw-token-specimen__panes">

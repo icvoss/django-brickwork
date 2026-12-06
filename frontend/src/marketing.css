@@ -40,18 +40,21 @@
   inline-size: 100%;
 }
 
-/* Clearance on the marketing root (inherits to content), not on the header:
- * custom properties do not cross to siblings. Value = logo row + header
+/* Clearance on the page root (inherits to content), not on the header. The
+ * root is .bw-marketing on the marketing shell or .bw-site on the marketing
+ * layout (ADR-130); only those two render .bw-marketing__content, so overlay
+ * stays marketing-only by convention. Not on the header: custom
+ * properties do not cross to siblings. Value = logo row + header
  * inner block padding so copy clears the fixed chrome. Local cascade vars
  * always carry a fallback so they are not mistaken for tokens.css emits
  * (test_frontend_css_only_references_emitted_token_names). */
-.bw-marketing:has(> .bw-site-header--overlay) {
+:is(.bw-site, .bw-marketing):has(> .bw-site-header--overlay) {
   --bw-marketing-header-clearance: calc(
     var(--bw-component-logo-height) + (var(--bw-space-3) * 2) + var(--bw-space-2)
   );
 }
 
-.bw-marketing:has(> .bw-site-header--overlay) .bw-marketing__content > .bw-hero:first-child {
+:is(.bw-site, .bw-marketing):has(> .bw-site-header--overlay) .bw-marketing__content > .bw-hero:first-child {
   padding-block-start: calc(
     var(
         --bw-marketing-header-clearance,
@@ -60,7 +63,7 @@
   );
 }
 
-.bw-marketing:has(> .bw-site-header--overlay)
+:is(.bw-site, .bw-marketing):has(> .bw-site-header--overlay)
   .bw-marketing__content
   > *:first-child:not(.bw-hero) {
   /* Clearance replaces #111's margin for overlay: the header is out of flow,

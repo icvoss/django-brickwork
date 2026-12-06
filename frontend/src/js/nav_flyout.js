@@ -116,7 +116,26 @@ export default function navFlyout() {
         if (!trigger || !links.length || !(target instanceof Element)) return;
         if (!event.shiftKey && trigger.contains(target)) {
           event.preventDefault();
-          links[0].focus();
+          const first = links[0];
+          if (first.getClientRects().length) {
+            first.focus();
+            return;
+          }
+          // The panel is not displayed yet: Alpine applies x-show after
+          // open() returns, so a Tab pressed in the same tick as Enter would
+          // focus a display:none link and do nothing (icvoss/brickwork#304).
+          // Focus it once the panel renders; if it still cannot take focus,
+          // fall through to the next tabbable after the trigger, so Tab is
+          // never swallowed.
+          this.$nextTick(() => {
+            first.focus();
+            if (document.activeElement === first) return;
+            const next = this._tabbableAfter(trigger);
+            if (next) {
+              this.close("focusout");
+              next.focus();
+            }
+          });
         } else if (event.shiftKey && trigger.contains(target)) {
           const prev = this._tabbableBefore(trigger);
           if (!prev) return;

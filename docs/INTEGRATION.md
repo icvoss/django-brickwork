@@ -1462,6 +1462,135 @@ Section rhythm (`.bw-marketing__content > * + *`) still applies to
 Other roots can adopt the wrap when they next need atmosphere past the
 legacy rail.
 
+## 14. One site chrome for every public page: `site.html` and the layouts (ADR-130, icvoss/django-brickwork#810)
+
+From 4.11.0 a project defines its public header and footer **once**, and every
+public page inherits them. Three package templates make this work:
+
+| Template | Role |
+|---|---|
+| `brickwork/shell/site.html` (core) | The chrome parent. Carries the shared header and footer (the same markup as `_site_header.html` and `_site_footer.html`), wrapped in `<div class="bw-site">`. Renders no `<main>`. |
+| `brickwork/layout/docs.html` (core) | Docs page kind: `<main id="bw-main" class="bw-docs">`, article before rail (ADR-091), `docs_header*`, `docs_footer*`, `docs_nav*`, `content`. |
+| `brickwork_marketing/layout/marketing.html` | Marketing page kind: `<main id="bw-main" class="bw-marketing__content">`, `content`, shell variant `marketing`, loads the overlay script. Needs `brickwork.marketing` installed. |
+
+The existing shells are unchanged and supported. Keep using them for pages that
+must not carry your site chrome (another brand, a specimen, a demo).
+
+### The recipe
+
+1. Pin `django-brickwork>=4.11` **in the same change** as step 2. A project file
+   that extends `brickwork/shell/site.html` on an older pin raises
+   `TemplateDoesNotExist`.
+2. Add **one** file to your project, at exactly this path, in a `DIRS` entry
+   (searched before app directories) or in an app listed before `brickwork`:
+
+   ```django
+   {# templates/brickwork/shell/site.html #}
+   {% extends "brickwork/shell/site.html" %}
+   {% load i18n static brickwork_components %}
+   {% block brand_logo %}<img src="{% static 'img/mark.svg' %}" alt="" width="24" height="24">{% endblock %}
+   {% block brand_wordmark %}<a href="/">Acme</a>{% endblock %}
+   {% block site_nav %}
+     <a href="/features/">{% translate "Features" %}</a>
+     <a href="/pricing/">{% translate "Pricing" %}</a>
+     <a href="/docs/">{% translate "Docs" %}</a>
+   {% endblock %}
+   {% block site_actions %}{% bw_button "Sign up" href="/signup/" variant="primary" size="sm" %}{% endblock %}
+   {% block site_footer %}{% include "brickwork_marketing/components/_marketing_footer_groups.html" with groups=footer_groups %}{% endblock %}
+   {% block footer_legal %}&copy; Acme Ltd{% endblock %}
+   ```
+
+   It extends the package file **of the same name**. Django documents this form:
+   "By using the same template name as you are inheriting from, `{% extends %}`
+   can be used to inherit a template at the same time as overriding it."
+3. Point each public page at a layout, never at `site.html`:
+
+   ```django
+   {% extends "brickwork_marketing/layout/marketing.html" %}
+   {% block page_title %}Pricing{% endblock %}
+   {% block content %}...{% endblock %}
+   ```
+
+   A page that extends `site.html` directly renders no `<main>`, leaves the skip
+   link pointing nowhere and reports shell variant `base`.
+4. Before moving a docs-shell page onto `brickwork/layout/docs.html`, grep it for
+   `docs_site_header`, `docs_site_header_region`, `docs_site_footer` and
+   `docs_site_footer_region`. The layout does not render them, so a moved page
+   that still defines them loses that content without an error. Move it into
+   your `site.html`.
+
+### Blocks
+
+`site.html` defines `brand_logo`, `brand_wordmark`, `site_nav_region`,
+`site_nav`, `site_actions_region`, `site_actions`, `site_header_modifiers`,
+`site_header_attrs`, `site_footer_region`, `site_footer`, `footer_legal` and
+`layout`. `site_header_modifiers` and `site_header_attrs` default to the
+context variables of the same name, so `{{ block.super }}` and the variable both
+work. Override `site_nav_region` or `site_footer_region` empty to drop the nav
+or the footer landmark. No mobile nav toggle ships on `site.html`: include
+`brickwork_marketing/components/_mobile_nav_toggle.html` in your
+`site_nav_region` if you want one.
+
+A marketing page opts into the overlay header by filling
+`site_header_modifiers` with `bw-site-header--overlay`. Overlay is
+marketing-only by convention; the docs layout has no clearance for it.
+
+### Reserved names
+
+Block names are one namespace across the whole chain, and the more-derived
+template wins silently. In your `site.html`:
+
+- **Never define `shell` or `bw_js_registration_check`.** `brickwork.E002`
+  (an Error) reports it.
+- **Do not define `content` or any `docs_*` block.** Nothing checks this: an
+  override that nests `content` in its footer renders the page body twice.
+- `layout` is harmless there (the layouts define it lower in the chain and
+  win), and the L0 blocks (`page_title`, `head_extra`, `head_js`, `body_js`)
+  must call `{{ block.super }}` if they add to them.
+
+`brickwork.W002` (a Warning) reports a `site.html` override that the loaders
+find **after** the package's own copy, which renders the package's empty
+chrome instead of yours. Fix the order (`DIRS`, or your app before
+`brickwork`) rather than silencing it.
+
+### Consumer test
+
+The package cannot see your override, so add a test of your own:
+
+```python
+import re
+from django.template import engines
+from django.template.loader import get_template
+from django.template.loader_tags import BlockNode
+from django.conf import settings
+
+ALLOWED = {
+    "brand_logo", "brand_wordmark", "site_nav_region", "site_nav",
+    "site_actions_region", "site_actions", "site_header_modifiers",
+    "site_header_attrs", "site_footer_region", "site_footer", "footer_legal",
+    "page_title", "head_extra", "head_js", "body_js",
+}
+
+def test_site_override_is_ours_and_defines_only_chrome_blocks():
+    template = get_template("brickwork/shell/site.html")
+    assert str(settings.BASE_DIR) in str(template.origin.name)
+    names = {n.name for n in template.template.nodelist.get_nodes_by_type(BlockNode)}
+    assert names <= ALLOWED, names - ALLOWED
+
+def test_no_page_extends_site_html_directly():
+    for path in (settings.BASE_DIR / "templates").rglob("*.html"):
+        if path.match("brickwork/shell/site.html"):
+            continue
+        assert '{% extends "brickwork/shell/site.html" %}' not in path.read_text()
+
+def test_each_layout_page_renders_one_of_each_landmark(client):
+    for url in ["/", "/docs/"]:
+        html = client.get(url).content.decode()
+        assert len(re.findall(r"<main\b", html)) == 1
+        assert html.count('<header class="bw-site-header') == 1
+        assert html.count('<footer class="bw-site-footer"') == 1
+```
+
 ## Contribute back
 
 If a seam here was thin for your integration, or you hit a paper-cut this guide

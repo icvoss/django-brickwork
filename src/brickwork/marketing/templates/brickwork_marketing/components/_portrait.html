@@ -40,8 +40,9 @@ Responsive: stacks below --bw-breakpoint-md; two-column from md up.
 Closed options (icvoss/brickwork#320, ADR-060 s2): align is validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof align '' as align %}{% bw_options component="brickwork_marketing/components/_portrait.html" align=align %}
 {% if image or name or role or body or primary_cta or secondary_cta or primary_cta_label or secondary_cta_label %}
 <section class="bw-portrait bw-portrait--align-{% firstof align 'start' %}">

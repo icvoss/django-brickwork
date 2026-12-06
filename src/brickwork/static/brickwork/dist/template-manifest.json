@@ -62,9 +62,11 @@
       "name": "body_js",
       "declaredIn": [
         "brickwork/shell/base.html",
+        "brickwork_marketing/layout/marketing.html",
         "brickwork_marketing/shell/marketing.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
@@ -74,9 +76,11 @@
         "brickwork/components/_site_header.html",
         "brickwork/shell/app.html",
         "brickwork/shell/auth.html",
+        "brickwork/shell/site.html",
         "brickwork_marketing/shell/marketing.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
@@ -86,9 +90,11 @@
         "brickwork/components/_site_header.html",
         "brickwork/shell/app.html",
         "brickwork/shell/auth.html",
+        "brickwork/shell/site.html",
         "brickwork_marketing/shell/marketing.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
@@ -167,13 +173,16 @@
     {
       "name": "content",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/app.html",
         "brickwork/shell/auth.html",
         "brickwork/shell/centred.html",
         "brickwork/shell/docs.html",
+        "brickwork_marketing/layout/marketing.html",
         "brickwork_marketing/shell/marketing.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
@@ -198,54 +207,66 @@
     {
       "name": "docs_footer",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/docs.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "docs_footer_region",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/docs.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "docs_header",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/docs.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "docs_header_region",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/docs.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "docs_nav",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/docs.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "docs_nav_region",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/docs.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
@@ -331,9 +352,11 @@
       "name": "footer_legal",
       "declaredIn": [
         "brickwork/components/_site_footer.html",
+        "brickwork/shell/site.html",
         "brickwork_marketing/shell/marketing.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
@@ -400,6 +423,17 @@
       ],
       "consumption": [
         "include"
+      ]
+    },
+    {
+      "name": "layout",
+      "declaredIn": [
+        "brickwork/layout/docs.html",
+        "brickwork/shell/site.html",
+        "brickwork_marketing/layout/marketing.html"
+      ],
+      "consumption": [
+        "extend"
       ]
     },
     {
@@ -675,23 +709,28 @@
         "brickwork/shell/base.html",
         "brickwork/shell/centred.html",
         "brickwork/shell/docs.html",
+        "brickwork/shell/site.html",
         "brickwork_marketing/shell/marketing.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "shell_variant",
       "declaredIn": [
+        "brickwork/layout/docs.html",
         "brickwork/shell/app.html",
         "brickwork/shell/auth.html",
         "brickwork/shell/base.html",
         "brickwork/shell/centred.html",
         "brickwork/shell/docs.html",
+        "brickwork_marketing/layout/marketing.html",
         "brickwork_marketing/shell/marketing.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
@@ -752,45 +791,82 @@
     {
       "name": "site_actions",
       "declaredIn": [
-        "brickwork/components/_site_header.html"
+        "brickwork/components/_site_header.html",
+        "brickwork/shell/site.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "site_actions_region",
       "declaredIn": [
-        "brickwork/components/_site_header.html"
+        "brickwork/components/_site_header.html",
+        "brickwork/shell/site.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "site_footer",
       "declaredIn": [
-        "brickwork/components/_site_footer.html"
+        "brickwork/components/_site_footer.html",
+        "brickwork/shell/site.html"
       ],
       "consumption": [
+        "extend",
         "include"
+      ]
+    },
+    {
+      "name": "site_footer_region",
+      "declaredIn": [
+        "brickwork/shell/site.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "site_header_attrs",
+      "declaredIn": [
+        "brickwork/shell/site.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "site_header_modifiers",
+      "declaredIn": [
+        "brickwork/shell/site.html"
+      ],
+      "consumption": [
+        "extend"
       ]
     },
     {
       "name": "site_nav",
       "declaredIn": [
-        "brickwork/components/_site_header.html"
+        "brickwork/components/_site_header.html",
+        "brickwork/shell/site.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },
     {
       "name": "site_nav_region",
       "declaredIn": [
-        "brickwork/components/_site_header.html"
+        "brickwork/components/_site_header.html",
+        "brickwork/shell/site.html"
       ],
       "consumption": [
+        "extend",
         "include"
       ]
     },

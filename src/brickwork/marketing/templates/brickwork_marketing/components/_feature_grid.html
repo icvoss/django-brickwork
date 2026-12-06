@@ -49,6 +49,7 @@ Optional context:
            emphasis. Absent means omitted.
   columns  (2|3|4, default 3): responsive down to one column on narrow
            viewports (bw-feature-grid--<n> selects the CSS grid template).
+           Any other value raises TemplateSyntaxError (#344).
   variant  ("cards" default | "bordered", #646): grid chrome. Omitted (or
            the honestly-named "cards") keeps the gapped raised cards and
            emits no modifier class, byte-identical to before #646.
@@ -81,12 +82,13 @@ Layout: root carries .bw-section; content sits in .bw-section__inner
   shell, not from `.bw-marketing__content > *` alone. See
   `_section.html` for the class contract and migration notes.
 
-Closed options (icvoss/brickwork#320, ADR-060 s2): variant is validated here through {% bw_options %},
+Closed options (icvoss/brickwork#320, #344, ADR-060 s2): variant and columns are validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
-{% endcomment %}{% firstof variant '' as variant %}{% bw_options component="brickwork_marketing/components/_feature_grid.html" variant=variant %}
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
+{% endcomment %}{% firstof variant '' as variant %}{% firstof columns '' as bw_feature_grid_columns %}{% bw_options component="brickwork_marketing/components/_feature_grid.html" variant=variant columns=bw_feature_grid_columns %}
 {% if heading or lede or items %}
 <section class="bw-section bw-feature-grid-section">
   <div class="bw-section__inner">

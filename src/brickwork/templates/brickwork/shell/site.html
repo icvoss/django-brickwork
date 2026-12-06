@@ -1,0 +1,107 @@
+{% extends "brickwork/shell/base.html" %}
+{% load i18n %}
+{% comment %}
+Site-chrome parent for public pages (ADR-130, icvoss/brickwork#347). This is
+L1 in the chain:
+
+  brickwork/shell/base.html                        L0 document skeleton
+  └── brickwork/shell/site.html                    L1 this file: public chrome
+      └── <project>/templates/brickwork/shell/site.html
+                                                   L2 the project's own file of
+                                                      the same name: extends this
+                                                      one, fills the chrome once
+          └── brickwork/layout/docs.html or
+              brickwork_marketing/layout/marketing.html
+                                                   L3 layouts: own <main>
+              └── <project page>                   L4 fills the layout's blocks
+
+Layouts {% extends "brickwork/shell/site.html" %} by that literal name, so
+Django resolves it to the project's L2 file when one is found first in loader
+order (BR-BW-TPL-002), and the L2 file's own extends of the same name resolves
+to this package copy. A page extends a layout, never this file: a page that
+extends it directly renders no <main>, leaves the skip link dangling and
+reports shell variant "base" (BR-BW-TPL-006).
+
+Additive (ADR-130): the shells (marketing, docs, auth, centred, app) are
+unchanged and supported. They remain the chrome-free route for a project with
+more than one brand.
+
+The header and footer markup is inline, not included, because blocks inside
+an {% include %} cannot be overridden from an extending template. It is kept
+in parity with brickwork/components/_site_header.html and _site_footer.html
+(django-brickwork tests/test_shell.py pins it). The header class attribute
+keeps a trailing space when site_header_modifiers is empty; the parity test
+normalises it.
+
+Named blocks (semver-public, BR-BW-TPL-001), all empty-graceful:
+  brand_logo, brand_wordmark      wrapped in .bw-site-header__brand-mark and
+                                  __brand-wordmark
+  site_nav_region, site_nav       <nav aria-label="Primary"> and its content;
+                                  override the region empty to drop the nav
+  site_actions_region, site_actions
+                                  header-end action cluster
+  site_header_modifiers           extra classes on <header>; the default
+                                  renders the context variable of the same
+                                  name, so {{ block.super }} and the variable
+                                  both work. A marketing-layout page opts into
+                                  overlay with bw-site-header--overlay
+                                  (ADR-105; marketing-only by convention).
+  site_header_attrs               extra attributes on <header> (include a
+                                  leading space); default renders the context
+                                  variable of the same name
+  site_footer_region              the footer landmark; override empty to
+                                  remove it
+  site_footer, footer_legal       footer content slot and fine print
+  layout                          everything between header and footer. The
+                                  layouts own it and render <main id="bw-main">
+                                  inside it exactly once.
+
+Reserved: a project's L2 file must not define `shell` or
+`bw_js_registration_check` (django-brickwork system check brickwork.E002).
+`content` and every `docs_*` block are reserved by convention: block names are
+one namespace across the chain, so an L2 file that defines `content` in its
+footer renders the page body twice.
+
+No mobile nav toggle ships here. A project that wants one includes
+brickwork_marketing/components/_mobile_nav_toggle.html in its L2
+site_nav_region, having installed brickwork.marketing.
+
+States: none of its own.
+Accessibility: one banner (<header>), one contentinfo (<footer>) and the
+  layout's one <main id="bw-main">; the skip link comes from base.html.
+Responsive: .bw-site is a flex column at min-block-size: 100vh (shell.css),
+  the role .bw-marketing and .bw-docs-shell play for their shells, so a short
+  page pins the footer to the viewport bottom.
+{% endcomment %}
+{% block shell %}
+<div class="bw-site">
+  {# Site chrome (ADR-113, ADR-130): mirrors brickwork/components/_site_header.html #}
+  <header class="bw-site-header {% block site_header_modifiers %}{% if site_header_modifiers %}{{ site_header_modifiers }}{% endif %}{% endblock %}"{% block site_header_attrs %}{% if site_header_attrs %}{{ site_header_attrs }}{% endif %}{% endblock %}>
+    <div class="bw-site-header__inner">
+      <div class="bw-site-header__brand">
+        <span class="bw-site-header__brand-mark">{% block brand_logo %}{% endblock %}</span>
+        <span class="bw-site-header__brand-wordmark">{% block brand_wordmark %}{% endblock %}</span>
+        {% block site_nav_region %}
+        <nav class="bw-site-header__nav" aria-label="{% translate 'Primary' %}">
+          {% block site_nav %}{% endblock %}
+        </nav>
+        {% endblock %}
+        {% block site_actions_region %}
+        <div class="bw-site-header__actions">
+          {% block site_actions %}{% endblock %}
+        </div>
+        {% endblock %}
+      </div>
+    </div>
+  </header>
+
+  {% block layout %}{% endblock %}
+
+  {% block site_footer_region %}
+  {# Site chrome (ADR-113, ADR-130): mirrors brickwork/components/_site_footer.html #}
+  <footer class="bw-site-footer">
+    <div class="bw-site-footer__inner">{% block site_footer %}{% endblock %}<div class="bw-site-footer__legal">{% block footer_legal %}{% endblock %}</div></div>
+  </footer>
+  {% endblock %}
+</div>
+{% endblock %}

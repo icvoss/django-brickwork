@@ -159,8 +159,9 @@ Appearance (Beat Phase E, icvoss/django-brickwork#540):
 Closed options (icvoss/brickwork#320, ADR-060 s2): placement is validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof header_recipe '' as header_recipe %}{% firstof footer_recipe '' as footer_recipe %}{% firstof size '' as size %}{% firstof placement '' as placement %}{% bw_options component="brickwork/components/_slide_over.html" header_recipe=header_recipe footer_recipe=footer_recipe size=size placement=placement %}{% firstof slide_over_id "bw-slide-over" as bw_slide_over_instance_id %}
 <div class="bw-slide-over bw-slide-over--size-{% firstof size 'md' %} bw-slide-over--{% firstof placement 'end' %}{% if header_recipe and header_recipe != "plain" %} bw-slide-over--header-{{ header_recipe }}{% endif %}{% if footer_recipe and footer_recipe != "plain" %} bw-slide-over--footer-{{ footer_recipe }}{% endif %}"
      id="{{ bw_slide_over_instance_id }}"

@@ -77,8 +77,9 @@ Responsive: no breakpoint switch. The actions row is
 Closed options (icvoss/brickwork#320, ADR-060 s2): band, width, align are validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof band '' as band %}{% firstof width '' as width %}{% firstof align '' as align %}{% bw_options component="brickwork_marketing/components/_cta.html" band=band width=width align=align %}
 {% if heading %}
 <section class="bw-cta{% if band != 'plain' %} bw-cta--tint{% endif %}{% if width == 'bleed' %} bw-cta--bleed{% endif %}{% if align == 'start' %} bw-cta--align-start{% endif %}">
