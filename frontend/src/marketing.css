@@ -721,16 +721,30 @@ so applying this to it as well would double the space on the
   margin-block-start: var(--bw-component-section-gap-marketing);
 }
 
+/* A hero wrapped in one element (a .bw-theme-region band, a site's own
+ * <div>) still owns its block rhythm. Without this the wrapper took the
+ * 96 px first-section gap and the hero's own padding sat on top of it: a
+ * large blank strip between the header and the hero, found on the first
+ * real consumer. */
+.bw-marketing__content > *:first-child:has(> .bw-hero:first-child) {
+  margin-block-start: 0;
+}
+
 /* --- Hero -------------------------------------------------------------------- */
 
 .bw-hero {
   display: flex;
   flex-direction: column;
   gap: var(--bw-space-8);
-  /* Extra block-end air so the hero reads as its own act before the next
-   * section (icvoss/django-brickwork#510), without fighting the shell's
-   * section-gap token on siblings. */
-  padding-block: var(--bw-space-10) var(--bw-space-4);
+  /* Block rhythm. Block-start scales with the viewport so a desktop hero
+   * opens with real air under the header (a fixed space-10 read as cramped
+   * at 1440 px), and block-end keeps its own breathing room before the
+   * shell's section gap takes over (icvoss/django-brickwork#510). Bands that
+   * paint a background (bleed, atmosphere, theme region) make the two ends
+   * equal below, because there the padding is the band's visible edge. */
+  padding-block:
+    clamp(var(--bw-space-12), calc(var(--bw-space-6) + 4vw), var(--bw-space-20))
+    clamp(var(--bw-space-8), calc(var(--bw-space-4) + 2.5vw), var(--bw-space-12));
   text-align: start;
 }
 
@@ -787,6 +801,21 @@ which also gives
   padding-inline: calc(
     max(0px, (100vw - var(--bw-component-content-max-width-marketing)) / 2) +
       var(--bw-density-page-gutter-inline)
+  );
+}
+
+/* A hero that paints its own band (a bleed band, the soft-stage atmosphere,
+ * or a hero that is itself a .bw-theme-region) shows its padding as the
+ * band's edge, so the block-end must match the block-start. With the
+ * default asymmetric rhythm the meta line sat 16 px off a dark band's
+ * bottom edge. */
+.bw-hero--bleed,
+.bw-hero--atmosphere-soft-stage,
+.bw-hero.bw-theme-region {
+  padding-block-end: clamp(
+    var(--bw-space-12),
+    calc(var(--bw-space-6) + 4vw),
+    var(--bw-space-20)
   );
 }
 
@@ -958,6 +987,12 @@ stronger
 }
 
 .bw-hero__media {
+  /* Fill the band. .bw-hero is a column flex whose align-items is start,
+   * centre or end, which sized this slot to its CONTENT: a product shot of
+   * fluid HTML (no intrinsic width) collapsed to ~380 px in the middle of a
+   * 1440 px centred hero. Media shapes that want to be smaller cap
+   * themselves with max-inline-size (circle, below). */
+  inline-size: 100%;
   max-inline-size: 100%;
 }
 
@@ -1034,6 +1069,8 @@ no scrim. */
 .bw-product-chrome {
   position: relative;
   z-index: 1;
+  /* Product UI is not hero copy: a centred hero must not centre it. */
+  text-align: start;
   overflow: hidden;
   inline-size: 100%;
   border-radius: var(--bw-radius-xl);
@@ -1052,7 +1089,10 @@ no scrim. */
   inset-inline-end: 0;
   inline-size: 90%;
   block-size: 88%;
-  background: var(--bw-color-surface-inverse);
+  /* A tinted sheet, not the inverse surface: inverse painted a black slab
+   * behind the product in light mode and a white one in dark mode, which
+   * read as a heavy frame rather than depth. */
+  background: color-mix(in oklab, var(--bw-color-accent) 16%, var(--bw-color-surface-sunken));
   border-color: transparent;
   box-shadow: var(--bw-elevation-1);
   /* Offset only: no rotate. Decorative depth, not motion. */
@@ -1118,7 +1158,13 @@ copy on top. */
   display: grid;
   position: relative;
   isolation: isolate;
-  padding: var(--bw-space-16) var(--bw-space-8);
+  /* Fluid: a fixed 64 px / 32 px left a 390 px phone with a narrow copy
+   * column inside a thick frame. */
+  padding:
+    clamp(var(--bw-space-12), calc(var(--bw-space-6) + 6vw), var(--bw-space-24))
+    clamp(var(--bw-space-6), calc(var(--bw-space-2) + 4vw), var(--bw-space-16));
+  min-block-size: clamp(22rem, 40vw, 36rem);
+  align-content: center;
   border-radius: var(--bw-radius-2xl);
   overflow: hidden;
   background-color: var(--bw-color-surface-inverse);
@@ -1154,9 +1200,24 @@ so it
 }
 
 .bw-hero--media-behind .bw-hero__media {
-  position: relative;
+  /* Cover the whole panel, padding included. In the shared grid cell the
+   * media sat inside the panel's padding, so a photograph showed a thick
+   * inverse frame on every side instead of running to the rounded edge. */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* An absolutely positioned grid child with a grid-area is positioned
+   * against that grid area (the content box), not the panel: release it so
+   * inset: 0 resolves against the padding box. */
+  grid-area: auto;
   inline-size: 100%;
   block-size: 100%;
+}
+
+/* A bleed photo band runs edge to edge: rounded corners at the viewport
+ * edge read as a clipping bug. */
+.bw-hero--media-behind.bw-hero--bleed {
+  border-radius: 0;
 }
 
 .bw-hero--media-behind .bw-hero__media :where(img, svg){
@@ -1209,8 +1270,16 @@ so the narrow case needs no rule (ADR-057 section 1: a section
 @media (width >= --theme(--breakpoint-md)) {
   .bw-hero--media-beside {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--bw-space-8);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* 32 px was tight at 1440 px; scale the gutter with the viewport. */
+    gap: clamp(var(--bw-space-8), 5vw, var(--bw-space-20));
+  }
+
+  /* Copy and media centre on each other, so a card or product shot no
+   * longer hangs below a top-aligned column. The doubled class beats the
+   * align modifiers (--end set flex-end, which in a grid means bottom). */
+  .bw-hero.bw-hero--media-beside {
+    align-items: center;
   }
 
   .bw-hero--media-beside .bw-hero__copy,
@@ -1221,6 +1290,35 @@ so the narrow case needs no rule (ADR-057 section 1: a section
   .bw-hero--media-beside .bw-hero__media {
     align-self: center;
   }
+
+  /* A half-width column cannot carry the full display size: at 60 px a
+   * short headline broke into four lines beside the media. Same fluid
+   * shape as the base heading, capped at 80% of the display token so a
+   * brand retuning the display size retunes this too. */
+  .bw-hero--media-beside .bw-hero__heading {
+    font-size: clamp(
+      var(--bw-font-size-3xl),
+      calc(var(--bw-space-2) + 3.6vw),
+      calc(var(--bw-text-heading-display-size) * 0.8)
+    );
+  }
+
+  /* A circular portrait beside the copy sits in the middle of its column
+   * at a size that balances the heading, still scaled from the token. */
+  .bw-hero--media-beside.bw-hero--media-circle .bw-hero__media {
+    justify-self: center;
+    max-inline-size: calc(var(--bw-component-hero-media-circle-size) * 1.5);
+  }
+}
+
+/* Centred and end-aligned heroes keep a capped circle on their own axis
+ * now that the media slot fills the band. */
+.bw-hero--center.bw-hero--media-circle .bw-hero__media {
+  margin-inline: auto;
+}
+
+.bw-hero--end.bw-hero--media-circle .bw-hero__media {
+  margin-inline-start: auto;
 }
 
 /* Media shape (#672): circular portrait. Opt-in via media_shape="circle";
@@ -1759,12 +1857,18 @@ and a one-class consumer override still wins here. */
   display: flex;
   align-items: center;
   gap: var(--bw-space-3);
+  /* Pin the attribution to the card foot, so equal-height cards in a
+   * testimonial grid line their names up whatever the quote length. */
+  margin-block-start: auto;
 }
 
 .bw-testimonial__avatar {
   inline-size: var(--bw-space-10);
   block-size: var(--bw-space-10);
   border-radius: var(--bw-radius-full);
+  /* Placeholder disc while an image loads, or for a non-img avatar: an
+   * empty span rendered as nothing and left a hole before the name. */
+  background: var(--bw-color-surface-sunken);
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -1817,7 +1921,9 @@ and a one-class consumer override still wins here. */
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: var(--bw-space-8);
+  /* Wordmarks need more air across than down: a single space-8 packed a
+   * row of logos into one long string at desktop widths. */
+  gap: var(--bw-space-6) clamp(var(--bw-space-8), 4vw, var(--bw-space-12));
 }
 
 .bw-logo-cloud__logo {
@@ -2209,6 +2315,19 @@ so it is not colour-only. It keeps the 24px target floor on its own: at the
   grid-template-columns: 1fr;
   gap: var(--bw-space-8);
   align-items: center;
+}
+
+/* The prose column is the template's unclassed second cell. Give it a
+ * vertical rhythm: heading, lede and CTA otherwise sat flush on each other
+ * (section heading and lede both carry margin 0), and the CTA touched the
+ * lede's last line. align-items: flex-start keeps the button at its own
+ * width instead of stretching across the column. */
+.bw-media-text > :not(.bw-media-text__figure) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bw-space-4);
+  min-inline-size: 0;
 }
 
 .bw-media-text__figure {
@@ -3500,6 +3619,8 @@ same pattern as .bw-bio__profile-link. */
    Reuses the existing product-chrome elevation language. */
 .bw-product-shot {
   margin: 0;
+  /* Product UI is not hero copy: a centred hero must not centre it. */
+  text-align: start;
   inline-size: 100%;
   max-inline-size: 100%;
   overflow: hidden;

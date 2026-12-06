@@ -159,8 +159,11 @@
  * resting button elevation; hover sinks the fill to the sunken surface and
  * firms the border instead of layering the translucent wash (ink on the
  * sunken fill measures 16.28:1 light / 16.25:1 dark). */
+/* The fill is the raised surface (BTN-075): identical to surface in light,
+ * one step lighter in dark, so a secondary button on a raised panel (a modal,
+ * a sheet, a popover, a card) no longer reads as a hole punched through it. */
 .bw-btn--secondary {
-  background: var(--bw-color-surface);
+  background: var(--bw-color-surface-raised);
   color: var(--bw-color-fg);
   border-color: var(--bw-color-border);
 }
@@ -169,7 +172,10 @@
 }
 .bw-btn--secondary:not(.bw-btn--disabled, :disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
   border-color: var(--bw-color-border-strong);
-  background-color: var(--bw-color-surface-sunken);
+  /* The hover overlay over the raised fill (BTN-075): a light grey step in
+   * light, a lighter step in dark, where the sunken hover darkened the button
+   * into the page. The :active overlay replaces it on press. */
+  background-image: linear-gradient(var(--bw-state-hover-overlay), var(--bw-state-hover-overlay));
   box-shadow: var(--bw-component-button-elevation-hover);
   transform: translateY(var(--bw-component-button-hover-translate));
 }
@@ -223,6 +229,26 @@
   background-color: var(--bw-state-active-overlay);
   background-image: none;
   transition-duration: var(--bw-duration-instant);
+}
+/* Toggle state (BTN-074): a secondary or ghost <button> that carries
+ * aria-pressed="true" is a toggle that is on (a toolbar's Bold, a Pin, a
+ * Follow). It reads as pushed in: the sunken fill, a firmer border and the
+ * pressed inset, the same recipe as the active press but held, so on and off
+ * differ by fill, edge and depth, never by colour alone. The guard weighs
+ * 0,3,0 and sits after the variant hovers, so a pressed toggle keeps its
+ * pushed-in look under the pointer; the :active overlay (0,4,0) still shows a
+ * press. Primary and danger carry no toggle look: a filled button is a
+ * command, not a state. A disabled toggle takes the flat disabled colours. */
+.bw-btn--secondary[aria-pressed="true"]:not(.bw-btn--disabled, :disabled, [aria-disabled="true"]) {
+  background-color: var(--bw-color-surface-sunken);
+  border-color: var(--bw-color-border-strong);
+  color: var(--bw-color-fg);
+  box-shadow: var(--bw-elevation-control-pressed);
+  transform: none;
+}
+.bw-btn--ghost[aria-pressed="true"]:not(.bw-btn--disabled, :disabled, [aria-disabled="true"]) {
+  background-color: var(--bw-state-active-overlay);
+  color: var(--bw-color-fg);
 }
 /* Hover-lift is opt-in via --bw-component-button-hover-translate (#649).
  * Prefer no transform when the user asks for reduced motion. */
@@ -378,6 +404,17 @@
   color: inherit;
 }
 
+/* Leading status dot (quality pass 4): a 6px currentColor disc before the
+ * label, as status pills in admin tables read. Decorative (aria-hidden); the
+ * label text carries the status. Takes the badge's tone ink. */
+.bw-badge__dot {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  flex-shrink: 0;
+  border-radius: var(--bw-radius-full);
+  background: currentColor;
+}
+
 /* --- Alerts (docs/components/alert.md) ------------------------------------ */
 
 /* Feedback unit (SIZE-COVERAGE Feedback column). Status colour grammar:
@@ -481,6 +518,27 @@
 .bw-alert__action {
   margin-block-start: var(--bw-space-2);
 }
+/* The ghost button's label lines up with the message's text edge (the
+ * button's own inline padding hangs into the gutter, as in the reference
+ * kits) and takes the variant's title ink, so the action reads as part of
+ * the alert rather than a stray grey control. Same X-fg on X-subtle pairing
+ * as the title, so the same 4.5:1 floor holds. */
+.bw-alert__action > .bw-btn--ghost {
+  margin-inline-start: calc(-1 * var(--bw-control-padding-inline));
+  font-weight: var(--bw-font-weight-semibold);
+}
+.bw-alert--info .bw-alert__action > .bw-btn--ghost {
+  color: var(--bw-color-info-fg);
+}
+.bw-alert--success .bw-alert__action > .bw-btn--ghost {
+  color: var(--bw-color-success-fg);
+}
+.bw-alert--warning .bw-alert__action > .bw-btn--ghost {
+  color: var(--bw-color-warning-fg);
+}
+.bw-alert--danger .bw-alert__action > .bw-btn--ghost {
+  color: var(--bw-color-danger-fg);
+}
 /* The dismiss control (icvoss/django-brickwork issue 137): flex-shrink: 0 so it
  * does not compress, matching .bw-modal__close/.bw-slide-over__close/
  * .bw-toast__close. No margin-inline-start: auto needed here: .bw-alert__body
@@ -488,6 +546,16 @@
  * pushes the close button to the trailing edge on its own. */
 .bw-alert__close {
   flex-shrink: 0;
+  /* Optical alignment (feedback quality pass): the sm control is taller than
+   * the heading-sm title line, so a top-aligned button centres below the
+   * title. Negative block margins centre it on the first line without
+   * growing the row, and the inline-end pull tucks the glyph into the
+   * padding corner so the X lines up with the icon column's rhythm. The
+   * hit area is unchanged (still the sm control, at or above 24px). */
+  margin-block: calc(
+    (var(--bw-text-heading-sm-size) * var(--bw-font-line-height-snug) - var(--bw-size-control-height-sm)) / 2
+  );
+  margin-inline-end: calc(-1 * var(--bw-space-1));
 }
 
 /* --- Banner (H19 / R16) ---------------------------------------------------- */
@@ -525,6 +593,11 @@
   flex-shrink: 0;
   inline-size: var(--bw-component-icon-size-sm);
   block-size: var(--bw-component-icon-size-sm);
+  /* Centre the sm glyph on the heading-sm title's first line (it sat on the
+   * line's top edge, a visible 3px high beside the title). */
+  margin-block-start: calc(
+    (var(--bw-text-heading-sm-size) * var(--bw-font-line-height-snug) - var(--bw-component-icon-size-sm)) / 2
+  );
   color: var(--bw-color-info);
 }
 .bw-banner__body {
@@ -553,9 +626,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bw-space-2);
+  /* Centre the sm buttons on the title's first line, as the close does. */
+  margin-block: calc(
+    (var(--bw-text-heading-sm-size) * var(--bw-font-line-height-snug) - var(--bw-size-control-height-sm)) / 2
+  );
 }
 .bw-banner__close {
   flex-shrink: 0;
+  /* Same optical centring as .bw-alert__close: on the title's first line,
+   * without growing the band. */
+  margin-block: calc(
+    (var(--bw-text-heading-sm-size) * var(--bw-font-line-height-snug) - var(--bw-size-control-height-sm)) / 2
+  );
 }
 .bw-banner--success {
   background: var(--bw-color-success-subtle);
@@ -654,9 +736,14 @@
 .bw-field {
   display: flex;
   flex-direction: column;
-  /* Internal stack (label → control → help → error): layout gap xs, density-
-   * following (ADR-126 section 6 / SIZE-COVERAGE gate 5). Was --bw-space-1. */
-  gap: var(--bw-size-gap-xs);
+  /* Internal stack (label → control → help → error): two thirds of layout
+   * gap xs, density-following (ADR-126 section 6 / SIZE-COVERAGE gate 5).
+   * 8px at comfortable against the 16px sibling gap (gap md): the label,
+   * its control and its help read as one unit and the next field reads as a
+   * new one. At the full gap xs (12px against 16px) the two rhythms were too
+   * close to group, so a form read as an even list of loose parts (quality
+   * pass 4). Was --bw-space-1, then --bw-size-gap-xs. */
+  gap: calc(var(--bw-size-gap-xs) * 2 / 3);
   max-inline-size: var(--bw-size-max-width-form);
 }
 .bw-field__label {
@@ -1269,6 +1356,39 @@ input.bw-toggle:disabled::before {
     transition: none;
   }
 }
+/* The Django template (_toggle.html) emits class="bw-toggle bw-checkbox"
+ * (the checkbox class keeps the CheckboxInput widget route). Since the 0.3.0
+ * checkbox rework the checkbox chrome leaked into the switch: a transparent
+ * inset border and padding-box fill painted the input box as a lozenge, the
+ * accent fill flooded it when checked, and the tick mask replaced the thumb
+ * (input.bw-checkbox:checked::before outranks input.bw-toggle::before). The
+ * compound selectors below out-rank the checkbox rules and hand the box,
+ * fill and thumb back to the toggle (quality pass 4). */
+input.bw-toggle.bw-checkbox {
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: var(--bw-component-toggle-track-width);
+  block-size: 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+input.bw-toggle.bw-checkbox::before,
+input.bw-toggle.bw-checkbox:checked::before,
+input.bw-toggle.bw-checkbox:indeterminate::before,
+input.bw-toggle.bw-checkbox:disabled:checked::before {
+  inline-size: var(--bw-component-toggle-thumb-size);
+  block-size: var(--bw-component-toggle-thumb-size);
+  border-radius: var(--bw-radius-full);
+  background-color: var(--bw-color-surface);
+  mask-image: none;
+}
+/* A disabled, off thumb takes the disabled boundary ink so it still shows
+ * on the disabled track (the surface thumb vanished into it). */
+input.bw-toggle.bw-checkbox:disabled::before {
+  background-color: var(--bw-color-action-disabled-border);
+}
 .bw-toggle-field {
   display: inline-flex;
   align-items: center;
@@ -1751,6 +1871,34 @@ input.bw-toggle:disabled::before {
 }
 .bw-copy__label {
   color: inherit;
+}
+/* The input-group suffix slot (CPY-075, section 7): a Copy that is a direct
+ * child of .bw-input-group joins the field as its end addon, so a readonly
+ * key or link and its copy control read as one control. It takes the addon
+ * fill and the control edge, drops its start edge, keeps the end radii and
+ * stretches to the field's height; the field gives up its end radii. Hover
+ * and press layer over the addon fill instead of replacing it. Before this
+ * the copy glyph floated, unframed, beside the field. */
+.bw-input-group > .bw-copy {
+  block-size: auto;
+  border-color: var(--bw-color-border-control);
+  border-inline-start-width: 0;
+  border-radius: 0;
+  border-start-end-radius: var(--bw-control-radius);
+  border-end-end-radius: var(--bw-control-radius);
+}
+.bw-input-group > .bw-copy:not(:disabled) {
+  background-color: var(--bw-color-surface-sunken);
+}
+.bw-input-group > .bw-copy:hover:where(:not(:disabled)) {
+  background-image: linear-gradient(var(--bw-state-hover-overlay), var(--bw-state-hover-overlay));
+}
+.bw-input-group > .bw-copy:active:where(:not(:disabled)) {
+  background-image: linear-gradient(var(--bw-state-active-overlay), var(--bw-state-active-overlay));
+}
+.bw-input-group:has(> .bw-copy) .bw-input-group__field .bw-input {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .bw-copy {
@@ -2630,13 +2778,94 @@ input.bw-toggle:disabled::before {
   padding-block: var(--bw-density-row-padding-block);
   padding-inline: var(--bw-density-row-padding-inline);
 }
+/* --bw-component-table-max-block-size is an override hook (not declared on
+ * :root, like the stripe hook above): set it on the wrap or an ancestor to
+ * bound a sticky table to a height ("24rem", "60vh") so the header has a
+ * scroll to stick within. Unset, the wrap fills its container as before. */
 .bw-data-table-wrap--sticky {
-  max-block-size: 100%;
+  max-block-size: var(--bw-component-table-max-block-size, 100%);
 }
 .bw-data-table-wrap--sticky thead .bw-data-table__th {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--bw-z-sticky);
+}
+/* Quality pass 4: admin-table states (docs/components/data-table.md, section 5).
+ * Sorted column: the active header takes full ink so the sorted column reads
+ * at a glance; the direction glyph (bw_icon arrow-up/arrow-down) is sized to
+ * the 12px header type. aria-sort stays the accessible signal. */
+.bw-data-table__th[aria-sort] {
+  color: var(--bw-color-fg);
+}
+.bw-data-table__sort > .bw-icon {
+  --bw-icon-size: var(--bw-component-icon-size-sm);
+  color: inherit;
+  flex: 0 0 auto;
+}
+.bw-data-table__sort:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+  border-radius: var(--bw-radius-sm);
+}
+/* Sticky header (CB-sticky): with border-collapse the th's own bottom border
+ * belongs to the collapsed grid and scrolls away with the body, so a stuck
+ * header lost its rule. An inset shadow travels with the sticky cell. */
+.bw-data-table-wrap--sticky thead .bw-data-table__th {
+  box-shadow: inset 0 calc(-1 * var(--bw-size-border-hairline)) 0 var(--bw-color-border);
+}
+/* Row actions column: shrinks to its controls and pins them to the inline end
+ * without growing the row past the density height (icon buttons are 24px). */
+.bw-data-table__th--actions,
+.bw-data-table__td--actions {
+  inline-size: 1%;
+  white-space: nowrap;
+  text-align: end;
+}
+.bw-data-table__td--actions {
+  padding-block: 0;
+  vertical-align: middle;
+}
+.bw-data-table__td--actions > * + * {
+  margin-inline-start: var(--bw-space-1);
+}
+/* Empty row: a filtered-to-zero tbody keeps its header (the table_rows HTMX
+ * swap cannot render the empty-state branch) and draws one full-width row
+ * holding a compact empty state. No zebra or hover overlay on it. */
+.bw-data-table:not(.bw-data-table--definition) .bw-data-table__row--empty,
+.bw-data-table:not(.bw-data-table--definition) .bw-data-table__row--empty:hover {
+  background: var(--bw-color-surface);
+  background-image: none;
+}
+.bw-data-table__row--empty > .bw-data-table__td {
+  padding-block: var(--bw-space-6);
+  text-align: center;
+  border-block-end: 0;
+}
+/* Footer: the pagination context row inside the wrap (range text at the
+ * start, pagination at the end). It composes Pagination; it never styles it. */
+.bw-data-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bw-space-2) var(--bw-space-4);
+  padding: var(--bw-space-2) var(--bw-density-row-padding-inline);
+  border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-font-size-xs);
+  line-height: var(--bw-font-line-height-normal);
+  font-variant-numeric: tabular-nums;
+  /* The wrap is the scroll container, so the footer pins to its visible
+   * bottom and start edges: a bounded (sticky) table never hides its paging
+   * below the fold, and a wide table never scrolls it out of view. */
+  position: sticky;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  z-index: var(--bw-z-sticky);
+}
+.bw-data-table__footnote + .bw-data-table__footer {
+  border-block-start: 0;
 }
 @media (width < --theme(--breakpoint-md)) {
   .bw-data-table--stack thead {
@@ -2952,6 +3181,13 @@ button.bw-account-menu__item {
   align-items: center;
   gap: var(--bw-space-2);
 }
+/* Each filter takes an even share of the row and wraps at a readable floor
+ * (quality pass 4): at intrinsic widths a row of a search, two selects and
+ * a date read ragged, and wrapped rows left a stack of mismatched widths. */
+.bw-filter-bar__fields > .bw-field {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
 
 .bw-filter-bar__actions {
   /* No trailing margin: .bw-field__errors:empty is display:none, so the field
@@ -3053,7 +3289,9 @@ button.bw-account-menu__item {
 
 .bw-search__label {
   display: block;
-  flex: 1 1 12rem;
+  /* 8rem basis (was 12rem): beside a scope chip in a narrow column the
+   * input no longer squeezes the chip to its first three letters. */
+  flex: 1 1 8rem;
   min-inline-size: 0;
 }
 
@@ -3061,9 +3299,34 @@ button.bw-account-menu__item {
   inline-size: 100%;
 }
 
+/* The icon-only submit sits inside the field's inline end (quality pass 4),
+ * so the search reads as one control rather than an input with a stray
+ * ghost button beside it. It stays a real native submit (the no-JS floor);
+ * the input reserves room for it. The scope chip keeps its place before the
+ * input, so the end of the form is always the end of the input. */
+.bw-search {
+  position: relative;
+}
+.bw-search > .bw-btn--icon-only[type="submit"] {
+  position: absolute;
+  inset-inline-end: var(--bw-space-1);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  color: var(--bw-color-fg-muted);
+}
+.bw-search > .bw-btn--icon-only[type="submit"]:hover {
+  color: var(--bw-color-fg);
+}
+.bw-search:has(> .bw-btn--icon-only[type="submit"]) .bw-search__input {
+  padding-inline-end: calc(var(--bw-control-height) + var(--bw-space-1));
+}
+
 .bw-search__scope {
   display: inline-flex;
   flex: 0 1 auto;
+  /* A long scope truncates at half the form, so the input always keeps
+   * room to type (quality pass 4). */
+  max-inline-size: 50%;
   align-items: center;
   gap: var(--bw-space-1);
   min-inline-size: 0;
@@ -3216,6 +3479,14 @@ button.bw-account-menu__item {
 /* Consumer-facing group wrapper (0.12.0, #56, {% bw_skeleton %}): stacks
  * repeated shapes with a consistent gap, so a multi-line placeholder needs
  * no per-consumer layout CSS. */
+/* Circle placeholder by composition (feedback quality pass): an avatar box
+ * carrying .bw-skeleton takes the avatar's size step and radius but the
+ * skeleton fill, with no avatar edge, so a profile or table-row placeholder
+ * gets a true circle without a new skeleton variant. */
+.bw-avatar.bw-skeleton {
+  background: var(--bw-component-skeleton-bg);
+  border-color: transparent;
+}
 .bw-skeleton-group {
   display: flex;
   flex-direction: column;
@@ -3233,7 +3504,10 @@ button.bw-account-menu__item {
   position: relative;
   flex: 1 1 auto;
   block-size: var(--bw-component-progress-track-height);
-  background: var(--bw-color-surface-sunken);
+  /* A fg-mix trough rather than surface-sunken: the sunken fill vanished on
+   * a sunken canvas and in dark mode read as a hole, not a track. Mixing
+   * toward fg works on every surface and both themes. */
+  background: color-mix(in oklab, var(--bw-color-fg) 10%, transparent);
   border-radius: var(--bw-radius-full);
   /* Default track clips the fill to the trough. When an elapsed/pace marker
    * is present (APP-010), overflow must be visible so the tick can sit
@@ -3280,6 +3554,10 @@ button.bw-account-menu__item {
   line-height: var(--bw-text-caption-line-height);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  /* A fixed 4ch slot ("100%") so a column of bars ends on one line whatever
+   * the value; before this, a 0% bar ran longer than a 100% bar beside it. */
+  min-inline-size: 4ch;
+  text-align: end;
 }
 /* Indeterminate: a fixed-width segment sweeps the track. Gated behind
  * no-preference (STA-005); reduced motion falls back to a static partial
@@ -3429,7 +3707,10 @@ button.bw-account-menu__item {
 }
 .bw-insight__title {
   margin: 0 0 var(--bw-space-1);
-  font-size: var(--bw-font-size-xs);
+  /* sm, one step above the xs body (Data quality pass): at xs the title and
+     body were the same size and the note read as one grey run. */
+  font-size: var(--bw-font-size-sm);
+  line-height: var(--bw-font-line-height-snug, 1.4);
   font-weight: var(--bw-font-weight-semibold);
   color: var(--bw-color-fg);
 }
@@ -3438,6 +3719,21 @@ button.bw-account-menu__item {
   color: var(--bw-color-fg-muted);
   font-size: var(--bw-font-size-xs);
   line-height: 1.65;
+}
+/* Tone (Data quality pass): the icon tile takes a status tint when the note
+   is a warning, a risk or a win. The title words carry the meaning; the tint
+   only reinforces it, so tone is never colour alone. Default stays accent. */
+.bw-insight--success .bw-insight__icon {
+  background: color-mix(in oklab, var(--bw-color-success) 16%, var(--bw-color-surface));
+  color: var(--bw-color-success-fg);
+}
+.bw-insight--warning .bw-insight__icon {
+  background: color-mix(in oklab, var(--bw-color-warning) 18%, var(--bw-color-surface));
+  color: var(--bw-color-warning-fg);
+}
+.bw-insight--danger .bw-insight__icon {
+  background: color-mix(in oklab, var(--bw-color-danger) 14%, var(--bw-color-surface));
+  color: var(--bw-color-danger-fg);
 }
 @media (width < --theme(--breakpoint-lg)) {
   .bw-insight-grid {
@@ -3774,6 +4070,13 @@ a.bw-card {
   border-start-start-radius: inherit;
   border-start-end-radius: inherit;
 }
+/* Whatever follows a bleed media band (a consumer stack, badges, a title
+ * wrapper) gets the card inset as its top space, not only the named
+ * __body/__header/__title siblings above: content must never butt the image. */
+.bw-card__media--bleed + :not(.bw-card__body, .bw-card__header, .bw-card__title),
+.bw-card--media-bleed .bw-card__media + :not(.bw-card__body, .bw-card__header, .bw-card__title) {
+  margin-block-start: var(--bw-component-card-inset, var(--bw-size-inset-md));
+}
 .bw-card__media--inset,
 .bw-card--media-inset .bw-card__media {
   border-radius: var(--bw-radius-md);
@@ -3825,6 +4128,73 @@ a.bw-card {
   font-size: var(--bw-text-body-md-size);
   font-weight: var(--bw-text-body-md-weight);
   line-height: var(--bw-text-body-md-line-height);
+}
+
+/* List region (quality pass 4, CRD list card): edge-to-edge rows separated
+ * by hairlines, for member lists, settings rows and activity. Each row is a
+ * flex line; its last child (a badge, a switch, a menu button) is pushed to
+ * the inline end. The list bleeds to the card's inline edges through the
+ * same --bw-component-card-inset the bleed recipes read, and to the bottom
+ * edge when it is the card's last region. */
+.bw-card__list {
+  margin: var(--bw-space-3) calc(-1 * var(--bw-component-card-inset, var(--bw-size-inset-md))) 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+.bw-card__list:last-child {
+  margin-block-end: calc(-1 * var(--bw-component-card-inset, var(--bw-size-inset-md)));
+}
+.bw-card__list:first-child {
+  margin-block-start: calc(-1 * var(--bw-component-card-inset, var(--bw-size-inset-md)));
+  border-block-start: 0;
+}
+.bw-card__header + .bw-card__list {
+  margin-block-start: 0;
+}
+.bw-card__list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-3);
+  min-block-size: var(--bw-size-control-height-lg);
+  padding: var(--bw-space-3) var(--bw-component-card-inset, var(--bw-size-inset-md));
+  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+.bw-card__list-item:last-child {
+  border-block-end: 0;
+}
+.bw-card__list-item > :last-child:not(:first-child, .bw-card__list-text) {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+/* The flexible middle of a row: a title over a muted caption that wraps
+ * (long emails break anywhere) before it pushes the trailing control off. */
+.bw-card__list-text {
+  display: grid;
+  gap: var(--bw-space-0-5);
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-card__list-text > :first-child {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-medium);
+}
+.bw-card__list-text > * + * {
+  color: var(--bw-color-fg-muted);
+}
+.bw-card__list-text > * {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bw-card--footer-muted .bw-card__list:has(+ .bw-card__footer),
+.bw-card__list:has(+ .bw-card__footer--muted) {
+  margin-block-end: 0;
+}
+.bw-card__list + .bw-card__footer--muted,
+.bw-card--footer-muted .bw-card__list + .bw-card__footer {
+  margin-block-start: 0;
 }
 
 /* --- Stat tile (VIZ-001/002, 0.5.0) ----------------------------------------- */
@@ -3964,6 +4334,39 @@ a.bw-stat--chrome-plain:hover {
   inline-size: 100%;
   block-size: 100%;
 }
+/* A composed .bw-sparkline in the slot (Data quality pass): the slot's fixed
+   height is the sparkline's box, so its svg fills what the label leaves. */
+.bw-stat__sparkline > .bw-sparkline {
+  block-size: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+.bw-stat__sparkline > .bw-sparkline > .bw-sparkline__svg {
+  block-size: 100%;
+}
+/* The tile's own visible label already names the series, so the composed
+   sparkline's label, value and glyph stay for assistive tech only and the
+   line gets the whole slot. */
+.bw-stat__sparkline > .bw-sparkline > :not(.bw-sparkline__svg) {
+  position: absolute;
+  inline-size: var(--bw-space-px);
+  block-size: var(--bw-space-px);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+/* Rhythm inside the tile (Data quality pass): the overline label sits a
+   step above the numeral, and the trend caption a step below it, so the
+   three read as label / figure / context rather than one tight run. Inner
+   spacing only; the tile root still carries no outer margin (ADR-126). */
+.bw-stat__label + .bw-stat__value,
+.bw-stat-comparison__label + .bw-stat-comparison__current {
+  margin-block-start: var(--bw-space-1);
+}
+.bw-stat__value + .bw-stat__trend,
+.bw-stat-comparison__previous + .bw-stat-comparison__trend {
+  margin-block-start: var(--bw-space-1);
+}
 
 /* --- Trend indicator (VIZ-017/#334) ------------------------------------------ */
 
@@ -3984,12 +4387,23 @@ a.bw-stat--chrome-plain:hover {
 .bw-trend,
 .bw-stat__trend {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--bw-space-1);
   color: var(--bw-color-fg-muted);
   font-size: var(--bw-text-caption-size);
   font-weight: var(--bw-text-caption-weight);
   line-height: var(--bw-text-caption-line-height);
+  /* Deltas stacked down a KPI row align digit for digit. */
+  font-variant-numeric: tabular-nums;
+}
+/* The direction glyph keeps its own box when the caption wraps, and takes
+   the caption's ink: .bw-icon's own muted colour left the arrow grey beside
+   green or red words, so the delta read as two things (Data quality pass). */
+.bw-trend > .bw-icon,
+.bw-trend > svg {
+  flex-shrink: 0;
+  color: inherit;
 }
 /* Direction is neutral (icvoss/django-brickwork#388): trend names the way a
    NUMBER moved, never whether that is good news (_trend_indicator.html's own
@@ -4025,11 +4439,29 @@ a.bw-stat--chrome-plain:hover {
    rule because the glyph and visually-hidden text already carry direction,
    and trend_label already carries judgement in words; this only reinforces
    a judgement the caller has explicitly stated, never implies one. */
-.bw-trend--good {
+/* .bw-trend.bw-trend--* (0,2,0) as well as the bare modifier: the
+   .bw-stat__trend and .bw-stat-comparison__trend alias rules below restate
+   the muted ink at (0,1,0) later in the file, so markup carrying
+   "bw-trend bw-stat__trend bw-trend--good" without the alias's own --good
+   modifier (hand-written HTML, the gallery) silently lost its sentiment
+   colour (Data quality pass). */
+.bw-trend--good,
+.bw-trend.bw-trend--good {
   color: var(--bw-color-success-fg);
 }
-.bw-trend--bad {
+.bw-trend--bad,
+.bw-trend.bw-trend--bad {
   color: var(--bw-color-danger-fg);
+}
+/* The glyph follows the trend's ink and the caption scale. The global
+ * .bw-icon tile rule (wave-e) pins icons to fg-muted at the 20px display
+ * size, so a good/bad trend painted its words green or red beside a grey,
+ * oversized arrow (quality pass 4). sm is the 16px icon step. */
+.bw-trend > .bw-icon,
+.bw-stat__trend > .bw-icon {
+  --bw-icon-size: var(--bw-component-icon-size-sm);
+  color: inherit;
+  flex-shrink: 0;
 }
 
 /* Retained aliases of .bw-trend* (icvoss/django-brickwork#334). _stat.html
@@ -4106,6 +4538,7 @@ a.bw-stat--chrome-plain:hover {
    own header-comment reasoning. */
 .bw-stat-comparison__previous {
   color: var(--bw-color-fg-muted);
+  font-variant-numeric: tabular-nums;
   font-size: var(--bw-text-caption-size);
   font-weight: var(--bw-text-caption-weight);
   line-height: var(--bw-text-caption-line-height);
@@ -4189,6 +4622,8 @@ a.bw-stat--chrome-plain:hover {
 }
 .bw-ranked-list__row {
   display: grid;
+  /* Label, value and share sit on one text baseline even at mixed sizes. */
+  align-items: baseline;
   grid-template-columns: 1fr auto;
   column-gap: var(--bw-space-3);
   row-gap: var(--bw-space-1);
@@ -4204,6 +4639,15 @@ a.bw-stat--chrome-plain:hover {
 a.bw-ranked-list__row {
   color: inherit;
   text-decoration: none;
+  border-radius: var(--bw-radius-sm);
+}
+a.bw-ranked-list__row:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+/* The fill deepens under the pointer so the whole row reads as one target. */
+a.bw-ranked-list__row:hover .bw-ranked-list__bar::before {
+  background: color-mix(in oklab, var(--bw-color-accent) 82%, var(--bw-color-fg));
 }
 a.bw-ranked-list__row:hover .bw-ranked-list__label,
 a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
@@ -4226,21 +4670,39 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   font-size: var(--bw-text-caption-size);
   line-height: var(--bw-text-caption-line-height);
 }
+.bw-ranked-list__label {
+  overflow-wrap: anywhere;
+}
+/* The ranked figure is the row's primary number: full ink, medium weight,
+   so the eye runs down the value column first (Data quality pass). The
+   secondary column stays muted. */
 .bw-ranked-list__value {
-  color: var(--bw-color-fg-muted);
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-md-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-md-line-height);
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
 .bw-ranked-list__secondary {
   color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-md-line-height);
   font-variant-numeric: tabular-nums;
   text-align: end;
+  /* A fixed floor keeps the column edge still as values change width: every
+     row is its own grid, so without it "8.0%" and "34.5%" pushed the value
+     column to different x positions and the figures stopped lining up. */
+  min-inline-size: 6ch;
 }
 .bw-ranked-list__bar {
   grid-column: 1 / -1;
   display: block;
   block-size: var(--bw-component-ranked-list-bar-thickness);
-  background: var(--bw-color-surface-sunken);
+  /* Track: an fg tint of the surface rather than surface-sunken, which sits
+     within 1.1:1 of a white card and vanished in light mode. The tint reads
+     on light and dark cards alike (Data quality pass). */
+  background: color-mix(in oklab, var(--bw-color-fg) 11%, var(--bw-color-surface));
   border-radius: var(--bw-radius-full);
   overflow: hidden;
 }
@@ -4276,9 +4738,20 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
    container, since this component owns no width-dependent layout of its
    own (Responsive, per the template header). */
 .bw-sparkline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bw-space-1);
+  /* Header row then line (Data quality pass): label, value and trend glyph
+     share one baseline row, and the line spans the full width beneath. The
+     old column stacked each on its own line, so a three-part header took
+     three rows before any data. The second row takes whatever height the
+     caller's box leaves (the stat tile's slot), or the svg's own viewBox
+     ratio when the box has no height. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--bw-space-2);
+  row-gap: var(--bw-space-1);
+  /* Below about six rem a twelve-point line stops reading as a shape. */
+  min-inline-size: 6rem;
 }
 .bw-sparkline__label {
   color: var(--bw-color-fg-muted);
@@ -4287,6 +4760,9 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 .bw-sparkline__value {
   color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-caption-line-height);
   font-variant-numeric: tabular-nums;
 }
 /* Mirrors .bw-stat__trend exactly (BR-BW-TPL-007): the glyph + hidden text
@@ -4297,6 +4773,9 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   gap: var(--bw-space-1);
   color: var(--bw-color-fg-muted);
 }
+.bw-sparkline__trend > .bw-icon {
+  color: inherit;
+}
 .bw-sparkline--up .bw-sparkline__trend {
   color: var(--bw-color-success-fg);
 }
@@ -4305,8 +4784,17 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 .bw-sparkline__svg {
   display: block;
+  grid-column: 1 / -1;
+  align-self: stretch;
   inline-size: 100%;
-  block-size: 100%;
+  /* A default line height (Data quality pass): with no box height the svg
+     fell back to its viewBox ratio and grew with its width, to 150px and
+     more in a wide table cell. It now takes the stat tile's sparkline
+     height wherever it sits; a caller box with a height (the tile slot)
+     still fills, via the 100% rule under .bw-stat__sparkline. */
+  block-size: var(--bw-component-stat-tile-sparkline-height);
+  /* Round caps and the marker ring sit half a stroke outside the viewBox. */
+  overflow: visible;
 }
 /* Neutral reuses the shared chart palette's first colour (VIZ-026) rather
    than a hardcoded value: --bw-color-sparkline-stroke DEFAULTS to
@@ -4344,9 +4832,28 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
    a new marker-only token, since nothing about this dot needs a colour the
    accent does not already provide. */
 .bw-sparkline__marker {
-  fill: var(--bw-color-accent);
+  /* The dot takes the line's own ink (Data quality pass), so the series
+     keeps one colour; it was the brand accent on a chart-1 line. */
+  fill: var(--bw-sparkline-ink, var(--bw-color-sparkline-stroke));
   r: var(--bw-component-sparkline-marker-radius);
 }
+/* The template now draws the marker as a zero-length path with a round,
+   non-scaling cap (Data quality pass). The svg stretches with
+   preserveAspectRatio="none", so the old filled circle became a wide
+   ellipse in any box wider than its viewBox (a table cell, a full tile).
+   A non-scaling stroke is painted in screen space: the dot stays round and
+   the same size at every width. The circle rule above stays for callers
+   still emitting a circle. */
+path.bw-sparkline__marker {
+  fill: none;
+  stroke: var(--bw-sparkline-ink, var(--bw-color-sparkline-stroke));
+  stroke-width: calc(var(--bw-component-sparkline-marker-radius) * 2.4);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.bw-sparkline--trend.bw-sparkline--up { --bw-sparkline-ink: var(--bw-color-success-fg); }
+.bw-sparkline--trend.bw-sparkline--down { --bw-sparkline-ink: var(--bw-color-danger-fg); }
+.bw-sparkline--trend.bw-sparkline--flat { --bw-sparkline-ink: var(--bw-color-fg-muted); }
 /* --- Gauge (icvoss/django-brickwork VIZ-007 to VIZ-010) --------------------- */
 
 /* A circular progress ring: two stacked SVG circles (track, then arc) inside
@@ -4380,7 +4887,10 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
    .bw-ranked-list__bar already carry: visible contrast against the arc that
    holds up even where the arc's own hue is hard to distinguish. */
 .bw-gauge__track {
-  stroke: var(--bw-color-surface-sunken);
+  /* fg tint, not surface-sunken: sunken is within 1.1:1 of a white card, so
+     the unfilled ring vanished in light mode and the gauge read as a bare
+     arc. Same tint as the ranked-list track (Data quality pass). */
+  stroke: color-mix(in oklab, var(--bw-color-fg) 11%, var(--bw-color-surface));
 }
 .bw-gauge__arc {
   /* --bw-gauge-dash-array/-offset are emitted inline as bare, fixed-format
@@ -4423,7 +4933,11 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-gauge__label {
   grid-area: 1 / 1;
   color: var(--bw-color-fg);
-  font-size: var(--bw-text-body-md-size);
+  /* Scales with the ring (Data quality pass): sm takes caption size, lg the
+     title size, so the figure fills the ring at every step. */
+  font-size: var(--bw-gauge-label-size, var(--bw-text-body-md-size));
+  line-height: var(--bw-font-line-height-tight);
+  letter-spacing: var(--bw-font-tracking-tight);
   font-weight: var(--bw-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -4433,6 +4947,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-gauge--sm, .bw-gauge--size-sm {
   inline-size: var(--bw-component-gauge-diameter-sm);
   block-size: var(--bw-component-gauge-diameter-sm);
+  --bw-gauge-label-size: var(--bw-text-caption-size);
 }
 .bw-gauge--md, .bw-gauge--size-md {
   inline-size: var(--bw-component-gauge-diameter-md);
@@ -4441,6 +4956,7 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-gauge--lg, .bw-gauge--size-lg {
   inline-size: var(--bw-component-gauge-diameter-lg);
   block-size: var(--bw-component-gauge-diameter-lg);
+  --bw-gauge-label-size: var(--bw-font-size-xl);
 }
 /* Reduced motion: the arc's transition above is a state-change transition
    (a value changing on a later htmx swap, say), not a decorative looping
@@ -4497,15 +5013,46 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   color: var(--bw-color-fg);
 }
 .bw-chart-card__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bw-space-1);
   font-size: var(--bw-font-size-xs);
-  color: var(--bw-color-success);
+  font-variant-numeric: tabular-nums;
+  /* The -fg inks, not the bare status fills: --bw-color-success on a white
+     card is under 3:1 at caption size, which failed WCAG 1.4.3. The glyph
+     and words in the delta carry direction; the ink only reinforces it. */
+  color: var(--bw-color-success-fg);
 }
 .bw-chart-card__delta.is-down,
 .bw-chart-card__delta[data-bw-trend="down"] {
-  color: var(--bw-color-warning);
+  color: var(--bw-color-warning-fg);
+}
+.bw-chart-card__delta[data-bw-trend="flat"] {
+  color: var(--bw-color-fg-muted);
+}
+/* Head actions (Data quality pass): the trailing group in the head, holding a
+   window control, a metric segmented control or a menu button. Wraps under
+   the title on narrow cards and keeps its controls on one baseline. */
+.bw-chart-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bw-space-2);
 }
 .bw-chart-card--legend-bottom {
-  flex-direction: column-reverse;
+  /* column, not column-reverse (Data quality pass): reversing the whole
+     column also flipped the head, total row and data table, so a Django
+     chart card with legend_position="bottom" drew its fallback table above
+     the chart and its title at the foot. Only the legend moves now: it
+     sits after the mount (and its axis row) and before anything the mount
+     is followed by, whichever DOM order the caller used. */
+  flex-direction: column;
+}
+.bw-chart-card--legend-bottom > .bw-chart-card__legend {
+  order: 1;
+}
+.bw-chart-card--legend-bottom > .bw-chart-card__mount ~ :not(.bw-chart-card__axis, .bw-chart-card__legend) {
+  order: 2;
 }
 .bw-chart-card--legend-side {
   flex-direction: row;
@@ -4581,6 +5128,69 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   flex-wrap: wrap;
   gap: var(--bw-space-2) var(--bw-space-4);
 }
+/* Legend entry and swatch (Data quality pass). Before these, every consumer
+   hand-rolled its own legend marks (the Channels page carried a private
+   chn-legend-line). The entry text is muted ink, never the series colour;
+   the swatch carries identity, and --dashed adds a second, non-colour cue
+   for a comparison series such as the previous period. */
+.bw-chart-card__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bw-space-2);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  font-variant-numeric: tabular-nums;
+}
+.bw-chart-card__swatch {
+  --bw-chart-swatch: var(--bw-color-accent);
+  flex: 0 0 auto;
+  inline-size: var(--bw-space-2);
+  block-size: var(--bw-space-2);
+  border-radius: var(--bw-radius-sm);
+  background: var(--bw-chart-swatch, var(--bw-color-accent));
+}
+.bw-chart-card__swatch--line,
+.bw-chart-card__swatch--dashed {
+  inline-size: var(--bw-space-4);
+  block-size: 0;
+  border-radius: 0;
+  background: none;
+  border-block-start: 2px solid var(--bw-chart-swatch, var(--bw-color-accent));
+}
+.bw-chart-card__swatch--dashed {
+  border-block-start-style: dashed;
+}
+.bw-chart-card__swatch--muted { --bw-chart-swatch: var(--bw-color-fg-muted); }
+.bw-chart-card__swatch--chart-1 { --bw-chart-swatch: var(--bw-color-chart-1); }
+.bw-chart-card__swatch--chart-2 { --bw-chart-swatch: var(--bw-color-chart-2); }
+.bw-chart-card__swatch--chart-3 { --bw-chart-swatch: var(--bw-color-chart-3); }
+.bw-chart-card__swatch--chart-4 { --bw-chart-swatch: var(--bw-color-chart-4); }
+.bw-chart-card__swatch--chart-5 { --bw-chart-swatch: var(--bw-color-chart-5); }
+.bw-chart-card__swatch--chart-6 { --bw-chart-swatch: var(--bw-color-chart-6); }
+.bw-chart-card__swatch--chart-7 { --bw-chart-swatch: var(--bw-color-chart-7); }
+.bw-chart-card__swatch--chart-8 { --bw-chart-swatch: var(--bw-color-chart-8); }
+/* X-axis tick row (Data quality pass): HTML tick labels under a mount whose
+   SVG scales with preserveAspectRatio="none", where SVG text would stretch.
+   Spread edge to edge, muted caption, tabular. */
+.bw-chart-card__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bw-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  font-variant-numeric: tabular-nums;
+}
+/* Band scale (bars): each tick centres on an equal slot rather than sitting
+   on the chart edges, so "Q1" lands under the Q1 group of bars. */
+.bw-chart-card__axis--band > * {
+  flex: 1 1 0;
+  text-align: center;
+}
 .bw-chart-card--legend-side .bw-chart-card__legend {
   flex-direction: column;
   flex: 0 0 auto;
@@ -4591,7 +5201,10 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
  * box's own sizing so the skeleton occupies the same footprint the real
  * chart will, rather than a fixed guess that itself shifts on reveal. */
 .bw-chart-card__skeleton {
-  display: block;
+  /* grid so the skeleton block stretches to the reserved height: as a
+     block, its 100% height resolved against a min-height-only parent and
+     collapsed to zero, leaving the loading card blank (Data quality pass). */
+  display: grid;
   inline-size: 100%;
   min-block-size: var(--bw-chart-mount-min-height, auto);
   aspect-ratio: var(--bw-chart-mount-aspect-ratio, auto);
@@ -4663,6 +5276,24 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   padding: var(--bw-density-row-padding-block) var(--bw-density-row-padding-inline);
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
   text-align: start;
+}
+/* Value columns end-align (Data quality pass): every td is a series value
+   and the first column is the category row header, so digits line up on
+   their units place and each column head sits over its figures. */
+.bw-chart-data-table__table td,
+.bw-chart-data-table__table thead th:not(:first-child) {
+  text-align: end;
+}
+/* A figure never breaks across lines ("+1" over "2.3%"): in a narrow box the
+   table scrolls inside its own container instead. */
+.bw-chart-data-table__table td {
+  white-space: nowrap;
+}
+.bw-chart-data-table__table th:first-child {
+  padding-inline-start: 0;
+}
+.bw-chart-data-table__table tr > :last-child {
+  padding-inline-end: 0;
 }
 /* Column headers take the muted apparatus voice .bw-data-table__th uses, so a
    fallback table reads as the same species of object as a real data table
@@ -4934,6 +5565,11 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-dropdown__caret {
   color: var(--bw-color-fg-muted);
   transition: var(--bw-transition-transform);
+}
+/* On a filled trigger (primary, danger) the muted caret sank into the fill;
+ * there it takes the trigger's own on-fill ink. */
+.bw-dropdown__trigger:is(.bw-btn--primary, .bw-btn--danger) .bw-dropdown__caret {
+  color: inherit;
 }
 .bw-dropdown[open] .bw-dropdown__caret {
   transform: rotate(180deg);
@@ -5305,17 +5941,27 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   gap: var(--bw-space-3);
   padding: var(--bw-density-card-padding);
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  /* A tinted header recipe paints inside the panel's rounded corners. */
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
 }
-/* Dialog titles speak in the heading-sm role (DESIGN.md 7.4 dialog row). */
+/* Dialog titles speak in the heading-md role (MOD-076): one step above the
+ * body copy so the title leads the dialog. heading-sm is the body size and
+ * read as a bold sentence, not a title. */
 .bw-modal__title {
   margin: 0;
-  font-family: var(--bw-text-heading-sm-family);
-  font-size: var(--bw-text-heading-sm-size);
-  font-weight: var(--bw-text-heading-sm-weight);
-  line-height: var(--bw-text-heading-sm-line-height);
+  font-family: var(--bw-text-heading-md-family);
+  font-size: var(--bw-text-heading-md-size);
+  font-weight: var(--bw-text-heading-md-weight);
+  line-height: var(--bw-text-heading-md-line-height);
 }
+/* The close control centres on the title's first line and its glyph lines up
+ * with the content edge: the sm button is taller than the title line, so it
+ * pulls up and out by space-1 instead of pushing the header taller. */
 .bw-modal__close {
   flex-shrink: 0;
+  margin-block: calc(-1 * var(--bw-space-1));
+  margin-inline-end: calc(-1 * var(--bw-space-1));
 }
 /* The body is the one scrolling region (min-block-size 0 lets the flex
  * column actually shrink it); thin border-toned scrollbar per the house
@@ -5339,6 +5985,8 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   gap: var(--bw-space-3);
   padding: var(--bw-density-card-padding);
   border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 /* header_recipe / footer_recipe (Beat Phase C): match card region recipes. */
 .bw-modal__header--muted,
@@ -5532,16 +6180,23 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   gap: var(--bw-space-3);
   padding: var(--bw-density-card-padding);
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  /* A tinted header recipe paints inside the panel's free rounded corner. */
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
 }
+/* heading-md, the Modal title role (SHT-064, MOD-076). */
 .bw-slide-over__title {
   margin: 0;
-  font-family: var(--bw-text-heading-sm-family);
-  font-size: var(--bw-text-heading-sm-size);
-  font-weight: var(--bw-text-heading-sm-weight);
-  line-height: var(--bw-text-heading-sm-line-height);
+  font-family: var(--bw-text-heading-md-family);
+  font-size: var(--bw-text-heading-md-size);
+  font-weight: var(--bw-text-heading-md-weight);
+  line-height: var(--bw-text-heading-md-line-height);
 }
+/* Centred on the title's first line, glyph on the content edge (as Modal). */
 .bw-slide-over__close {
   flex-shrink: 0;
+  margin-block: calc(-1 * var(--bw-space-1));
+  margin-inline-end: calc(-1 * var(--bw-space-1));
 }
 .bw-slide-over__body {
   flex: 1 1 auto;
@@ -5559,6 +6214,8 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   gap: var(--bw-space-3);
   padding: var(--bw-density-card-padding);
   border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 /* header_recipe / footer_recipe (Beat Phase E, #540): match modal region recipes. */
 .bw-slide-over__header--muted,
@@ -5711,12 +6368,20 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 .bw-toast__icon {
   flex-shrink: 0;
+  /* Centre the md glyph on the message's first line. */
+  margin-block-start: calc(
+    (var(--bw-text-body-sm-size) * var(--bw-font-line-height-normal) - var(--bw-component-icon-size-md)) / 2
+  );
 }
 .bw-toast__message {
   flex: 1 1 auto;
+  min-inline-size: 0;
   margin: 0;
+  color: var(--bw-color-fg);
   font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
   line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
 }
 /* The one optional inline action (CMP-023): the skip-link's accent-on-surface
  * link voice, underlined so colour is not the only signal. */
@@ -5730,6 +6395,13 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 }
 .bw-toast__close {
   flex-shrink: 0;
+  /* Optical alignment, as .bw-alert__close: centre the sm control on the
+   * message's first line without growing the card, and tuck it into the
+   * padding corner. */
+  margin-block: calc(
+    (var(--bw-text-body-sm-size) * var(--bw-font-line-height-normal) - var(--bw-size-control-height-sm)) / 2
+  );
+  margin-inline-end: calc(-1 * var(--bw-space-1));
 }
 /* The stack-collapse control (CBH-011): a quiet pill in the caption voice,
  * floor-sized per the pagination-link pattern; toasts beyond the 3 newest
@@ -6095,10 +6767,13 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-combobox__option[aria-selected="true"] {
   font-weight: var(--bw-font-weight-medium);
 }
-/* Selected check (CMB-033): in multiple mode a chosen row also shows a check at
- * its inline end, so selection is not carried by weight alone (CMB-054). It is
- * a mask over currentColor, so it takes the row's ink in both themes and needs
- * no markup or raw colour. */
+/* Selected check (CMB-033): a chosen row shows a check at its inline end, so
+ * selection is not carried by weight alone (CMB-054). Multiple mode first;
+ * single mode joins it in quality pass 4 (the Radix / shadcn select
+ * convention), because weight alone does not survive next to the active
+ * row's wash. It is a mask over currentColor, so it takes the row's ink in
+ * both themes and needs no markup or raw colour. */
+.bw-combobox__option[aria-selected="true"]::after,
 .bw-combobox__listbox[aria-multiselectable="true"] .bw-combobox__option[aria-selected="true"]::after {
   content: "";
   flex: none;
@@ -6203,6 +6878,19 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   color: var(--bw-color-fg-muted);
   cursor: pointer;
   transition: var(--bw-transition-colors);
+}
+/* An empty remove button (bwTagInput builds its chips with a bare button and
+ * an aria-label, no icon markup) drew as an invisible round hit area. When
+ * the button has no children, CSS paints the x itself: a mask over
+ * currentColor, so it takes the control's ink in both themes (quality pass
+ * 4). A button that carries its own icon is untouched. */
+.bw-combobox__chip-remove:empty::before {
+  content: "";
+  inline-size: var(--bw-control-icon-size);
+  block-size: var(--bw-control-icon-size);
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 /* The glyph follows the step, like the clear control's: the wave-e .bw-icon box
  * (a raised fill and a larger default) must not show inside a chip. */
@@ -6657,6 +7345,17 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-tag-input__chips:not(:empty) {
   margin-block-end: var(--bw-space-2);
 }
+/* A disabled floor takes its chips with it (quality pass 4): the chips go to
+ * the disabled ink and lose their remove controls, the combobox rule for a
+ * disabled multiple field (CMB-025). */
+.bw-tag-input:has(.bw-tag-input__floor:disabled) .bw-combobox__chip {
+  color: var(--bw-color-action-disabled-text);
+  background: var(--bw-color-action-disabled-bg);
+  padding-inline-end: var(--bw-space-3);
+}
+.bw-tag-input:has(.bw-tag-input__floor:disabled) .bw-combobox__chip-remove {
+  display: none;
+}
 
 /* --- File dropzone (0.13.0, BR-BW-INPUT-003, brickwork#57) ------------------ */
 
@@ -6671,7 +7370,10 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   align-items: center;
   justify-content: center;
   gap: var(--bw-space-2);
-  padding: var(--bw-density-section-gap);
+  /* Block padding stays generous (the drop target); inline padding is the
+   * card inset, so a chosen-file list keeps its width in a narrow column
+   * instead of wrapping every file name (quality pass 4). */
+  padding: var(--bw-density-section-gap) var(--bw-space-4);
   border: var(--bw-size-border-hairline) dashed var(--bw-color-border-control);
   border-radius: var(--bw-radius-lg);
   background: var(--bw-color-surface-sunken);
@@ -6719,12 +7421,39 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   white-space: nowrap;
   border: 0;
 }
+.bw-dropzone__label {
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-sm-line-height);
+}
 .bw-dropzone__hint {
   font-size: var(--bw-text-caption-size);
   line-height: var(--bw-text-caption-line-height);
 }
+/* Invalid and disabled (quality pass 4): the dropzone had neither, so an
+ * error under it sat beside a calm grey frame and a disabled input still
+ * looked droppable. Invalid takes the danger edge like every other control;
+ * disabled takes the shared disabled fill and refuses the pointer. */
+.bw-field--invalid .bw-dropzone,
+.bw-dropzone:has(.bw-dropzone__input[aria-invalid="true"]) {
+  border-color: var(--bw-color-danger);
+}
+.bw-dropzone:has(.bw-dropzone__input:disabled) {
+  background: var(--bw-color-action-disabled-bg);
+  border-color: var(--bw-color-action-disabled-border);
+  color: var(--bw-color-action-disabled-text);
+  cursor: not-allowed;
+}
+.bw-dropzone:has(.bw-dropzone__input:disabled) .bw-dropzone__label,
+.bw-dropzone:has(.bw-dropzone__input:disabled) .bw-dropzone__icon {
+  color: inherit;
+}
 .bw-dropzone__files {
+  display: grid;
+  gap: var(--bw-space-1);
   margin: 0;
+  margin-block-start: var(--bw-space-2);
   padding: 0;
   list-style: none;
   text-align: start;
@@ -6737,10 +7466,25 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
   display: flex;
   align-items: center;
   gap: var(--bw-space-2);
-  padding-block: var(--bw-space-1);
+  padding: var(--bw-space-2) var(--bw-space-3);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-color-surface);
   color: var(--bw-color-fg);
   font-size: var(--bw-text-body-sm-size);
   line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
+}
+/* A selected file is a row with a document glyph (mask over the muted icon
+ * ink), not a bare line of text, so the list reads as attached files. */
+.bw-dropzone__file::before {
+  content: "";
+  flex: none;
+  inline-size: var(--bw-space-4);
+  block-size: var(--bw-space-4);
+  background-color: var(--bw-color-fg-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* --- Styled native date/time inputs (0.13.0, BR-BW-INPUT-004, brickwork#57) - */
@@ -6787,47 +7531,90 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   gap: var(--bw-space-3);
 }
 .bw-date-picker-chrome__field {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--bw-space-2);
   position: relative;
 }
+/* The input takes the cell's free width and the trigger keeps its square, so
+ * a single field reads as one control rather than an input that wraps away
+ * from its button (quality pass 4). In the range row the two inputs share
+ * the line and wrap only when each would drop under a readable ISO date. */
+.bw-date-picker-chrome__field > .bw-input,
+.bw-date-picker-chrome__range > .bw-input {
+  flex: 1 1 6.5rem;
+  inline-size: auto;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
 .bw-date-picker-chrome__separator {
   color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
   user-select: none;
 }
+/* Trigger (DPC-011): a square at the control height, so it lines up with the
+ * input it opens, floored at the 1.5rem WCAG 2.5.8 target. It wears the
+ * secondary-control chrome (inset hairline, hover pre-light) so it reads as
+ * a button beside a well, and it has a real disabled state (DPC-034). */
 .bw-date-picker-chrome__trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--bw-size-touch-target-min);
-  block-size: var(--bw-size-touch-target-min);
+  inline-size: max(var(--bw-control-height), var(--bw-space-6));
+  block-size: max(var(--bw-control-height), var(--bw-space-6));
+  padding: 0;
   border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
   border-radius: var(--bw-control-radius);
   background: var(--bw-color-surface);
   color: var(--bw-color-fg-muted);
+  box-shadow: var(--bw-elevation-control-inset);
+  font-size: var(--bw-text-caption-size);
   cursor: pointer;
   flex: none;
+  transition: var(--bw-transition-colors);
 }
-.bw-date-picker-chrome__trigger:hover {
-  background: var(--bw-state-hover-overlay);
+.bw-date-picker-chrome__trigger svg,
+.bw-date-picker-chrome__trigger .bw-icon {
+  inline-size: var(--bw-control-icon-size);
+  block-size: var(--bw-control-icon-size);
+}
+.bw-date-picker-chrome__trigger:hover:where(:not(:disabled)) {
+  background: color-mix(in oklab, var(--bw-color-fg) 4%, var(--bw-color-surface));
+  border-color: color-mix(in oklab, var(--bw-color-border-control) 82%, var(--bw-color-fg));
+  color: var(--bw-color-fg);
+}
+.bw-date-picker-chrome__trigger[aria-expanded="true"] {
+  color: var(--bw-color-fg);
+  background: color-mix(in oklab, var(--bw-color-fg) 4%, var(--bw-color-surface));
 }
 .bw-date-picker-chrome__trigger:focus-visible {
   outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
   outline-offset: var(--bw-focus-ring-offset);
 }
+.bw-date-picker-chrome__trigger:disabled {
+  background: var(--bw-color-action-disabled-bg);
+  border-color: var(--bw-color-action-disabled-border);
+  color: var(--bw-color-action-disabled-text);
+  box-shadow: none;
+  cursor: not-allowed;
+}
 .bw-date-picker-chrome__panel {
   position: absolute;
   z-index: var(--bw-z-dropdown);
-  inset-block-start: calc(100% + var(--bw-space-2));
+  inset-block-start: calc(100% + var(--bw-space-1));
   inset-inline-start: 0;
   background: var(--bw-color-surface-raised);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-lg);
-  box-shadow: var(--bw-elevation-3);
-  padding: var(--bw-space-4);
+  box-shadow: var(--bw-elevation-3), var(--bw-elevation-panel-highlight);
+  padding: var(--bw-space-3);
   inline-size: max-content;
+  /* Never wider than the field it hangs from (AC-DPC-007 at 320px). The
+   * calendar's columns shrink toward their 1.5rem floor to fit (DPC-053);
+   * before quality pass 4 a fixed 16rem calendar minimum overflowed a
+   * narrow panel and clipped the Sunday column. */
   max-inline-size: 100%;
+  animation: bw-fade-in-up var(--bw-duration-normal) var(--bw-ease-out);
 }
 .bw-date-picker-chrome__panel[hidden] {
   display: none;
@@ -7252,6 +8039,12 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   flex-direction: column;
   gap: var(--bw-space-2);
   padding: var(--bw-space-5);
+  /* Feedback family (quality pass): the same tint hairline as Alert on the
+   * three quiet sides, so the subtle fill keeps a crisp edge on a white
+   * page and on the darker dark-mode canvas; the thick inline-start bar
+   * stays the callout's editorial signature. */
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-accent) 30%, var(--bw-color-surface));
   border-inline-start: var(--bw-size-border-nav-marker) solid var(--bw-color-accent);
   border-radius: var(--bw-radius-md);
   background: var(--bw-color-accent-subtle);
@@ -7284,26 +8077,43 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
 }
 
 .bw-callout--warning {
+  border-color: var(--bw-color-warning-border);
   border-inline-start-color: var(--bw-color-warning);
   background: var(--bw-color-warning-subtle);
 }
+.bw-callout--warning .bw-callout__title {
+  color: var(--bw-color-warning-fg);
+}
 
 .bw-callout--success {
+  border-color: var(--bw-color-success-border);
   border-inline-start-color: var(--bw-color-success);
   background: var(--bw-color-success-subtle);
 }
+.bw-callout--success .bw-callout__title {
+  color: var(--bw-color-success-fg);
+}
 
 .bw-callout--info {
+  border-color: var(--bw-color-info-border);
   border-inline-start-color: var(--bw-color-info);
   background: var(--bw-color-info-subtle);
 }
+.bw-callout--info .bw-callout__title {
+  color: var(--bw-color-info-fg);
+}
 
 .bw-callout--danger {
+  border-color: var(--bw-color-danger-border);
   border-inline-start-color: var(--bw-color-danger);
   background: var(--bw-color-danger-subtle);
 }
+.bw-callout--danger .bw-callout__title {
+  color: var(--bw-color-danger-fg);
+}
 
 .bw-callout--neutral {
+  border-color: var(--bw-color-border);
   border-inline-start-color: var(--bw-color-border-strong);
   background: var(--bw-color-surface-sunken);
 }
@@ -7324,6 +8134,14 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   border-radius: var(--bw-radius-lg);
   background: var(--bw-color-surface-sunken);
+  /* .bw-code is also the code TYPE role in primitives.css (font-family,
+   * size, line height via --bw-family and friends), so the whole panel used
+   * to inherit monospace: the language label and the copy status read as
+   * code. The panel speaks in the UI face; __pre and __filename set the
+   * code face themselves (quality pass 4). */
+  font-family: var(--bw-font-family-sans);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
   /* Same trap .bw-prose :where(pre) already solved (components.css:4212): a
    * block child sizes to its widest descendant by default, so an unbroken
    * code line pushed this panel itself wider than its container and the
@@ -7345,6 +8163,10 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   padding: var(--bw-space-2) var(--bw-space-4);
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
   background: var(--bw-color-surface);
+  /* The surface band sits on the panel's rounded top edge: without this its
+   * square corners painted past the radius (quality pass 4). */
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
 }
 
 /* Groups filename and language so the copy control sits at the header's
@@ -7407,6 +8229,11 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
 
 .bw-code__pre {
   margin: 0;
+  /* Source is left to right in every page direction; an RTL page mirrors
+   * the header but never right-aligns or reorders the code (quality pass 4). */
+  direction: ltr;
+  text-align: left;
+  tab-size: 2;
   padding: var(--bw-space-4);
   font-family: var(--bw-text-code-family);
   font-size: var(--bw-text-code-size);
@@ -7746,6 +8573,49 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   text-transform: none;
 }
 
+/* Presence (quality pass 4, docs/components/avatar.md AVR status): a dot at
+ * the inline-end, block-end corner, ringed in the surface so it reads on any
+ * image. The box clips its image, so the dot is drawn by ::after on the box
+ * with overflow visible and the image rounding itself instead. Colour is never
+ * the only cue: offline is a hollow ring, and the presence is stated in the
+ * avatar's accessible name ("Maya Chen, online"). */
+.bw-avatar:where(.bw-avatar--status-online, .bw-avatar--status-away, .bw-avatar--status-busy, .bw-avatar--status-offline) {
+  position: relative;
+  overflow: visible;
+}
+.bw-avatar:where(.bw-avatar--status-online, .bw-avatar--status-away, .bw-avatar--status-busy, .bw-avatar--status-offline) > .bw-avatar__image {
+  border-radius: inherit;
+}
+.bw-avatar:where(.bw-avatar--status-online, .bw-avatar--status-away, .bw-avatar--status-busy, .bw-avatar--status-offline)::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: max(0.5rem, calc(var(--bw-control-height) * 0.28));
+  block-size: max(0.5rem, calc(var(--bw-control-height) * 0.28));
+  border-radius: var(--bw-radius-full);
+  box-shadow: 0 0 0 var(--bw-size-border-thick) var(--bw-color-surface);
+  background: var(--bw-color-fg-muted);
+}
+.bw-avatar--shape-square:where(.bw-avatar--status-online, .bw-avatar--status-away, .bw-avatar--status-busy, .bw-avatar--status-offline)::after {
+  inset-block-end: calc(-1 * var(--bw-size-border-thick));
+  inset-inline-end: calc(-1 * var(--bw-size-border-thick));
+}
+.bw-avatar--status-online::after {
+  background: var(--bw-color-success);
+}
+.bw-avatar--status-away::after {
+  background: var(--bw-color-warning);
+}
+.bw-avatar--status-busy::after {
+  background: var(--bw-color-danger);
+}
+.bw-avatar--status-offline::after {
+  background: var(--bw-color-surface);
+  border: var(--bw-size-border-thick) solid var(--bw-color-fg-muted);
+  box-sizing: border-box;
+}
+
 .bw-avatar-group {
   display: inline-flex;
   align-items: center;
@@ -8009,6 +8879,10 @@ a.bw-chip[aria-disabled="true"] {
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
   background: var(--bw-color-surface-sunken);
   vertical-align: middle;
+  /* Content-sized in every parent (SEG-075): inside a column stack the track
+   * stretched to the full width with the items bunched at the start. */
+  inline-size: fit-content;
+  max-inline-size: 100%;
 }
 
 .bw-segmented__item {
@@ -8077,6 +8951,11 @@ a.bw-chip[aria-disabled="true"] {
   flex-wrap: nowrap;
   align-items: stretch;
   vertical-align: middle;
+  /* Content-sized in every parent: a column stack stretches its children,
+   * which drew a segmented group's track across the full width with the
+   * items bunched at the start. */
+  inline-size: fit-content;
+  max-inline-size: 100%;
 }
 
 /* Size modifiers are markers on the group root; the item buttons carry the
@@ -8096,14 +8975,17 @@ a.bw-chip[aria-disabled="true"] {
   border-radius: 0;
 }
 
+/* The outer corners take the button's own radius (--bw-component-button-radius),
+ * so an attached group has the same silhouette as a standalone button beside
+ * it; radius-md left the group visibly squarer than its neighbours. */
 .bw-button-group--attached .bw-button-group__item:first-child {
-  border-start-start-radius: var(--bw-radius-md);
-  border-end-start-radius: var(--bw-radius-md);
+  border-start-start-radius: var(--bw-component-button-radius);
+  border-end-start-radius: var(--bw-component-button-radius);
 }
 
 .bw-button-group--attached .bw-button-group__item:last-child {
-  border-start-end-radius: var(--bw-radius-md);
-  border-end-end-radius: var(--bw-radius-md);
+  border-start-end-radius: var(--bw-component-button-radius);
+  border-end-end-radius: var(--bw-component-button-radius);
 }
 
 .bw-button-group--attached .bw-button-group__item:not(:first-child) {
@@ -8114,6 +8996,28 @@ a.bw-chip[aria-disabled="true"] {
 .bw-button-group--attached .bw-button-group__item:focus-visible,
 .bw-button-group--attached .bw-button-group__item--selected {
   z-index: 1;
+}
+
+/* An attached group is one control: a single item never lifts out of the
+ * joined row on hover (the secondary and filled hover translate), which
+ * broke the shared edge by a pixel. */
+.bw-button-group--attached .bw-button-group__item:hover {
+  transform: none;
+}
+
+/* The selected item of an attached group (aria-pressed on a button,
+ * aria-current on a link) is held pushed in, the Button toggle recipe
+ * (BTN-074), so a view switcher shows which view is on. Before this the
+ * selected class only raised the z-index and drew nothing. */
+.bw-button-group--attached .bw-btn--secondary.bw-button-group__item--selected:not(:disabled) {
+  background-color: var(--bw-color-surface-sunken);
+  border-color: var(--bw-color-border-strong);
+  color: var(--bw-color-fg);
+  box-shadow: var(--bw-elevation-control-pressed);
+}
+.bw-button-group--attached .bw-btn--ghost.bw-button-group__item--selected:not(:disabled) {
+  background-color: var(--bw-state-active-overlay);
+  color: var(--bw-color-fg);
 }
 
 .bw-button-group--segmented {
@@ -8160,8 +9064,11 @@ a.bw-chip[aria-disabled="true"] {
   padding-block: var(--bw-space-2);
   gap: var(--bw-space-3);
 }
+/* Two classes so the compact column outranks the base sm-up 12rem column
+ * declared after it; at one class the base rule won by source order and
+ * compact rows kept the comfortable media width (quality pass 4). */
 @media (width >= --theme(--breakpoint-sm)) {
-  .bw-list-item--density-compact {
+  .bw-list-item.bw-list-item--density-compact {
     grid-template-columns: 8rem 1fr;
     gap: var(--bw-space-4);
   }
@@ -8172,6 +9079,12 @@ a.bw-chip[aria-disabled="true"] {
     grid-template-columns: 12rem 1fr;
     gap: var(--bw-space-6);
   }
+}
+
+/* A row with no media (the template emits none when media/media_src are
+ * unset) must not squeeze its body into the 8rem / 12rem media column. */
+.bw-list-item > .bw-list-item__body:first-child {
+  grid-column: 1 / -1;
 }
 
 .bw-list-item__media {
@@ -8549,16 +9462,22 @@ a.bw-article-meta__author:focus-visible {
   align-items: center;
   /* WCAG 2.5.8 AA target size (#208): tag links are controls, not prose. */
   min-block-size: 1.5rem;
+  /* Quality pass 4: topics read as quiet pills, not loose muted words. */
+  padding-inline: var(--bw-space-2);
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-color-surface-sunken);
   font-size: var(--bw-font-size-xs);
+  font-weight: var(--bw-font-weight-medium);
   color: var(--bw-color-fg-muted);
   text-decoration: none;
+  transition: var(--bw-transition-colors);
 }
 
 a.bw-article-meta__tag-link:hover,
 a.bw-article-meta__tag-link:focus-visible {
   color: var(--bw-color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  background: var(--bw-color-accent-subtle);
+  text-decoration: none;
 }
 
 /* --- Comparison table (#626) ----------------------------------------------
@@ -8805,9 +9724,28 @@ a.bw-article-meta__tag-link:focus-visible {
   z-index: 1;
 }
 
+/* The addons join the field's focus border, so the attached group reads as
+ * one control while focused instead of a lit input between two grey boxes
+ * (quality pass 4). The ring itself stays on the input. Declared before the
+ * invalid rule so a focused invalid group keeps its danger edge. */
+.bw-input-group:has(.bw-input:focus-visible) .bw-input-group__addon {
+  border-color: var(--bw-color-focus-ring);
+}
+
 .bw-field--invalid .bw-input-group__addon,
 .bw-input-group:has(.bw-input[aria-invalid="true"]) .bw-input-group__addon {
   border-color: var(--bw-color-danger);
+}
+
+/* A disabled field takes its addons with it: they wear the disabled fill and
+ * ink, so the group does not read half live. */
+.bw-input-group:has(.bw-input:disabled) .bw-input-group__addon {
+  background: var(--bw-color-action-disabled-bg);
+  border-color: var(--bw-color-action-disabled-border);
+  color: var(--bw-color-action-disabled-text);
+}
+.bw-input-group:has(.bw-input:disabled) .bw-input-group__icon {
+  color: inherit;
 }
 
 
@@ -8886,6 +9824,10 @@ a.bw-article-meta__tag-link:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  /* A term longer than the column minimum used to butt straight into its
+   * details; the column gap keeps them apart (quality pass 4). Wrapped rows
+   * (narrow screens) stack with no extra row gap. */
+  column-gap: var(--bw-size-gap-md);
 }
 
 .bw-description-list--inline .bw-description-list__term {
@@ -8894,8 +9836,11 @@ a.bw-article-meta__tag-link:focus-visible {
 }
 
 .bw-description-list--inline .bw-description-list__details {
+  /* The details keep their min-content width (capped at the row): when the
+   * term, gap and an unbreakable value (a badge) no longer fit on a phone,
+   * the details wrap under the term instead of overflowing the row. */
   flex: 1 1 0;
-  min-inline-size: 0;
+  min-inline-size: min(min-content, 100%);
 }
 
 /* Divided mode: hairline border-block-end between successive groups.
@@ -9089,8 +10034,10 @@ a.bw-article-meta__tag-link:focus-visible {
 .bw-price__compare {
   color: var(--bw-color-fg-muted);
   font-size: 0.875em;
+  font-weight: var(--bw-font-weight-normal);
   font-variant-numeric: tabular-nums;
   text-decoration-line: line-through;
+  text-decoration-thickness: from-font;
 }
 .bw-price--sale .bw-price__amount {
   color: var(--bw-color-danger-fg);
@@ -9109,8 +10056,12 @@ a.bw-article-meta__tag-link:focus-visible {
   line-height: var(--bw-text-body-md-line-height);
 }
 .bw-price--size-lg {
+  column-gap: var(--bw-space-3);
   font-size: var(--bw-text-heading-md-size);
   line-height: var(--bw-text-heading-md-line-height);
+}
+.bw-price--size-lg .bw-price__amount {
+  letter-spacing: -0.01em;
 }
 
 /* Product card. The title link is stretched over the whole card (::after),
@@ -9127,10 +10078,16 @@ a.bw-article-meta__tag-link:focus-visible {
   border-radius: var(--bw-radius-lg);
   background: var(--bw-color-surface);
   color: var(--bw-color-fg);
-  transition: var(--bw-transition-colors);
+  transition: var(--bw-transition-colors), var(--bw-transition-shadow);
 }
 .bw-product-card:has(.bw-product-card__link:hover) {
   border-color: color-mix(in oklab, var(--bw-color-fg) 24%, var(--bw-color-surface));
+  box-shadow:
+    var(--bw-elevation-2),
+    var(--bw-elevation-ambient-2);
+}
+.bw-product-card:has(.bw-product-card__link:hover) .bw-product-card__image {
+  transform: scale(1.03);
 }
 .bw-product-card:has(.bw-product-card__link:focus-visible) {
   outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
@@ -9147,6 +10104,7 @@ a.bw-article-meta__tag-link:focus-visible {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  transition: var(--bw-transition-transform);
 }
 .bw-product-card__badge {
   position: absolute;
@@ -9158,7 +10116,7 @@ a.bw-article-meta__tag-link:focus-visible {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--bw-size-gap-sm);
+  gap: var(--bw-size-gap-xs);
   padding: var(--bw-size-inset-md);
 }
 .bw-product-card__title {
@@ -9167,6 +10125,7 @@ a.bw-article-meta__tag-link:focus-visible {
   font-size: var(--bw-text-heading-sm-size);
   font-weight: var(--bw-text-heading-sm-weight);
   line-height: var(--bw-text-heading-sm-line-height);
+  text-wrap: balance;
 }
 .bw-product-card__link {
   /* The stretched ::after makes the whole card the pointer target; the link
@@ -9191,6 +10150,11 @@ a.bw-article-meta__tag-link:focus-visible {
   font-size: var(--bw-text-body-sm-size);
   line-height: var(--bw-text-body-sm-line-height);
 }
+/* The price sits a step below the title and description, so a row of cards
+ * reads name, detail, then price, like a shelf label. */
+.bw-product-card__body > .bw-price {
+  margin-block-start: var(--bw-space-1);
+}
 .bw-product-card__actions {
   position: relative;
   z-index: 1;
@@ -9198,12 +10162,17 @@ a.bw-article-meta__tag-link:focus-visible {
   flex-wrap: wrap;
   gap: var(--bw-space-2);
   margin-block-start: auto;
+  padding-block-start: var(--bw-space-3);
 }
 .bw-product-card__form {
   display: contents;
 }
 .bw-product-card--unavailable .bw-product-card__image {
   opacity: 0.6;
+  filter: grayscale(0.7);
+}
+.bw-product-card--unavailable .bw-price {
+  color: var(--bw-color-fg-muted);
 }
 /* Featured: one product given room. Media beside the body from md up. */
 .bw-product-card--featured .bw-product-card__title {
@@ -9220,6 +10189,10 @@ a.bw-article-meta__tag-link:focus-visible {
   font-size: var(--bw-text-body-md-size);
   line-height: var(--bw-text-body-md-line-height);
 }
+.bw-product-card--featured .bw-product-card__body > .bw-price {
+  font-size: var(--bw-text-heading-sm-size);
+  line-height: var(--bw-text-heading-sm-line-height);
+}
 @media (min-width: --theme(--breakpoint-md)) {
   .bw-product-card--featured {
     flex-direction: row;
@@ -9229,6 +10202,13 @@ a.bw-article-meta__tag-link:focus-visible {
   }
   .bw-product-card--featured .bw-product-card__body {
     justify-content: center;
+    padding: var(--bw-size-inset-xl);
+  }
+  /* Beside the media the actions follow the copy rather than dropping to
+   * the foot of a tall card, and the button keeps a readable width. */
+  .bw-product-card--featured .bw-product-card__actions {
+    margin-block-start: 0;
+    max-inline-size: 20rem;
   }
 }
 
@@ -9293,6 +10273,7 @@ a.bw-article-meta__tag-link:focus-visible {
 .bw-cart-summary__heading {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: var(--bw-space-2);
   margin: 0;
   font-family: var(--bw-text-heading-sm-family);
@@ -9317,19 +10298,25 @@ a.bw-article-meta__tag-link:focus-visible {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--bw-space-3);
-  padding-block: var(--bw-space-2);
+  padding-block: var(--bw-space-3);
   border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+.bw-cart-summary__line:first-child {
+  padding-block-start: 0;
 }
 .bw-cart-summary__thumb {
   inline-size: var(--bw-space-12);
   block-size: var(--bw-space-12);
-  border-radius: var(--bw-radius-sm);
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-fg) 8%, transparent);
+  border-radius: var(--bw-radius-md);
   background: var(--bw-color-surface-sunken);
   object-fit: cover;
 }
 .bw-cart-summary__line-body {
   display: flex;
   flex-direction: column;
+  gap: var(--bw-space-0-5);
   min-inline-size: 0;
 }
 .bw-cart-summary__line:not(:has(.bw-cart-summary__thumb)) .bw-cart-summary__line-body {
@@ -9360,13 +10347,14 @@ a.bw-cart-summary__name:hover {
 }
 .bw-cart-summary__line-price {
   font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: var(--bw-text-body-sm-line-height);
 }
 .bw-cart-summary__totals {
   display: flex;
   flex-direction: column;
-  gap: var(--bw-space-1);
+  gap: var(--bw-space-2);
   margin: 0;
 }
 .bw-cart-summary__row {
@@ -9385,7 +10373,8 @@ a.bw-cart-summary__name:hover {
   font-variant-numeric: tabular-nums;
 }
 .bw-cart-summary__row--total {
-  padding-block-start: var(--bw-space-2);
+  margin-block-start: var(--bw-space-1);
+  padding-block-start: var(--bw-space-3);
   border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
   color: var(--bw-color-fg);
   font-size: var(--bw-text-body-md-size);
@@ -9406,8 +10395,12 @@ a.bw-cart-summary__name:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .bw-media-picker__option,
-  .bw-product-card {
+  .bw-product-card,
+  .bw-product-card__image {
     transition: none;
+  }
+  .bw-product-card:has(.bw-product-card__link:hover) .bw-product-card__image {
+    transform: none;
   }
 }
 
@@ -9649,7 +10642,12 @@ a.bw-cart-summary__name:hover {
  * thumbnails flow into the rows below it. */
 .bw-product-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--bw-space-12) * 1.5), 100%), 1fr));
+  /* A thumbnail track is 4.5rem, or a quarter of the row when that is
+   * narrower, so a phone still shows four thumbnails on one row. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(calc(var(--bw-space-12) * 1.5), calc((100% - 3 * var(--bw-size-gap-sm)) / 4)), 1fr)
+  );
   gap: var(--bw-size-gap-sm);
   min-inline-size: 0;
 }
@@ -9752,6 +10750,12 @@ a.bw-cart-summary__name:hover {
   display: grid;
   gap: var(--bw-size-gap-sm);
 }
+/* Three columns hold short options (sizes, plan terms). Below md they pair
+ * up rather than stack, so six sizes are three short rows, not six tall
+ * ones; an option too wide for half the row still takes the full row. */
+.bw-choice-cards--cols-3 .bw-choice-cards__list {
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--bw-space-24) + var(--bw-space-4)), 100%), 1fr));
+}
 @media (min-width: --theme(--breakpoint-md)) {
   .bw-choice-cards--cols-2 .bw-choice-cards__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -9832,6 +10836,16 @@ a.bw-cart-summary__name:hover {
   .bw-grid__item--span-5,
   .bw-grid__item--span-6 {
     grid-column: 1 / -1;
+  }
+  /* A grid laid out with spans is a desktop composition. Below md it
+   * becomes one column, so the unspanned items beside a full-row span are
+   * not left at a quarter or a sixth of a phone's width, and a row span no
+   * longer holds an empty track open beside it. */
+  .bw-grid:has(> :is(.bw-grid__item--span-2, .bw-grid__item--span-3, .bw-grid__item--span-4, .bw-grid__item--span-5, .bw-grid__item--span-6, .bw-grid__item--row-span-2)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bw-grid__item--row-span-2 {
+    grid-row: auto;
   }
 }
 

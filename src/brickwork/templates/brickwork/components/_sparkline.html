@@ -40,7 +40,10 @@ Optional:
       trend markup exactly, BR-BW-TPL-007).
   marker_cx, marker_cy: the highlighted point's coordinates (VIZ-005),
       empty strings when highlight_index was omitted or out of range, in
-      which case no <circle> is rendered at all.
+      which case no marker is rendered at all. The marker is a zero-length
+      <path> (d="M cx,cy h0") drawn with a round, non-scaling stroke, so
+      it stays a round dot when preserveAspectRatio="none" stretches the
+      svg; a <circle> became an ellipse in any box wider than the viewBox.
   attrs_html: pre-rendered consumer data-* attributes for the component
       root (bw_data_attrs, mirroring _stat.html's and _ranked_list.html's
       own root data seam).
@@ -50,7 +53,7 @@ States: neutral and trend (positive/negative), the latter always paired
   BR-BW-TPL-007), regardless of whether the caller supplied a visible
   value; an optional highlighted point (VIZ-005).
 Accessibility: label and, when given, value are VISIBLE text nodes; the
-  <path> and any highlight <circle> are aria-hidden="true" and carry no
+  line and any highlight marker are aria-hidden="true" and carry no
   text of their own, so the line's shape or colour is never the only
   channel the numeric meaning travels on (COL-030). Deliberately no
   role="img" on the <svg> itself: the accessible name already lives in the
@@ -94,6 +97,6 @@ vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/dja
   {% endif %}
   <svg class="bw-sparkline__svg" viewBox="0 0 {{ width }} {{ height }}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path class="bw-sparkline__line" d="{{ path_d }}" fill="none"></path>
-    {% if marker_cx %}<circle class="bw-sparkline__marker" cx="{{ marker_cx }}" cy="{{ marker_cy }}"></circle>{% endif %}
+    {% if marker_cx %}<path class="bw-sparkline__marker" d="M{{ marker_cx }},{{ marker_cy }}h0"></path>{% endif %}
   </svg>
 </span>

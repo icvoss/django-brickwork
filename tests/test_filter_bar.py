@@ -121,9 +121,11 @@ def test_filter_actions_align_to_the_plain_field_control_edge() -> None:
     # 0.1.12: empty errors are display:none, so the actions flush to the control
     # edge with margin-block-end: 0. Since 0.1.18 (#317) components carry no
     # outer margin, so the build no longer groups it with the field selector.
-    actions_rule = re.search(r"\.bw-filter-bar__actions\{([^}]*)\}", css)
-    assert actions_rule is not None
-    assert "margin-block-end:0" in actions_rule.group(1)
+    # The minifier merges the two source rules only when nothing sits between
+    # them (@bwui 0.5.0 put the fields rule there), so read every actions rule.
+    actions_rules = re.findall(r"\.bw-filter-bar__actions\{([^}]*)\}", css)
+    assert actions_rules
+    assert any("margin-block-end:0" in body for body in actions_rules)
 
 
 def test_filter_field_error_container_and_widget_wiring_survive_alignment() -> None:
