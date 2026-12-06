@@ -2197,9 +2197,17 @@ def test_the_hero_opts_out_of_the_first_child_spacing() -> None:
     # first-child rule to it too would double the space on the canonical
     # landing page. The :not(.bw-hero) is load-bearing, not decoration.
     css = (_DIST / "brickwork.css").read_text().replace(" ", "")
-    first_child_rules = re.findall(r"\.bw-marketing__content>:first-child([^{]*)\{", css)
+    first_child_rules = re.findall(r"\.bw-marketing__content>:first-child([^{]*)\{([^}]*)\}", css)
     assert first_child_rules, "expected a first-child rule to exist at all"
-    assert all(":not(.bw-hero)" in selector for selector in first_child_rules), (
+    # @bwui 0.5.0 adds the one rule that may name a hero: a wrapper whose first
+    # child is the hero takes no first-child margin either, so it only zeroes.
+    spacing_rules = [
+        selector
+        for selector, body in first_child_rules
+        if not (selector == ":has(>.bw-hero:first-child)" and body == "margin-block-start:0")
+    ]
+    assert spacing_rules, "expected a spacing first-child rule to exist"
+    assert all(":not(.bw-hero)" in selector for selector in spacing_rules), (
         "every .bw-marketing__content first-child rule must exclude the hero (#111)"
     )
 
