@@ -101,8 +101,9 @@ Appearance (Beat Phase C, icvoss/django-brickwork#543):
 Closed options (icvoss/brickwork#320, ADR-060 s2): variant, size are validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof surface '' as surface %}{% firstof variant "no_data" as bw_empty_variant %}{% firstof variant '' as variant %}{% firstof size '' as size %}{% bw_options component="brickwork/components/_empty_state.html" surface=surface variant=variant size=size %}{% bw_require body=body %}{% if size != "sm" %}{% bw_require heading=heading %}{% endif %}
 <div {% bw_attr "data-variant" bw_empty_variant allow="no_data no_results" %} class="bw-empty-state{% if size == "sm" %} bw-empty-state--size-sm{% endif %}{% if surface == "plain" and size != "sm" %} bw-empty-state--surface-plain{% endif %}">
   {% block icon %}

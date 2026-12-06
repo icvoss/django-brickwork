@@ -343,3 +343,176 @@ def test_app_shell_mobile_nav_trigger_defaults_to_a_visible_menu_icon() -> None:
     trigger = html[trigger_start:trigger_end]
     assert 'class="bw-icon' in trigger
     assert "bw-drawer__trigger" in html
+
+
+# --- the site-chrome parent and layouts (ADR-130) ---------------------------
+#
+# AC-BW-113 to AC-BW-115. shell/site.html carries the shared header and footer
+# inline (blocks inside an include cannot be overridden), the two layouts own
+# <main>, and pages extend a layout, never site.html.
+
+from pathlib import Path  # noqa: E402
+
+from django.template import engines  # noqa: E402
+from django.template.loader_tags import BlockNode  # noqa: E402
+from django.test import override_settings  # noqa: E402
+
+_SITE = "brickwork/shell/site.html"
+_LAYOUTS = {
+    "brickwork/layout/docs.html": ("bw-docs", "docs"),
+    "brickwork_marketing/layout/marketing.html": ("bw-marketing__content", "marketing"),
+}
+_L0_PASSTHROUGHS = {"body_js", "head_extra", "head_js", "page_title", "shell_variant", "skip_link_label"}
+_PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "src" / "brickwork"
+
+
+def _from_string(source: str, **context: object) -> str:
+    return engines["django"].from_string(source).render(context)
+
+
+def _normalise(markup: str) -> str:
+    markup = re.sub(r"\s+", " ", markup)
+    markup = markup.replace('class="bw-site-header "', 'class="bw-site-header"')
+    return re.sub(r">\s+<", "><", markup).strip()
+
+
+def _element(html: str, tag: str, cls: str) -> str:
+    match = re.search(rf'<{tag} class="{cls}[\s\S]*?</{tag}>', html)
+    assert match, f"no <{tag} class={cls}> in render"
+    return match.group(0)
+
+
+def _block_names(template_name: str) -> set[str]:
+    template = engines["django"].engine.get_template(template_name)
+    return {node.name for node in template.nodelist.get_nodes_by_type(BlockNode)}
+
+
+@pytest.mark.parametrize("modifiers", ["", "bw-site-header--sticky"])
+def test_site_html_header_and_footer_match_the_shared_partials(modifiers: str) -> None:
+    page = _from_string('{% extends "brickwork/shell/site.html" %}', site_header_modifiers=modifiers)
+    header = render_to_string("brickwork/components/_site_header.html", {"site_header_modifiers": modifiers})
+    footer = render_to_string("brickwork/components/_site_footer.html", {})
+    assert _normalise(_element(page, "header", "bw-site-header")) == _normalise(
+        _element(header, "header", "bw-site-header")
+    )
+    assert _normalise(_element(page, "footer", "bw-site-footer")) == _normalise(
+        _element(footer, "footer", "bw-site-footer")
+    )
+
+
+@pytest.mark.parametrize("layout", list(_LAYOUTS))
+def test_layout_renders_one_landmark_of_each_kind(layout: str) -> None:
+    main_class, variant = _LAYOUTS[layout]
+    html = _render(layout)
+    assert html.count("<header") == 1, "one banner"
+    assert len(re.findall(r"<main\b", html)) == 1, "one main"
+    assert f'<main id="bw-main" class="{main_class}" tabindex="-1">' in html
+    assert len(re.findall(r'<footer class="bw-site-footer"', html)) == 1, "one contentinfo"
+    assert f"bw-shell--{variant}" in html
+    assert '<div class="bw-site">' in html
+    assert 'href="#bw-main"' in html
+
+
+def test_marketing_layout_loads_the_overlay_script_and_takes_the_overlay_modifier() -> None:
+    html = _from_string(
+        '{% extends "brickwork_marketing/layout/marketing.html" %}'
+        "{% block site_header_modifiers %}bw-site-header--overlay{% endblock %}"
+        "{% block content %}<p>Body</p>{% endblock %}"
+    )
+    assert 'class="bw-site-header bw-site-header--overlay"' in html
+    assert "brickwork/js/marketing-overlay.js" in html
+    assert html.count("<p>Body</p>") == 1
+
+
+def test_site_header_modifiers_context_and_block_super_both_work() -> None:
+    html = _from_string(
+        '{% extends "brickwork_marketing/layout/marketing.html" %}'
+        "{% block site_header_modifiers %}{{ block.super }} extra{% endblock %}",
+        site_header_modifiers="from-context",
+    )
+    assert 'class="bw-site-header from-context extra"' in html
+
+
+def test_docs_layout_keeps_article_before_rail_with_one_child_of_main() -> None:
+    html = _render("brickwork/layout/docs.html")
+    main = re.search(r'<main id="bw-main" class="bw-docs" tabindex="-1">([\s\S]*)</main>', html)
+    assert main
+    inner = main.group(1).strip()
+    assert inner.startswith('<div class="bw-docs-layout">') and inner.endswith("</div>")
+    assert inner.index("bw-docs-layout__main") < inner.index("bw-docs-layout__nav")
+    assert 'aria-label="Documentation"' in inner
+
+
+def test_docs_layout_does_not_render_the_docs_shell_site_seams() -> None:
+    html = _from_string(
+        '{% extends "brickwork/layout/docs.html" %}'
+        "{% block docs_site_header %}SHELL-ONLY-HEADER{% endblock %}"
+        "{% block docs_site_footer_region %}SHELL-ONLY-FOOTER{% endblock %}"
+        "{% block content %}<p>Article</p>{% endblock %}"
+    )
+    assert "SHELL-ONLY" not in html
+    assert "<p>Article</p>" in html
+
+
+@pytest.mark.parametrize("layout", list(_LAYOUTS))
+def test_site_and_layout_block_names_are_disjoint(layout: str) -> None:
+    shared = _block_names(_SITE) & (_block_names(layout) - {"layout"} - _L0_PASSTHROUGHS)
+    assert shared == set(), f"{layout} redefines site.html block(s) {shared}"
+
+
+def test_only_layouts_extend_site_html() -> None:
+    extenders = set()
+    for path in _PACKAGE_ROOT.rglob("templates/**/*.html"):
+        if re.match(r'\s*{%\s*extends\s+"brickwork/shell/site\.html"\s*%}', path.read_text(encoding="utf-8")):
+            extenders.add(path.relative_to(_PACKAGE_ROOT).as_posix())
+    assert extenders == {
+        "templates/brickwork/layout/docs.html",
+        "marketing/templates/brickwork_marketing/layout/marketing.html",
+    }
+
+
+def test_a_page_extending_site_html_directly_renders_no_main() -> None:
+    # Negative control (AC-BW-114): this is why pages extend a layout.
+    html = _from_string('{% extends "brickwork/shell/site.html" %}{% block content %}<p>Lost</p>{% endblock %}')
+    assert "<main" not in html
+    assert "bw-shell--base" in html
+    assert "<p>Lost</p>" not in html
+
+
+def test_existing_shells_are_unchanged_by_the_layouts() -> None:
+    # Additive (ADR-130): the shells still render their own chrome classes.
+    assert '<div class="bw-docs-shell">' in _render("brickwork/shell/docs.html")
+    assert '<div class="bw-marketing">' in _render("brickwork_marketing/shell/marketing.html")
+
+
+def _project_templates(tmp_path: Path) -> list[dict]:
+    return [
+        {
+            "BACKEND": "django.template.backends.django.DjangoTemplates",
+            "APP_DIRS": True,
+            "DIRS": [str(tmp_path)],
+            "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+        }
+    ]
+
+
+@pytest.mark.parametrize("layout", list(_LAYOUTS))
+def test_a_project_site_override_supplies_the_chrome_once(tmp_path: Path, layout: str) -> None:
+    # The fixed-path override (BR-BW-TPL-002): the project's file has the same
+    # name as the package's, extends it, and fills the chrome once.
+    override = tmp_path / "brickwork" / "shell" / "site.html"
+    override.parent.mkdir(parents=True)
+    override.write_text(
+        '{% extends "brickwork/shell/site.html" %}'
+        "{% block brand_wordmark %}ACME-BRAND{% endblock %}"
+        '{% block site_nav %}<a href="/pricing/">Pricing</a>{% endblock %}'
+        "{% block footer_legal %}ACME-LEGAL{% endblock %}",
+        encoding="utf-8",
+    )
+    page = '{% extends "' + layout + '" %}{% block content %}<p>PAGE-BODY</p>{% endblock %}'
+    with override_settings(TEMPLATES=_project_templates(tmp_path)):
+        html = engines["django"].from_string(page).render({})
+    assert html.count("ACME-BRAND") == 1
+    assert html.count("ACME-LEGAL") == 1
+    assert html.count("PAGE-BODY") == 1
+    assert len(re.findall(r"<main\b", html)) == 1

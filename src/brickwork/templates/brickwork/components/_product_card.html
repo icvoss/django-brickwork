@@ -52,8 +52,9 @@ scheme not validated); a host passing user-supplied URLs validates them first.
 Closed options (icvoss/brickwork#320, ADR-060 s2): layout, heading_level are validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof layout '' as layout %}{% firstof heading_level '' as heading_level %}{% bw_options component="brickwork/components/_product_card.html" layout=layout heading_level=heading_level %}{% bw_require title=title href=href %}
 {% firstof heading_level "3" as bw_product_card_level %}
 <article class="bw-product-card{% if layout == "featured" %} bw-product-card--featured{% endif %}{% if unavailable %} bw-product-card--unavailable{% endif %}">

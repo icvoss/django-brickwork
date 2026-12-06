@@ -122,6 +122,14 @@ _SHELL_ROOTS = (
     ("brickwork", SRC / "brickwork" / "templates" / "brickwork" / "shell"),
     ("brickwork_marketing", SRC / "brickwork" / "marketing" / "templates" / "brickwork_marketing" / "shell"),
 )
+# Layouts (ADR-130): page-kind templates on the site-chrome parent. They are
+# full documents like the shells, so they are catalogued as kind "shell"
+# under a "layout/" name (layout/docs, layout/marketing). Walking this root is
+# what lets the a11y fixture-coverage test see both layouts.
+_LAYOUT_ROOTS = (
+    ("brickwork", SRC / "brickwork" / "templates" / "brickwork" / "layout"),
+    ("brickwork_marketing", SRC / "brickwork" / "marketing" / "templates" / "brickwork_marketing" / "layout"),
+)
 _COMPONENT_ROOTS = (
     ("brickwork", SRC / "brickwork" / "templates" / "brickwork" / "components"),
     ("brickwork_marketing", SRC / "brickwork" / "marketing" / "templates" / "brickwork_marketing" / "components"),
@@ -157,6 +165,17 @@ def _iter_shells():
     break for a nested file.
     """
     for namespace, root in _SHELL_ROOTS:
+        for path in sorted(root.rglob("*.html")):
+            rel_path = path.relative_to(root)
+            yield namespace, rel_path.with_suffix("").as_posix(), rel_path.as_posix(), path
+
+
+def _iter_layouts():
+    """Every shipped layout template (ADR-130), the same shape as
+    ``_iter_shells``. A missing root (a tree without layouts) yields nothing."""
+    for namespace, root in _LAYOUT_ROOTS:
+        if not root.is_dir():
+            continue
         for path in sorted(root.rglob("*.html")):
             rel_path = path.relative_to(root)
             yield namespace, rel_path.with_suffix("").as_posix(), rel_path.as_posix(), path
@@ -589,6 +608,24 @@ def build_manifest() -> dict:
         items.append(
             {
                 "name": f"shell/{name}",
+                "kind": "shell",
+                "family": None,
+                "templatePath": template_ref,
+                "docSource": template_ref,
+                "consumption": _consumption(template_ref, text),
+                "usedByArchetypes": sorted(usage["usedByArchetypes"]),
+                "usedBySections": sorted(usage["usedBySections"]),
+                "usedBySkeleton": sorted(usage["usedBySkeleton"]),
+            }
+        )
+
+    for namespace, name, rel_path, path in _iter_layouts():
+        template_ref = f"{namespace}/layout/{rel_path}"
+        text = path.read_text(encoding="utf-8")
+        usage = used_by.get(template_ref, empty_usage)
+        items.append(
+            {
+                "name": f"layout/{name}",
                 "kind": "shell",
                 "family": None,
                 "templatePath": template_ref,

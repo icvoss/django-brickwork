@@ -18,8 +18,9 @@ Optional:
   size ("xs" | "sm" | "md" default | "lg" | "xl")
   href: when set, the chip renders as an <a>; selected uses aria-current.
 
-Closed variant/size raise via `{% bw_options %}`. Size vocabulary in the
-published django-brickwork wheel still lists sm|md until lockstep (GAP-CHP-4).
+Closed variant/size raise via `{% bw_options %}`. The django-brickwork wheel
+registers the full xs to xl size vocabulary from 4.9.0 (lockstep @bwui 0.1.18,
+icvoss/brickwork#342).
 
 States: selected/not; dismissed when dismissible (bwDismissible).
 Accessibility: a toggle chip uses aria-pressed; a selected link uses

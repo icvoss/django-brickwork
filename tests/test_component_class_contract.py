@@ -1542,7 +1542,9 @@ def test_the_registry_covers_every_shipped_component_form_nav_and_marketing_temp
         # dedicated tests in test_version_switch.py render through the tag.
         "_version_switch.html",
     }
-    shell_dirs = {"shell"}
+    # Layouts (ADR-130) are full documents like the shells: test_shell.py
+    # renders them, so they sit outside this include/tag registry too.
+    shell_dirs = {"shell", "layout"}
 
     registry_stems = {name.split()[0] for name in _COMPONENT_RENDERS}
     non_conforming = [name for name in _COMPONENT_RENDERS if not name.split()[0].startswith("_")]

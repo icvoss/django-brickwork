@@ -1,0 +1,54 @@
+{% extends "brickwork/shell/site.html" %}
+{% load static %}
+{% comment %}
+Marketing layout (ADR-130): the marketing page kind on the site-chrome
+parent. It {% extends %} "brickwork/shell/site.html" by that literal name, so
+a project's own same-name override (L2) supplies the header and footer once
+for every public page. A marketing page {% extends %} this layout, never
+site.html directly:
+
+  {% extends "brickwork_marketing/layout/marketing.html" %}
+
+It lives in brickwork_marketing, not core, because
+brickwork.marketing is opt-in (BR-BW-MKT-001).
+
+The marketing shell (brickwork_marketing/shell/marketing.html) is unchanged
+and supported; its marketing_* blocks keep working there. It is the
+chrome-free route for pages that must not carry the project's site chrome.
+
+This layout owns the `layout` block and renders, inside it,
+<main id="bw-main" class="bw-marketing__content"> with the page's `content`
+block. shell_variant stays "marketing", so <body> carries
+bw-shell--marketing.
+
+Named blocks (semver-public, BR-BW-TPL-001), all empty-graceful:
+  content    the page body, inside <main>
+Site chrome comes from site.html (brand_logo, brand_wordmark, site_nav,
+site_actions, site_header_modifiers, site_header_attrs, site_footer,
+footer_legal and their regions).
+
+Overlay (ADR-105, BR-BW-MKT-006): a page opts in by filling
+site_header_modifiers with bw-site-header--overlay. The clearance CSS keys on
+:is(.bw-site, .bw-marketing):has(> .bw-site-header--overlay)
+.bw-marketing__content, which only this layout and the marketing shell render,
+and marketing-overlay.js loads through body_js below. Overlay is
+marketing-only by convention: the docs layout never sets it.
+
+States: none of its own. The overlay header has a resting (opaque) state and,
+  once marketing-overlay.js stamps data-bw-overlay-ready, a scrolled state.
+Accessibility: one <main id="bw-main" tabindex="-1">, the skip-link target.
+  No-JS floor: the overlay header stays opaque and readable without script.
+Responsive: none of its own; the sections a page composes carry their own.
+{% endcomment %}
+{% block shell_variant %}marketing{% endblock %}
+
+{% block layout %}
+<main id="bw-main" class="bw-marketing__content" tabindex="-1">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+
+{% block body_js %}
+{{ block.super }}
+<script src="{% static 'brickwork/js/marketing-overlay.js' %}" defer></script>
+{% endblock %}

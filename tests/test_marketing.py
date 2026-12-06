@@ -1086,14 +1086,25 @@ def test_feature_grid_fully_empty_renders_nothing() -> None:
     assert html.strip() == ""
 
 
-def test_feature_grid_invalid_columns_falls_back_to_three() -> None:
+def test_feature_grid_invalid_columns_raises() -> None:
+    # columns is a documented closed set (2|3|4) and validates like every
+    # other closed option (icvoss/brickwork#344); it used to fall back to 3.
+    with pytest.raises(TemplateSyntaxError, match="columns"):
+        _include(
+            "brickwork_marketing/components/_feature_grid.html",
+            items=[{"heading": "One", "body": "Body"}],
+            columns=7,
+        )
+
+
+@pytest.mark.parametrize("columns", [2, "2", 3, "3", 4, "4"])
+def test_feature_grid_columns_accepts_an_int_or_a_digit_string(columns: object) -> None:
     html = _include(
         "brickwork_marketing/components/_feature_grid.html",
         items=[{"heading": "One", "body": "Body"}],
-        columns=7,
+        columns=columns,
     )
-    assert "bw-feature-grid--3" in html
-    assert "bw-feature-grid--7" not in html
+    assert f"bw-feature-grid--{columns}" in html
 
 
 def test_feature_grid_item_without_icon_renders_no_icon() -> None:

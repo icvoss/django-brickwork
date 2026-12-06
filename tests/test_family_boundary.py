@@ -62,6 +62,12 @@ _APP_SHELLS = {
     # files themselves: a marketing class written directly into docs.html is
     # not caught here.
     "brickwork/shell/docs.html",
+    # The docs layout (ADR-130) is the docs page kind on the site-chrome
+    # parent, so a page extending it is docs-family like a docs-shell page.
+    # The marketing layout is marketing-family by definition, and site.html
+    # is extended only by the two layouts (tests/test_shell.py pins that), so
+    # neither belongs here. Forward guard, as for docs.html above.
+    "brickwork/layout/docs.html",
 }
 
 _EXTENDS_RE = re.compile(r'{%\s*extends\s+["\']([^"\']+)["\']\s*%}')

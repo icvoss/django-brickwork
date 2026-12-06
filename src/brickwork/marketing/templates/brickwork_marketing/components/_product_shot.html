@@ -32,8 +32,9 @@ Responsive: fluid; the frame is max-inline-size 100% inside hero / feature
 Closed options (icvoss/brickwork#320, ADR-060 s2): window is validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof window '' as window %}{% bw_options component="brickwork_marketing/components/_product_shot.html" window=window %}
 {% if content %}
 <figure class="bw-product-shot{% if window == 'light' %} bw-product-shot--window-light{% endif %}">

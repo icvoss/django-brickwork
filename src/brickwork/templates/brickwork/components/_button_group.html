@@ -29,8 +29,9 @@ Responsive: no breakpoint switch; the group wraps only if the host allows
 Closed options (icvoss/brickwork#320, ADR-060 s2): button_variant is validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof button_variant '' as button_variant %}{% firstof size '' as size %}{% firstof variant '' as variant %}{% bw_options component="brickwork/components/_button_group.html" size=size variant=variant button_variant=button_variant %}{% bw_require items=items %}
 {% with bw_size=size|default:"md" bw_variant=variant|default:"attached" bw_btn_variant=button_variant|default:"secondary" %}
 <div class="bw-button-group bw-button-group--{{ bw_variant }} bw-button-group--size-{{ bw_size }}"

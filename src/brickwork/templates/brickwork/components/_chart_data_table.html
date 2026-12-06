@@ -120,8 +120,9 @@ Keyboard scroll (0.6.0): the wrapper is the scroll region, so in "visible"
 Closed options (icvoss/brickwork#320, ADR-060 s2): mode is validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
 TemplateSyntaxError naming the option and the allowed set, instead of rendering a class with no CSS.
-A consumer that renders this template registers these vocabularies in its validator when it
-vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof mode '' as mode %}{% bw_options component="brickwork/components/_chart_data_table.html" mode=mode %}
 {% partialdef table %}
 <div class="bw-chart-data-table" role="region" aria-label="{{ region_label }}" tabindex="0">

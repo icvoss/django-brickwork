@@ -5700,6 +5700,121 @@ def render_docs_with_site_chrome(theme: str) -> str:
     return _inline_css(html)
 
 
+# Site-chrome parent and layouts (ADR-130). The chrome blocks are filled at
+# page level here because a fixture cannot add a project override file; a real
+# project fills them once in its own templates/brickwork/shell/site.html.
+_SITE_CHROME = (
+    "{% load brickwork_components %}"
+    '{% block brand_wordmark %}<a href="/">Acme</a>{% endblock %}'
+    "{% block site_nav %}"
+    '<a href="#features">Features</a>'
+    '<a href="#pricing">Pricing</a>'
+    '<a href="/docs/">Docs</a>'
+    "{% endblock %}"
+    "{% block site_actions %}"
+    '<a href="#signin">Sign in</a>'
+    '{% bw_button "Get started" href="#start" variant="primary" size="sm" %}'
+    "{% endblock %}"
+    "{% block site_footer %}"
+    '{% include "brickwork_marketing/components/_marketing_footer_groups.html" with groups=footer_groups %}'
+    "{% endblock %}"
+    "{% block footer_legal %}&copy; 2026 Acme Ltd. All rights reserved.{% endblock %}"
+)
+
+_SITE_FOOTER_GROUPS = [
+    {
+        "heading": "Product",
+        "links": [{"label": "Features", "href": "#features"}, {"label": "Pricing", "href": "#pricing"}],
+    },
+    {"heading": "Company", "links": [{"label": "About", "href": "#about"}, {"label": "Contact", "href": "#contact"}]},
+    {
+        "heading": "Resources",
+        "links": [{"label": "Docs", "href": "/docs/"}, {"label": "Changelog", "href": "#changelog"}],
+    },
+]
+
+
+def render_layout_marketing(theme: str) -> str:
+    """The marketing layout on the site-chrome parent (ADR-130): one banner,
+    one main (.bw-marketing__content), one contentinfo, with the hero,
+    feature grid and closing CTA a landing page composes."""
+    request = RequestFactory().get("/")
+    source = (
+        '{% extends "brickwork_marketing/layout/marketing.html" %}'
+        + _SITE_CHROME
+        + "{% block page_title %}Acme: ship faster, together{% endblock %}"
+        + "{% block content %}"
+        + _MKT_HERO
+        + '{% include "brickwork_marketing/components/_feature_grid.html" with'
+        " heading=features_heading lede=features_lede items=features %}" + _MKT_CTA + "{% endblock %}"
+    )
+    ctx = {
+        "request": request,
+        "bw_theme": theme,
+        "bw_density": "comfortable",
+        "bw_dir": "ltr",
+        "eyebrow": "New: Acme 2.0",
+        "heading": "Ship faster, together",
+        "lede": "The all-in-one platform for teams who want to spend less time on tooling.",
+        "primary_cta": {"label": "Get started", "url": "#start"},
+        "secondary_cta": {"label": "See features", "url": "#features"},
+        "features_heading": "Everything you need",
+        "features_lede": "One platform, every workflow.",
+        "features": _MARKETING_FEATURES,
+        "footer_groups": _SITE_FOOTER_GROUPS,
+        **_MARKETING_CTA,
+    }
+    html = engines["django"].from_string(source).render(ctx, request=request)
+    return _inline_css(html)
+
+
+def render_layout_docs(theme: str) -> str:
+    """The docs layout on the site-chrome parent (ADR-130): the same header
+    and footer as the marketing layout, and ADR-091's article before rail
+    inside one <main class="bw-docs">."""
+    from django.urls import resolve
+
+    from brickwork.models import NavContext, NavItem
+    from brickwork.services.navigation import resolve_active_item, visible_items
+
+    tree = (
+        NavItem(
+            key="fx-layout-docs-getting-started",
+            label="Getting started",
+            section_header=True,
+            children=(
+                NavItem(key="fx-layout-docs-dashboard", label="Dashboard", url_name="testapp:dashboard"),
+                NavItem(key="fx-layout-docs-widgets", label="Widgets", url_name="testapp:widget-list"),
+            ),
+        ),
+    )
+    request = RequestFactory().get("/widgets/")
+    request.resolver_match = resolve("/widgets/")
+    nav_context = NavContext(request=request)
+    items = visible_items(tree, nav_context)
+    active = resolve_active_item(items, request.resolver_match)
+    source = (
+        '{% extends "brickwork/layout/docs.html" %}' + _SITE_CHROME + "{% load brickwork_nav %}"
+        "{% block page_title %}Configuring widget filters{% endblock %}"
+        "{% block docs_header %}<h1>Configuring widget filters</h1>{% endblock %}"
+        '{% block content %}<div class="bw-prose"><p>Every list page ships a'
+        " filter bar backed by a plain Django form.</p></div>{% endblock %}"
+        '{% block docs_footer %}<p><a href="/widgets/">&larr; Back to widgets</a></p>{% endblock %}'
+        "{% block docs_nav %}{% bw_nav items=docs_nav_items active=docs_nav_active labels='wrap' %}{% endblock %}"
+    )
+    ctx = {
+        "request": request,
+        "bw_theme": theme,
+        "bw_density": "comfortable",
+        "bw_dir": "ltr",
+        "docs_nav_items": items,
+        "docs_nav_active": active,
+        "footer_groups": _SITE_FOOTER_GROUPS,
+    }
+    html = engines["django"].from_string(source).render(ctx, request=request)
+    return _inline_css(html)
+
+
 def render_docs(theme: str) -> str:
     from django.urls import resolve
 
@@ -6023,6 +6138,10 @@ def main() -> None:
         # docs_site_header/docs_site_footer, the seam outside <main> no
         # other docs fixture exercises
         _emit(OUT / f"docs-with-site-chrome-{theme}.html", render_docs_with_site_chrome(theme), written)
+        # the site-chrome parent and its two layouts (ADR-130): shell/site.html
+        # renders through both, with every chrome block filled
+        _emit(OUT / f"layout-marketing-{theme}.html", render_layout_marketing(theme), written)
+        _emit(OUT / f"layout-docs-{theme}.html", render_layout_docs(theme), written)
         # every example section (3.1.0, plan Phase 6a gate 3), stacked in a
         # real marketing shell so heading order and landmarks are meaningful
         _emit(OUT / f"sections-{theme}.html", render_sections(theme), written)

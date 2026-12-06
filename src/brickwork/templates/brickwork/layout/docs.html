@@ -1,0 +1,88 @@
+{% extends "brickwork/shell/site.html" %}
+{% load i18n brickwork_components %}
+{% comment %}
+Docs layout (ADR-130, ADR-091 as transferred): the documentation page kind on
+the site-chrome parent. It {% extends %} "brickwork/shell/site.html" by that
+literal name, so a project's own same-name override (L2) supplies the header
+and footer once for every public page. A docs page {% extends %} this layout,
+never site.html directly:
+
+  {% extends "brickwork/layout/docs.html" %}
+
+The docs shell (brickwork/shell/docs.html) is unchanged and supported; it is
+the chrome-free route (its own docs_site_* seams) for pages that must not
+carry the project's site chrome.
+
+This layout owns the `layout` block and renders, inside it, the same
+<main id="bw-main" class="bw-docs"> as the docs shell: ADR-091's article
+before rail in source order (decision 3) and .bw-docs-layout as the single
+direct child of <main> (decision 4).
+
+Named blocks (semver-public, BR-BW-TPL-001), all empty-graceful, with the
+same meaning as on the docs shell:
+  content                         the article body
+  docs_header_region, docs_header page header inside the article
+  docs_footer_region, docs_footer page footer inside the article
+  docs_nav_region, docs_nav       the <details> rail; context docs_nav_label
+                                  renames its summary, jump link and landmark
+Site chrome comes from site.html (brand_logo, brand_wordmark, site_nav,
+site_actions, site_footer, footer_legal and their regions). This layout does
+NOT render docs_site_header, docs_site_footer or their _region blocks: a page
+moved here from the docs shell that still defines them loses them without
+error, so move their content into the project's site.html override.
+
+Overlay (bw-site-header--overlay) is unsupported on docs (ADR-105, ADR-113
+decision 4): no clearance rule applies here.
+
+States: none of its own; the rail is a native <details> disclosure.
+Accessibility: one <main id="bw-main" tabindex="-1">; the rail is a <nav>
+  labelled by docs_nav_label (default "Documentation"); the phone jump link
+  targets #bw-docs-nav.
+Responsive: as the docs shell: one column below the layout breakpoint with the
+  rail after the article and a jump link above it; two columns from the
+  breakpoint (shell.css .bw-docs-layout).
+{% endcomment %}
+{% block shell_variant %}docs{% endblock %}
+
+{% block layout %}
+<main id="bw-main" class="bw-docs" tabindex="-1">
+  {% comment %}
+  docs_nav_label is resolved once for the phone jump link, the <details>
+  summary and the rail landmark (icvoss/django-brickwork#485). The firstof
+  sits inside this block, so it does not write into the caller's context.
+  {% endcomment %}
+  {% translate "Documentation" as bw_docs_nav_label_default %}
+  {% firstof docs_nav_label bw_docs_nav_label_default as bw_docs_nav_label %}
+  <div class="bw-docs-layout">
+    <article class="bw-docs-layout__main">
+      <p class="bw-docs-nav-jump">
+        <a href="#bw-docs-nav">{{ bw_docs_nav_label }}</a>
+      </p>
+      {% block docs_header_region %}
+      <div class="bw-docs-layout__header">
+        {% block docs_header %}{% endblock %}
+      </div>
+      {% endblock %}
+
+      <div class="bw-docs-layout__body">
+        {% block content %}{% endblock %}
+      </div>
+
+      {% block docs_footer_region %}
+      <footer class="bw-docs-layout__footer">
+        {% block docs_footer %}{% endblock %}
+      </footer>
+      {% endblock %}
+    </article>
+
+    {% block docs_nav_region %}
+    <details class="bw-docs-layout__nav" id="bw-docs-nav">
+      <summary class="bw-docs-layout__nav-summary">{{ bw_docs_nav_label }}</summary>
+      <nav class="bw-docs-layout__nav-body" {% bw_attr "aria-label" bw_docs_nav_label %}>
+        {% block docs_nav %}{% endblock %}
+      </nav>
+    </details>
+    {% endblock %}
+  </div>
+</main>
+{% endblock %}
