@@ -8,6 +8,74 @@ versioning contract).
 
 ## Unreleased
 
+## [4.10.0] - 2026-12-06
+
+Lockstep with `@bwui` 0.5.0 (through 0.1.19, 0.2.1, 0.2.2, 0.3.0 and 0.4.0). This is a minor release: it adds the commerce tags, the media picker and three new component templates, and it changes how every screen looks. No class, token, template, block or tag argument is renamed or removed, but read the upgrade list before bumping, because the default density is smaller.
+
+### Visible on upgrade from 4.9.0
+
+- **The default density is smaller (foundation v2).** Body text is 14px and md controls are 36px; the previous 16px/40px geometry is now `spacious`. Set `data-density="spacious"` to keep the old sizes.
+- **Navigation is restyled.** Sidebar, nav and menu rows are 32px with 16px muted icons, and the active row is a neutral fill with no inline-start marker. `--bw-color-nav-item-active-bg` and `--bw-color-nav-item-active-text` change value; a project that overrides them keeps its own values.
+- **Colour, radius and elevation retune.** The light accent and danger colours change, cards and alerts take `--bw-radius-xl` and a single `--bw-elevation-1`, badges take `--bw-radius-md`, tone badges lose their border and checkboxes and radios draw a 16px box in a 24px target.
+- **A page header inside `.bw-page-header-region` takes the free track**, so its actions sit at the content edge.
+- **Overrides go stale.** Re-copy any project override of a shipped shell template at the same path and re-diff any copied sidebar markup.
+
+Details for each item follow.
+
+### Added
+
+- **Commerce components** (icvoss/brickwork `docs/components/commerce.md`), free:
+  - `{% bw_price %}`: a pre-formatted price with an optional was-price and
+    note. A sale is announced with visually hidden "Sale price" and
+    "Original price" text, not only drawn struck through. A bare number
+    (`24`, `Decimal("24.00")`) is a render error: format currency in the view.
+  - `{% bw_product_card %}`: image, badge, title link stretched over the card,
+    description, price and an optional add-to-cart POST form
+    (`cart_action=`, `cart_fields=`, the page's CSRF token forwarded).
+    `layout="featured"` sets media beside the body from md up;
+    `unavailable=True` disables the button and labels it "Sold out".
+  - `{% bw_product_grid %}`: a `<ul>` of product cards with an optional
+    heading (cards take the next heading level), `columns=` `auto`, 2, 3 or 4,
+    and an empty message. Unknown product keys raise.
+  - `{% bw_cart_summary %}`: a read-only mini cart with lines, a `<dl>` of
+    subtotal, adjustments and total, and checkout and view-cart links.
+  - Checkout progress is the existing Stepper (`_stepper.html`,
+    `mode="progress"`), not a new unit.
+- **Media picker** (icvoss/brickwork `docs/components/media-picker.md`), free:
+  - `{% bw_media_picker %}`: a `<fieldset>` of visually hidden native radios
+    (or checkboxes with `multiple=True`) styled as asset cards, with
+    `selected=`, `form_id=`, disabled assets and a `no_data`/`no_results`
+    empty state. Search, upload, pagination and the library stay host-owned.
+  - `{% bw_media_field %}`: the read-back half placed beside a field's hidden
+    input: label, preview, choose/change and clear links (optionally
+    htmx-enhanced with `hx_target=`) and the field error list.
+- Templates and CSS are mirrored from icvoss/brickwork, and the CSS ships in
+  the wheel through the `@bwui/css` pin (first in 0.1.19).
+- **Three new component templates** mirrored from icvoss/brickwork#359, consumed by `{% include %}`: `_product_gallery.html` (a product's images with thumbnails, no carousel; `aspect` and `fit`), `_choice_cards.html` (radio or checkbox cards for delivery options, plans and extras; `columns`) and `_compare.html` (a before/after frame), plus the `bwCompare` Alpine component. Their option vocabularies are registered in `appearance.COMPONENT_OPTIONS`. Their CSS ships through the `@bwui/css` 0.2.1 pin and later.
+
+### Changed
+
+- **Example brand packs are renamed after their colours.** Renamed the example brand packs under `docs/examples/brand-pack/` after their colours, with each slug, directory, `data-bw-brand` value and visual-bar npm script renamed to match: `northline` is now `teal`, `northline-material` is now `teal-rounded`, `northline-dense` is now `teal-compact`, `harbour` is now `amber` and `folio` is now `green`. The old names collided with sample company names used in the gallery pages. A project that copied a pack keeps its own slug, so nothing changes for it. Dated audits keep the names they were written with.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.1.19** (icvoss/brickwork 1731b28, tag v0.1.19). The only change from 0.1.18 is the added commerce and media picker styles (`.bw-price`, `.bw-product-card`, `.bw-product-grid`, `.bw-cart-summary`, `.bw-media-picker`, `.bw-media-field`). Nothing existing changes on upgrade. Tokens are byte-identical to 0.1.18 apart from the version.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.2.1** (icvoss/brickwork 9155d20, tag v0.2.1; 0.2.0 plus the CTA bleed link tap-target fix). Breaking visually: foundation v2 (icvoss/brickwork#360) makes the default comfortable density 14px body text with 36px md controls; the previous 16px/40px geometry is now `spacious`. Controls share `--bw-control-radius`, the type scale moves to sevenths and the display face is the sans stack. The pin also styles the product gallery, choice cards and compare templates (icvoss/brickwork#359), so they leave the pending-pin list. No settings change is needed; set `data-density="spacious"` to keep the old sizes.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.2.2** (icvoss/brickwork tag v0.2.2; the navigation raise from icvoss/brickwork#363). Sidebar, nav and menu rows are 32px with 16px muted icons; the active nav row is a neutral fill with fg text and no inline-start marker (`--bw-color-nav-item-active-bg` and `--bw-color-nav-item-active-text` change). Tabs and pagination use control height with a 44px coarse-pointer tier, and the menubar, context menu, command palette, breadcrumbs, drawer and footer nav are restyled. No settings or template change is needed. The a11y list fixture with the account menu open now leaves out the page action, which the shorter open panel partly covers.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.3.0** (icvoss/brickwork tag v0.3.0). Checkboxes and radios draw a 16px box inside a 24px target that meets WCAG 2.5.8, with the edge as an inset shadow and the radio dot as a disc (icvoss/brickwork#365). The light accent is `oklch(0.55 0.19 264)` and danger `oklch(0.555 0.205 27)`; cards and alerts use `--bw-radius-xl`, cards drop the ambient shadow for a single `--bw-elevation-1`, badges use `--bw-radius-md`, tone badges lose their border and data table headers sit on the surface colour (icvoss/brickwork#366). No settings or template change is needed.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.4.0** (icvoss/brickwork tag v0.4.0, icvoss/brickwork#367). Tags take the control radius with hover, invalid and disabled states and 24px chip remove targets; one-time code digits gain hover, focus, invalid and disabled states; `.bw-kbd` has a keycap edge; the window control pre-lights on hover and rings the chip on keyboard focus; form error links keep body ink with a danger underline; file tree rows lose the link underline; and a page header inside `.bw-page-header-region` takes the free track, so its actions sit at the content edge. No settings or template change is needed.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.5.0** (icvoss/brickwork tag v0.5.0, icvoss/brickwork#368), a full component quality pass. Heroes get fluid, balanced padding, a centred `media-beside` layout, full-bleed `media-behind` media and an accent-tint product rear sheet. Pressed secondary and ghost buttons hold a pushed-in state; alerts, banners, callouts and toasts read as one tone family; the date picker no longer clips Sunday and marks today; data tables gain actions columns, an empty row and a sticky footer; avatars take a presence dot; chart cards gain legend items, swatches and an axis; and choice cards pair up on phones. Additive: no class, token or template is renamed or removed.
+- **`{% bw_sparkline %}` draws its highlight marker as a zero-length round-capped `<path>`** instead of a `<circle>`, so the dot stays round when the svg stretches. Synced from icvoss/brickwork.
+
+### Fixed
+
+- **Example brand packs meet 3:1 in light mode.** Example brand packs now meet WCAG 1.4.11 (3:1) against their own surface in light mode. Amber's accent moves from `oklch(0.68 0.14 70)` to `oklch(0.62 0.14 70)` (2.70:1 to 3.43:1; dark text on it stays above 4.5:1 at 4.65:1), and the light warning colour drops in lightness in Teal, Teal rounded and Teal compact (`0.70` to `0.64`, 2.61:1 to 3.30:1), Amber (`0.72` to `0.62`, 2.29:1 to 3.37:1) and Green (`0.68` to `0.62`, 2.74:1 to 3.47:1). Dark-mode values are unchanged. Measured in the Brickwork component gallery's contrast matrix.
+
+- **Example brand packs keep the brand in nested theme regions.** A `[data-theme="dark"]` section inside a branded light page, or a `[data-theme="light"]` section inside a dark one, now takes the pack's own values for that theme instead of falling back to the kit defaults. The light block also matches `[data-theme="light"]` and `[data-bw-brand="…"] [data-theme="light"]`, and the dark block matches `[data-bw-brand="…"] [data-theme="dark"]`. See `docs/brand-pack.md`.
+
 ## [4.9.0] - 2026-12-02
 
 Lockstep with `@bwui` 0.1.18. This is a minor release, as 4.8.0 was, but read the upgrade list before bumping: invalid closed options now raise at render time on `{% include %}` and `{% extends %}`, and component roots no longer add outer margin.
