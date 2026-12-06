@@ -315,6 +315,8 @@
   --bw-color-danger-strong: color-mix(in oklab, var(--bw-color-danger) 88%, black);
   --bw-color-danger-fg: color-mix(in oklab, var(--bw-color-danger) 87%, var(--bw-color-status-fg-ink));
   --bw-color-danger-on-fg: #fff;
+  --bw-color-danger-solid: var(--bw-color-danger);
+  --bw-color-danger-solid-fg: var(--bw-color-danger-on-fg);
   --bw-color-warning: oklch(66.6% 0.179 58.318);
   --bw-color-warning-subtle: color-mix(in oklab, var(--bw-color-warning) 7%, var(--bw-color-surface));
   --bw-color-warning-border: color-mix(in oklab, var(--bw-color-warning) 30%, var(--bw-color-surface));
@@ -429,6 +431,8 @@
   --bw-color-danger-strong: color-mix(in oklab, var(--bw-color-danger) 88%, black);
   --bw-color-danger-fg: color-mix(in oklab, var(--bw-color-danger) 87%, var(--bw-color-status-fg-ink));
   --bw-color-danger-on-fg: #fff;
+  --bw-color-danger-solid: var(--bw-color-danger);
+  --bw-color-danger-solid-fg: var(--bw-color-danger-on-fg);
   --bw-color-warning: oklch(66.6% 0.179 58.318);
   --bw-color-warning-subtle: color-mix(in oklab, var(--bw-color-warning) 7%, var(--bw-color-surface));
   --bw-color-warning-border: color-mix(in oklab, var(--bw-color-warning) 30%, var(--bw-color-surface));
@@ -512,8 +516,8 @@
   --bw-color-border-strong: color-mix(in oklab, var(--bw-color-border) 86%, white);
   --bw-color-border-control: color-mix(in oklab, var(--bw-color-fg) 45%, var(--bw-color-surface));
   --bw-color-action-disabled-bg: color-mix(in oklab, var(--bw-color-surface) 76%, black);
-  --bw-color-action-disabled-text: color-mix(in oklab, var(--bw-color-fg) 72%, var(--bw-color-surface));
-  --bw-color-action-disabled-border: color-mix(in oklab, var(--bw-color-fg) 45%, var(--bw-color-surface));
+  --bw-color-action-disabled-text: color-mix(in oklab, var(--bw-color-fg) 60%, var(--bw-color-surface));
+  --bw-color-action-disabled-border: color-mix(in oklab, var(--bw-color-fg) 32%, var(--bw-color-surface));
   --bw-color-accent: oklch(70.7% 0.165 254.624);
   --bw-color-accent-hover: color-mix(in oklab, var(--bw-color-accent) 88%, black);
   --bw-color-accent-subtle: color-mix(in oklab, var(--bw-color-accent) 30%, black);
@@ -525,6 +529,8 @@
   --bw-color-danger-strong: color-mix(in oklab, var(--bw-color-danger) 96%, white);
   --bw-color-danger-fg: color-mix(in oklab, var(--bw-color-danger) 73%, white);
   --bw-color-danger-on-fg: oklch(14.1% 0.005 285.823);
+  --bw-color-danger-solid: color-mix(in oklab, var(--bw-color-danger) 86%, black);
+  --bw-color-danger-solid-fg: #fff;
   --bw-color-warning: oklch(76.9% 0.188 70.08);
   --bw-color-warning-subtle: color-mix(in oklab, var(--bw-color-warning) 22%, black);
   --bw-color-warning-border: color-mix(in oklab, var(--bw-color-warning) 55%, black);
@@ -608,8 +614,8 @@
   --bw-color-border-strong: color-mix(in oklab, var(--bw-color-border) 86%, white);
   --bw-color-border-control: color-mix(in oklab, var(--bw-color-fg) 45%, var(--bw-color-surface));
   --bw-color-action-disabled-bg: color-mix(in oklab, var(--bw-color-surface) 76%, black);
-  --bw-color-action-disabled-text: color-mix(in oklab, var(--bw-color-fg) 72%, var(--bw-color-surface));
-  --bw-color-action-disabled-border: color-mix(in oklab, var(--bw-color-fg) 45%, var(--bw-color-surface));
+  --bw-color-action-disabled-text: color-mix(in oklab, var(--bw-color-fg) 60%, var(--bw-color-surface));
+  --bw-color-action-disabled-border: color-mix(in oklab, var(--bw-color-fg) 32%, var(--bw-color-surface));
   --bw-color-accent: oklch(70.7% 0.165 254.624);
   --bw-color-accent-hover: color-mix(in oklab, var(--bw-color-accent) 88%, black);
   --bw-color-accent-subtle: color-mix(in oklab, var(--bw-color-accent) 30%, black);
@@ -621,6 +627,8 @@
   --bw-color-danger-strong: color-mix(in oklab, var(--bw-color-danger) 96%, white);
   --bw-color-danger-fg: color-mix(in oklab, var(--bw-color-danger) 73%, white);
   --bw-color-danger-on-fg: oklch(14.1% 0.005 285.823);
+  --bw-color-danger-solid: color-mix(in oklab, var(--bw-color-danger) 86%, black);
+  --bw-color-danger-solid-fg: #fff;
   --bw-color-warning: oklch(76.9% 0.188 70.08);
   --bw-color-warning-subtle: color-mix(in oklab, var(--bw-color-warning) 22%, black);
   --bw-color-warning-border: color-mix(in oklab, var(--bw-color-warning) 55%, black);

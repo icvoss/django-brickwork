@@ -699,6 +699,18 @@ also used by .bw-cta--bleed
   background: var(--bw-color-surface-marketing-tint);
 }
 
+/* A painted band's edge (0.6.0). The outer section still carries no
+ * padding-block (SEC-012), but a band that paints a background (tint, the
+ * soft-stage atmosphere) showed its content flush against the painted edge:
+ * a heading touching the top of the wash. The block rhythm lives on __inner,
+ * the same fluid clamp the hero uses for its painted bands, equal at both
+ * ends because there the padding is the band's visible edge. Plain bands
+ * keep a visual height equal to their content. */
+.bw-section--tint > .bw-section__inner,
+.bw-section--atmosphere-soft-stage > .bw-section__inner {
+  padding-block: clamp(var(--bw-space-12), calc(var(--bw-space-6) + 4vw), var(--bw-space-20));
+}
+
 /* The FIRST section needs its own block-start spacing (#111). The rule above
  * only spaces BETWEEN children,
 so a page whose opening section is not a hero
@@ -1167,8 +1179,19 @@ copy on top. */
   align-content: center;
   border-radius: var(--bw-radius-2xl);
   overflow: hidden;
-  background-color: var(--bw-color-surface-inverse);
-  color: var(--bw-color-fg-on-inverse);
+  /* Photo-band scrim and ink (0.6.0). Light keeps the inverse pair (a dark
+   * scrim, light ink). Dark used to inherit the same pair, but dark's
+   * surface-inverse is the near-white fg, so the scrim became a 75% white
+   * wash that bleached the photograph and set dark ink on it. A photo band
+   * is dark-over-photo in both themes: dark takes its own surface as the
+   * scrim and its fg as the ink (7.98:1 over pure white media at 75%).
+   * light-dark() follows the color-scheme each [data-theme] region sets.
+   * Both are component-local, so a page can retune a band without touching
+   * the theme tokens. */
+  --bw-hero-scrim: light-dark(var(--bw-color-surface-inverse), var(--bw-color-surface));
+  --bw-hero-media-ink: light-dark(var(--bw-color-fg-on-inverse), var(--bw-color-fg));
+  background-color: var(--bw-hero-scrim);
+  color: var(--bw-hero-media-ink);
 }
 
 .bw-hero--media-behind > * {
@@ -1190,13 +1213,13 @@ so it
 .bw-hero--media-behind .bw-hero__subheading,
 .bw-hero--media-behind .bw-hero__lede,
 .bw-hero--media-behind .bw-hero__meta {
-  color: var(--bw-color-fg-on-inverse);
+  color: var(--bw-hero-media-ink);
 }
 
 /* Sentence-tone eyebrow on inverse still needs on-inverse ink (#672);
  * the base sentence rule would otherwise reintroduce muted fg. */
 .bw-hero--media-behind .bw-hero__eyebrow--sentence {
-  color: var(--bw-color-fg-on-inverse);
+  color: var(--bw-hero-media-ink);
 }
 
 .bw-hero--media-behind .bw-hero__media {
@@ -1259,7 +1282,7 @@ which a
   content: "";
   position: absolute;
   inset: 0;
-  background: color-mix(in oklab, var(--bw-color-surface-inverse) 75%, transparent);
+  background: color-mix(in oklab, var(--bw-hero-scrim) 75%, transparent);
 }
 
 /* "beside": a true side-by-side row from 48rem up,
@@ -1341,6 +1364,83 @@ so the narrow case needs no rule (ADR-057 section 1: a section
   /* Circle must win over the behind placement's border-radius: 0. */
   border-radius: var(--bw-radius-full);
 }
+
+/* --- Announcement pill (0.6.0) --- */
+
+/* The small "New: X ->" link pill that sits above a hero heading
+ * (docs/components/announcement.md). One link, a hairline pill on the
+ * surface, an optional solid tag word, the message and a trailing arrow
+ * that nudges toward the reading direction on hover. It is content-sized,
+ * carries no outer margin and wraps its message on a phone. */
+.bw-announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bw-space-2);
+  max-inline-size: 100%;
+  min-block-size: var(--bw-size-control-height-sm);
+  padding-block: var(--bw-space-1);
+  padding-inline: var(--bw-space-1) var(--bw-space-3);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  /* Half the one-line height: a pill on one line, a rounded box (not a
+   * bulging capsule) when the message wraps on a phone. */
+  border-radius: calc(var(--bw-size-control-height-sm) / 2);
+  box-shadow: var(--bw-elevation-1);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-sm-line-height);
+  text-align: start;
+  text-decoration: none;
+  transition: var(--bw-transition-colors);
+}
+/* No tag: the message starts at the pill's own inline padding. */
+.bw-announcement:not(:has(> .bw-announcement__tag)) {
+  padding-inline-start: var(--bw-space-3);
+}
+a.bw-announcement:hover {
+  background: var(--bw-color-surface-sunken);
+  border-color: var(--bw-color-border-strong);
+  text-decoration: none;
+}
+.bw-announcement__tag {
+  flex: none;
+  padding-block: var(--bw-space-0-5);
+  padding-inline: var(--bw-space-2);
+  background: var(--bw-color-accent);
+  color: var(--bw-color-fg-on-accent);
+  border-radius: var(--bw-radius-full);
+  font-size: var(--bw-text-caption-size);
+  font-weight: var(--bw-font-weight-semibold);
+  line-height: var(--bw-text-caption-line-height);
+}
+.bw-announcement__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.bw-announcement__arrow {
+  flex: none;
+  color: var(--bw-color-fg-muted);
+  transition: var(--bw-transition-transform), translate var(--bw-duration-fast) var(--bw-ease-out);
+}
+.bw-announcement__arrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+a.bw-announcement:hover .bw-announcement__arrow {
+  color: var(--bw-color-fg);
+  translate: var(--bw-space-0-5) 0;
+}
+a.bw-announcement:hover .bw-announcement__arrow:dir(rtl) {
+  translate: calc(-1 * var(--bw-space-0-5)) 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  a.bw-announcement:hover .bw-announcement__arrow,
+  a.bw-announcement:hover .bw-announcement__arrow:dir(rtl) {
+    translate: none;
+  }
+}
+/* On an inverse or photo hero band the pill keeps its own surface, so its
+ * ink pairs hold whatever sits behind it. */
 
 /* --- Feature grid ------------------------------------------------------------ */
 
@@ -2095,6 +2195,13 @@ BR-BW-MKT-004). */
 }
 
 .bw-feature-list__marker {
+  /* A box of its own (0.6.0): a bare inline SVG marker (no .bw-icon, as in
+   * hand-written HTML) had no size and grew to fill the flex row, a tick
+   * several hundred pixels wide. The sm icon step, or the step
+   * {% bw_icon size= %} writes into --bw-icon-size; it never shrinks. */
+  inline-size: var(--bw-icon-size, var(--bw-component-icon-size-sm));
+  block-size: var(--bw-icon-size, var(--bw-component-icon-size-sm));
+  flex-shrink: 0;
   color: var(--bw-color-success);
   /* Optical alignment: the tick centres on the first LINE of a wrapping item
    * rather than on the item box, which would drift down as the text wraps. */
@@ -3697,3 +3804,159 @@ same pattern as .bw-bio__profile-link. */
 /* end of reveal block: test_reveal_css_references_only_motion_tokens_for_timing
    bounds its scan to this sentinel so a future append does not widen it. */
 
+
+/* --- Device frame (0.6.0) --------------------------------------------------- */
+
+/* docs/components/device-frame.md. Browser and phone chrome around a
+ * screenshot or live markup, for launch pages, docs and changelogs. Distinct
+ * from .bw-product-shot (an elevation wrap with an optional dot bar): the
+ * browser frame carries an address bar with the page URL as text, and the
+ * phone frame is a bezel with a fixed screen ratio. The chrome is decoration
+ * (aria-hidden); the figure's caption or the image's alt names the content. */
+.bw-device-frame {
+  margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  text-align: start;
+}
+.bw-device-frame__screen {
+  display: block;
+  min-inline-size: 0;
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+}
+.bw-device-frame__screen > :where(img, video, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* Browser. */
+.bw-device-frame--browser {
+  overflow: hidden;
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-fg) 14%, var(--bw-color-surface-raised));
+  border-radius: var(--bw-radius-xl);
+  background: var(--bw-color-surface-raised);
+  box-shadow:
+    var(--bw-elevation-2),
+    var(--bw-elevation-ambient-3);
+}
+.bw-device-frame__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bw-space-3);
+  min-block-size: var(--bw-size-control-height-md);
+  padding-inline: var(--bw-space-3);
+  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  background: var(--bw-color-surface-sunken);
+}
+.bw-device-frame__dots {
+  display: flex;
+  gap: var(--bw-space-1-5);
+}
+.bw-device-frame__dot {
+  inline-size: calc(var(--bw-space-2) + var(--bw-space-0-5));
+  block-size: calc(var(--bw-space-2) + var(--bw-space-0-5));
+  border-radius: var(--bw-radius-full);
+  background: color-mix(in oklab, var(--bw-color-fg) 22%, var(--bw-color-surface-sunken));
+}
+/* The URL: visible text, never an input. Centred in the bar the way a real
+ * browser centres the omnibox on a wide window. */
+.bw-device-frame__address {
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: calc(var(--bw-space-24) * 4);
+  min-inline-size: 0;
+  overflow: hidden;
+  padding: var(--bw-space-1) var(--bw-space-3);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: ltr;
+}
+/* A spacer the width of the dots keeps the address optically centred. */
+.bw-device-frame__bar::after {
+  content: "";
+  inline-size: calc((var(--bw-space-2) + var(--bw-space-0-5)) * 3 + var(--bw-space-1-5) * 2);
+}
+@media (width < --theme(--breakpoint-sm)) {
+  .bw-device-frame__bar::after {
+    display: none;
+  }
+  .bw-device-frame__bar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* Phone. The bezel is near-black in both themes (a phone is a dark object):
+ * it borrows the one surface token that stays dark in both themes, the
+ * chart tooltip panel, and adds a hairline edge so it still separates from a
+ * dark page. */
+.bw-device-frame--phone {
+  --bw-device-frame-bezel: var(--bw-color-chart-tooltip-bg);
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: calc(var(--bw-space-24) * 3);
+  /* Centred in a grid cell or a stack without an outer margin (ADR-126). */
+  justify-self: center;
+  align-self: center;
+  padding: var(--bw-space-3);
+  border-radius: calc(var(--bw-radius-2xl) * 3);
+  background: var(--bw-device-frame-bezel);
+  box-shadow:
+    0 0 0 var(--bw-size-border-hairline) color-mix(in oklab, var(--bw-color-fg) 20%, transparent),
+    var(--bw-elevation-3);
+}
+.bw-device-frame--phone .bw-device-frame__screen {
+  position: relative;
+  aspect-ratio: 9 / 19.5;
+  overflow: hidden;
+  border-radius: calc(var(--bw-radius-2xl) * 3 - var(--bw-space-3));
+  /* A status-bar band so content never runs under the notch (which ends
+   * var(--bw-space-8) into the screen). */
+  padding-block-start: var(--bw-space-10);
+}
+.bw-device-frame--phone .bw-device-frame__screen > :where(img, video) {
+  block-size: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.bw-device-frame__notch {
+  position: absolute;
+  inset-block-start: calc(var(--bw-space-3) + var(--bw-space-2));
+  inset-inline-start: 50%;
+  z-index: 1;
+  inline-size: 32%;
+  block-size: var(--bw-space-6);
+  translate: -50% 0;
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-device-frame-bezel);
+}
+.bw-device-frame__notch:dir(rtl) {
+  translate: 50% 0;
+}
+/* Live markup inside the phone screen scrolls inside the frame, never the
+ * page; a scrolling screen must carry tabindex="0" and a name. */
+.bw-device-frame__screen--scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bw-device-frame__screen--scroll:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+.bw-device-frame__caption {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  text-align: center;
+}

@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-06T16:12:10.843Z",
+  "synced_at": "2026-12-06T18:23:17.035Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -17,15 +17,15 @@
       "density.spacious.tokens.json": "51780edd830b70c1a217ace2060a06870546453807b8a42de9659c71aac714d6",
       "motion.tokens.json": "d102d91280d7e0e1ed11c096382b3db0e7706183956af68f6bd6c733b6f68650",
       "primitive.tokens.json": "f1fb6b8fc68a15da07a57f6f293d6308cb4a45c2c6ebcaaf9879972263710870",
-      "semantic.dark.tokens.json": "06ac63024f158c3f0f6d0f100466bf4f337bfd4c06b29676a5a8c09a86b8c133",
-      "semantic.light.tokens.json": "a1adc840d13544d17eb527992489b37f996eea56ddf1a44357cdf7d1e6c86b7a",
+      "semantic.dark.tokens.json": "af7b3271f5039d558fe109c65ab40a0fba8706fc0b5af79eda0a83c9f67657f5",
+      "semantic.light.tokens.json": "411191d249939b402cc5a16488193ee78e5b02cbbe88019266c9ea9203653b09",
       "typography.tokens.json": "5062c99f6847f51ccfd2909d57e67b1e9ce4820b39c266e536dc560a283dd35c"
     },
     "css": {
       "shell.css": "66dc78d6c83e5c0d4c62a7a789b1eaa5784c181617403de7a2fc9714dae24200",
       "nav.css": "bdb191542a9509e87f107512517e855d400b0a145810284581db882bd9e452b4",
-      "components.css": "a817275ed34753d3690a89ac10554703902861557371b878cc75725460dc6ec0",
-      "marketing.css": "cf5fe91d0d0a6592ca81d7577b00bf4850c35d2306f3463f442341a9ad722fba"
+      "components.css": "f2f51237fdf4c6579e1d08a8949047fe93cbfd692c09d0cb68b847104dbfa4f4",
+      "marketing.css": "42685b8e77edcd301ca402a2ca1e6b957b3e4dd5a3149796dc9f91db70832631"
     },
     "templates": {
       "brickwork/components/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -44,7 +44,7 @@
       "brickwork/components/_card.html": "dd4f8004656c0a49485e37a78c0cba38472ca44d6522ed54cb841155cafa1847",
       "brickwork/components/_cart_summary.html": "fd293a18c21e8ec8488980d3089b7dd3eb38785dd7bd019056827778498617a6",
       "brickwork/components/_chart_card.html": "3f21da8a28b7798e00ecdcd1ba978035ecd1c1ef1147a7d6ac547b714838dd23",
-      "brickwork/components/_chart_data_table.html": "9f9ed79debd8c6ead5f0b7fe14eb99286a08ab5ec5c81848c64425f25f38d971",
+      "brickwork/components/_chart_data_table.html": "369ee724f838aa1419b1cdb9a52829d99ef378752991f3ca9ee5ef618fe86c66",
       "brickwork/components/_chip.html": "93a59359a97da19073b37e85cf63887f6f51cc0a404544ddf2dc630c4e51e889",
       "brickwork/components/_choice_cards.html": "e6a027695611042648cdb11fdebcd2b89684ef62ac5448711227b0154f9c1a4b",
       "brickwork/components/_code.html": "cdc11c635cb1ee5dfde7d6715f419eb2c6a29f2316e4611a662a6dac62206d3e",

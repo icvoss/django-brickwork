@@ -39,6 +39,8 @@
   --color-danger-strong: var(--bw-color-danger-strong);
   --color-danger-fg: var(--bw-color-danger-fg);
   --color-danger-on-fg: var(--bw-color-danger-on-fg);
+  --color-danger-solid: var(--bw-color-danger-solid);
+  --color-danger-solid-fg: var(--bw-color-danger-solid-fg);
   --color-warning: var(--bw-color-warning);
   --color-warning-subtle: var(--bw-color-warning-subtle);
   --color-warning-border: var(--bw-color-warning-border);

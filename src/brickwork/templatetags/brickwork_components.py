@@ -21,7 +21,7 @@ from django.http import QueryDict
 from django.template.exceptions import TemplateSyntaxError
 from django.template.loader import render_to_string
 from django.utils.encoding import force_str
-from django.utils.html import conditional_escape, escape, format_html
+from django.utils.html import conditional_escape, escape, format_html, strip_tags
 from django.utils.safestring import SafeData, SafeString, mark_safe
 from django.utils.translation import gettext
 
@@ -2752,10 +2752,14 @@ def bw_chart_data_table(
     the template escape the result again is the documented double-escape trap,
     and it is the trap this direction of the seam falls into
     (``normalise_accessible_name``'s own docstring records it from the
-    opposite direction). ``escape_attribute_value`` has no site in this tag at
-    all, because no value here reaches an attribute value; a future change
-    that puts one there (a caller-supplied id, say) must derive a SECOND value
-    from the RAW input for that position rather than reusing one of these.
+    opposite direction). One value also reaches an attribute: since @bwui
+    0.6.0 the caption names the keyboard-scrollable region
+    (``aria-label="{{ region_label }}"``). That is a SECOND value this tag
+    derives from the RAW caption: the caption itself when plain, or its text
+    with tags stripped and entities decoded when safe-marked, always a plain
+    str so auto-escaping escapes it exactly once. Any further attribute site
+    (a caller-supplied id, say) must likewise derive its own value from the
+    RAW input rather than reusing one of these.
 
     One consequence, stated because it is the thing a reader will want to
     check: a ``mark_safe``/``format_html`` value passed as a caption, a column
@@ -2878,9 +2882,17 @@ def bw_chart_data_table(
     # without it {{ table_html }} in the wrapper template would escape the
     # whole table into visible <table> text, which is the failure mode to
     # watch for if this ever stops being a template render.
+    # The scroll region's aria-label (@bwui 0.6.0) is the caption as the user
+    # reads it, in ATTRIBUTE position. A plain caption is already that text.
+    # A safe-marked caption is markup, so its tags are stripped and its
+    # entities decoded to reach the same visible text. Either way the result
+    # is a plain str, which auto-escaping escapes exactly once: no quote can
+    # break out (a SafeString would be printed raw) and no entity is escaped
+    # twice.
+    region_label = unescape(strip_tags(str(caption))) if isinstance(caption, SafeData) else str(caption)
     table_html = render_to_string(
         "brickwork/components/_chart_data_table.html#table",
-        {"caption": caption, "columns": columns, "rows": rows},
+        {"caption": caption, "columns": columns, "rows": rows, "region_label": region_label},
     )
     return render_to_string(
         "brickwork/components/_chart_data_table.html",

@@ -64,6 +64,20 @@ _PER_INSTANCE_VAR_HOOKS = frozenset(
         "--bw-sparkline-ink",
         "--bw-gauge-label-size",
         "--bw-chart-swatch",
+        # @bwui 0.6.0 per-instance inputs, each read with a fallback: rating
+        # and meter values, bar values, chart tooltip and crosshair positions,
+        # the area chart reference line and the colour swatch.
+        "--bw-rating-value",
+        "--bw-area-chart-ref",
+        "--bw-chart-tooltip-x",
+        "--bw-chart-tooltip-y",
+        "--bw-meter-value",
+        "--bw-bar-chart-value-room",
+        "--bw-rating-max",
+        "--bw-bar-value",
+        "--bw-chart-crosshair-x",
+        "--bw-chart-crosshair-y",
+        "--bw-swatch-color",
         # Local track widths for [data-layout="regions"] empty-suppression
         # (brickwork#700 / #703); set on .bw-app, not emitted as design tokens.
         "--bw-shell-rail-track",
@@ -88,6 +102,42 @@ _PER_INSTANCE_VAR_HOOKS = frozenset(
 # file, so a misspelled read still fails.
 _LOCALLY_DECLARED_VARS = frozenset(
     {
+        # @bwui 0.6.0 component-local properties, declared on the component
+        # itself: rating, meter, area and bar chart, swatch, delta badge,
+        # chart swatch, the syntax highlight palette, the photo hero scrim
+        # and ink, and the device frame bezel.
+        "--bw-rating-star",
+        "--bw-rating-track",
+        "--bw-rating-fill-to",
+        "--bw-rating-target",
+        "--bw-rating-fill",
+        "--bw-rating-glyph",
+        "--bw-chart-tooltip-muted",
+        "--bw-meter-color",
+        "--bw-meter-size",
+        "--bw-area-chart-color",
+        "--bw-area-chart-height",
+        "--bw-area-chart-rows",
+        "--bw-bar-chart-height",
+        "--bw-bar-chart-color",
+        "--bw-bar-chart-bar-size",
+        "--bw-swatch-size",
+        "--bw-badge-delta-glyph",
+        "--bw-chart-swatch",
+        "--bw-code-syntax-keyword",
+        "--bw-code-syntax-string",
+        "--bw-code-syntax-comment",
+        "--bw-code-syntax-number",
+        "--bw-code-syntax-function",
+        "--bw-code-syntax-punctuation",
+        "--bw-code-syntax-type",
+        "--bw-code-syntax-property",
+        "--bw-code-syntax-tag",
+        "--bw-code-syntax-inserted",
+        "--bw-code-syntax-deleted",
+        "--bw-hero-scrim",
+        "--bw-hero-media-ink",
+        "--bw-device-frame-bezel",
         "--bw-choice-box",
         "--bw-choice-edge",
         "--bw-choice-fill",

@@ -247,6 +247,26 @@
         }
       }
     },
+    "danger-solid": {
+      "$value": "oklch(0.555 0.205 27)",
+      "$description": "Fill of a solid danger control (.bw-btn--danger). Light: the danger base itself, so the light button is unchanged. Split from --bw-color-danger (0.6.0) so dark can deepen the fill for light ink without moving the danger base, which danger-fg, the borders and the subtle tints all derive from.",
+      "$extensions": {
+        "bw": {
+          "derived": "var(--bw-color-danger)"
+        }
+      }
+    },
+    "danger-solid-fg": {
+      "$value": "oklch(1 0 none)",
+      "$description": "Ink on --bw-color-danger-solid. Light: follows --bw-color-danger-on-fg (white), so a light brand override of danger-on-fg still reaches the button.",
+      "$extensions": {
+        "bw": {
+          "derived": "var(--bw-color-danger-on-fg)",
+          "contrastPair": "color-danger-solid",
+          "minContrast": 4.5
+        }
+      }
+    },
     "warning": {
       "$value": "{primitive.amber.600}",
       "$extensions": {
