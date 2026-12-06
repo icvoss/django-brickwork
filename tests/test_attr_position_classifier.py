@@ -141,6 +141,7 @@ _EXTENDS_UNREACHABLE: dict[str, int] = {
 # and does not appear in this template inventory.
 _KNOWN_EXEMPT: dict[str, int] = {
     "components/_banner.html|aria-labelledby|bw_banner_title_id": 1,
+    "components/_chart_data_table.html|aria-label|region_label": 1,
     "components/_banner.html|aria-label|aria_label": 1,
     "components/_banner.html|id|bw_banner_title_id": 1,
     "components/_button.html|href|href": 1,

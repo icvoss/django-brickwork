@@ -69,6 +69,13 @@
       "minContrast": 4.5
     },
     {
+      "name": "--bw-color-danger-solid-fg",
+      "derived": "var(--bw-color-danger-on-fg)",
+      "contrastPair": "--bw-color-danger-solid",
+      "pairDerived": "var(--bw-color-danger)",
+      "minContrast": 4.5
+    },
+    {
       "name": "--bw-color-warning-fg",
       "derived": "color-mix(in oklab, var(--bw-color-warning) 68%, var(--bw-color-status-fg-ink))",
       "contrastPair": "--bw-color-warning-subtle",
@@ -144,6 +151,8 @@
     "--bw-color-danger-border",
     "--bw-color-danger-fg",
     "--bw-color-danger-on-fg",
+    "--bw-color-danger-solid",
+    "--bw-color-danger-solid-fg",
     "--bw-color-danger-strong",
     "--bw-color-danger-subtle",
     "--bw-color-edge-shade",

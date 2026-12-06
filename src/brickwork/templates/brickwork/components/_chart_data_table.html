@@ -46,6 +46,9 @@ chart fallback is a series-by-category matrix with real column headers.
 Required context (all supplied by the tag, never by a consumer directly):
   mode:       "hidden" | "toggle" | "visible" (validated by the tag).
   caption:    the table's accessible name, rendered as a real <caption>.
+  region_label: the scroll region's aria-label (0.6.0): the caption as plain
+              text, tags stripped and entities decoded, a plain str that
+              auto-escaping escapes once in attribute position.
   columns:    the column header labels, in order. The FIRST entry labels the
               row-header column (the category axis, e.g. "Month"); the rest
               label the series columns.
@@ -101,6 +104,18 @@ Responsive: no breakpoint switch of its own. The table wrapper scrolls
   horizontally rather than reflowing, so a many-series matrix never
   overflows its card; in "hidden" mode there is no visual box at all, so
   that overflow is inert.
+Keyboard scroll (0.6.0): the wrapper is the scroll region, so in "visible"
+  and "toggle" mode it is a named region (role="region", named by the
+  caption text with tags stripped) with tabindex="0", and a keyboard user
+  can focus it and scroll a wide matrix with the arrow keys (WCAG 2.1.1,
+  axe scrollable-region-focusable). The "hidden" branch strips that
+  tabindex again with |cut: a visually hidden box must never take a tab
+  stop. The <table> itself stays inert in every mode.
+  The region's name is region_label, which the tag derives from the caption
+  as plain text (tags stripped, entities decoded) so that auto-escaping
+  escapes it exactly once in attribute position. The template does not use
+  |striptags here: that filter keeps a safe-marked caption safe, so a quote
+  would break out of the attribute (ADR-084).
 
 Closed options (icvoss/brickwork#320, ADR-060 s2): mode is validated here through {% bw_options %},
 so an {% include %} or an {% extends %} that reaches this template without its tag raises
@@ -109,7 +124,7 @@ A consumer that renders this template registers these vocabularies in its valida
 vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800).
 {% endcomment %}{% firstof mode '' as mode %}{% bw_options component="brickwork/components/_chart_data_table.html" mode=mode %}
 {% partialdef table %}
-<div class="bw-chart-data-table">
+<div class="bw-chart-data-table" role="region" aria-label="{{ region_label }}" tabindex="0">
   <table class="bw-chart-data-table__table">
     <caption class="bw-chart-data-table__caption">{{ caption }}</caption>
     <thead>
@@ -127,4 +142,4 @@ vendors this release (django-brickwork: appearance.COMPONENT_OPTIONS, icvoss/dja
   </table>
 </div>
 {% endpartialdef %}
-{% if mode == "toggle" %}{% include "brickwork/components/_disclosure.html" with label=toggle_label content=table_html only %}{% elif mode == "hidden" %}<div class="bw-visually-hidden">{{ table_html }}</div>{% else %}{{ table_html }}{% endif %}
+{% if mode == "toggle" %}{% include "brickwork/components/_disclosure.html" with label=toggle_label content=table_html only %}{% elif mode == "hidden" %}<div class="bw-visually-hidden">{{ table_html|cut:' tabindex="0"' }}</div>{% else %}{{ table_html }}{% endif %}

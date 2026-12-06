@@ -130,22 +130,22 @@
       }
     },
     "action-disabled-text": {
-      "$value": "oklch(0.72 0.003 265)",
-      "$description": "Flat disabled control ink (COL-018 / icvoss/django-brickwork#282). Dark authored; same mix as fg-muted, expressed as color-mix for brand_css gating.",
+      "$value": "oklch(0.63 0.003 265)",
+      "$description": "Flat disabled control ink (COL-018 / icvoss/django-brickwork#282). Dark authored. 0.6.0: lowered from the fg-muted mix (72%, 8.05:1 on the disabled fill) to 60% (5.71:1), because at fg-muted strength a disabled control read exactly like an enabled ghost or outline one. 60% keeps 4.5:1 where the token is also painted without its fill (a disabled option on a raised listbox, 4.73:1); the fg-to-disabled step is about 2.8x, near light's 3.08x.",
       "$extensions": {
         "bw": {
-          "derived": "color-mix(in oklab, var(--bw-color-fg) 72%, var(--bw-color-surface))",
+          "derived": "color-mix(in oklab, var(--bw-color-fg) 60%, var(--bw-color-surface))",
           "contrastPair": "color-action-disabled-bg",
           "minContrast": 4.5
         }
       }
     },
     "action-disabled-border": {
-      "$value": "oklch(0.518 0.004 265)",
-      "$description": "Flat disabled control boundary (COL-018 / icvoss/django-brickwork#282). Dark authored; same mix as border-control.",
+      "$value": "oklch(0.42 0.004 265)",
+      "$description": "Flat disabled control boundary (COL-018 / icvoss/django-brickwork#282). Dark authored. 0.6.0: dimmed from the border-control mix (45%) to 32% so a disabled field or button no longer carries the same 3.4:1 edge as an enabled one (inactive controls are exempt from WCAG 1.4.11; this measures about 2.3:1 on the disabled fill).",
       "$extensions": {
         "bw": {
-          "derived": "color-mix(in oklab, var(--bw-color-fg) 45%, var(--bw-color-surface))"
+          "derived": "color-mix(in oklab, var(--bw-color-fg) 32%, var(--bw-color-surface))"
         }
       }
     },
@@ -237,6 +237,25 @@
           "loadBearing": true,
           "authoredPerTheme": true,
           "contrastPair": "color-danger",
+          "minContrast": 4.5
+        }
+      }
+    },
+    "danger-solid": {
+      "$value": "oklch(0.548 0.204 25.33)",
+      "$description": "Fill of a solid danger control (.bw-btn--danger). Dark (0.6.0): the dark danger base (red.500, L 0.637) only carries dark ink (white measures 3.82:1), so the solid fill deepens 86% toward black (L 0.548): white measures 5.44:1 on it and the fill still clears 3:1 against surface, sunken and raised (3.46 / 3.67 / 3.05). The danger base, danger-fg and danger-on-fg are unchanged.",
+      "$extensions": {
+        "bw": {
+          "derived": "color-mix(in oklab, var(--bw-color-danger) 86%, black)"
+        }
+      }
+    },
+    "danger-solid-fg": {
+      "$value": "{primitive.white}",
+      "$description": "Ink on --bw-color-danger-solid. Dark (0.6.0): white, light-on-danger like the light theme, in place of the dark ink danger-on-fg carries on the brighter danger base.",
+      "$extensions": {
+        "bw": {
+          "contrastPair": "color-danger-solid",
           "minContrast": 4.5
         }
       }

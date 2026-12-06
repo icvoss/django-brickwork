@@ -190,13 +190,16 @@
   color: var(--bw-color-fg);
 }
 .bw-btn--danger {
-  background: var(--bw-color-danger);
-  /* danger-on-fg is the token paired (4.5:1) with the danger fill; the accent
-   * foreground is paired with the accent and can fail on the danger hue
-   * (brickwork#271). */
-  color: var(--bw-color-danger-on-fg);
+  /* The solid danger pair (0.6.0). Light resolves to the danger base and
+   * danger-on-fg (white), unchanged. Dark deepens the fill so the label is
+   * light on danger (white 5.44:1) instead of dark ink on the bright red.500
+   * base. In light the pair resolves to danger-on-fg on danger, the ink
+   * contrast-paired (4.5:1) with the danger base, never the accent foreground,
+   * which can fail on the danger hue (brickwork#271). */
+  background: var(--bw-color-danger-solid);
+  color: var(--bw-color-danger-solid-fg);
   /* Same edge mix as primary (80% toward --bw-color-edge-shade), in the danger hue (ratios above). */
-  border-color: color-mix(in oklab, var(--bw-color-danger) 80%, var(--bw-color-edge-shade));
+  border-color: color-mix(in oklab, var(--bw-color-danger-solid) 80%, var(--bw-color-edge-shade));
 }
 .bw-btn--danger:not(.bw-btn--disabled, :disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
   background-image: linear-gradient(var(--bw-state-hover-overlay), var(--bw-state-hover-overlay));
@@ -359,6 +362,15 @@
   color: var(--bw-color-fg-muted);
   border-color: transparent;
 }
+/* Neutral on a sunken surface (0.6.0): the sunken fill matched the canvas,
+ * so the badge lost its shape and read as loose grey text. The neutral
+ * badge (the default tone, so the bare .bw-badge too) carries the divider
+ * hairline: a quiet edge on a plain surface, the whole shape on a sunken
+ * one. Fill and ink are unchanged, so the 4.5:1 ink pair is unchanged; the
+ * outline tone keeps its stronger control-boundary edge and no fill. */
+.bw-badge:where(:not(.bw-badge--outline, .bw-badge--success, .bw-badge--warning, .bw-badge--danger, .bw-badge--info)) {
+  border-color: var(--bw-color-border);
+}
 
 /* Quiet bordered tag (APP-007 sample / provenance). Transparent fill, hairline
  * border, muted ink; never a filled status tone. */
@@ -413,6 +425,48 @@
   flex-shrink: 0;
   border-radius: var(--bw-radius-full);
   background: currentColor;
+}
+
+/* --- Badge delta (0.6.0) --- */
+
+/* Delta pill (docs/components/badge.md, BDG-016): a direction glyph before a
+ * signed figure, for KPI rows and table cells. Direction is neutral
+ * (django-brickwork issue 388): the delta modifier draws the arrow only and
+ * changes no colour. Judgement colour is opt-in through the existing tone
+ * class (success, danger, warning, neutral), so "+4% cost" can be up and
+ * danger. The tone inks are the measured AA pairs of section 4.3. The glyph is
+ * a clip-path shape painted in currentColor, so it takes the tone ink and
+ * needs no icon markup; the label (with hidden words) carries the meaning. */
+.bw-badge--delta-up,
+.bw-badge--delta-down,
+.bw-badge--delta-flat {
+  --bw-badge-delta-glyph: calc(var(--bw-text-caption-size) * 0.75);
+  gap: calc(var(--bw-space-1) * 0.75);
+  font-variant-numeric: tabular-nums;
+}
+.bw-badge--delta-up::before,
+.bw-badge--delta-down::before,
+.bw-badge--delta-flat::before {
+  content: "";
+  flex: none;
+  inline-size: var(--bw-badge-delta-glyph);
+  block-size: var(--bw-badge-delta-glyph);
+  background: currentColor;
+  /* Forced colours repaint backgrounds; keep the glyph in the text colour. */
+  forced-color-adjust: none;
+}
+.bw-badge--delta-up::before {
+  clip-path: polygon(50% 0, 100% 50%, 64% 50%, 64% 100%, 36% 100%, 36% 50%, 0 50%);
+}
+.bw-badge--delta-down::before {
+  clip-path: polygon(36% 0, 64% 0, 64% 50%, 100% 50%, 50% 100%, 0 50%, 36% 50%);
+}
+/* Flat points along the reading direction and mirrors under RTL. */
+.bw-badge--delta-flat::before {
+  clip-path: polygon(0 36%, 50% 36%, 50% 0, 100% 50%, 50% 100%, 50% 64%, 0 64%);
+}
+.bw-badge--delta-flat:dir(rtl)::before {
+  transform: scaleX(-1);
 }
 
 /* --- Alerts (docs/components/alert.md) ------------------------------------ */
@@ -1497,6 +1551,15 @@ input.bw-toggle.bw-checkbox:disabled::before {
   border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
   border-radius: var(--bw-radius-full);
   background: var(--bw-color-surface-sunken);
+  /* Dark off-state (0.6.0): the surface-coloured thumb on the sunken fill
+   * measured about 1.1:1, so an off switch all but vanished on a dark page.
+   * Dark fills the off track with the control-boundary grey instead: the
+   * dark thumb now sits on it at 3.38:1, the same knob as the on state
+   * (where it holds 3:1 on the accent track, which a light knob cannot).
+   * Light is unchanged. light-dark() follows the color-scheme each
+   * [data-theme] region sets (document-a11y.css), so a nested dark card
+   * gets the dark fill. */
+  background: light-dark(var(--bw-color-surface-sunken), var(--bw-color-border-control));
   pointer-events: none;
   transition: var(--bw-transition-colors);
 }
@@ -1556,6 +1619,10 @@ input.bw-toggle.bw-checkbox:disabled::before {
 }
 .bw-switch > input:disabled ~ .bw-switch__thumb {
   box-shadow: none;
+  /* Dark: the surface knob on the disabled (sunken) track measured about
+   * 1.1:1, so a disabled switch showed no knob at all; it takes the disabled
+   * boundary grey, visible but plainly inactive. */
+  background: light-dark(var(--bw-color-surface), var(--bw-color-action-disabled-border));
 }
 @media (prefers-reduced-motion: reduce) {
   .bw-switch__track,
@@ -2288,6 +2355,330 @@ input.bw-toggle.bw-checkbox:disabled::before {
 @media (width < --theme(--breakpoint-sm)) {
   .bw-form-fields--grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* --- Fieldset (0.6.0) --- */
+
+/* docs/components/fieldset.md. A native <fieldset> with a legend and an
+ * optional description, for a group of related controls (a radio group, an
+ * address block, a settings section). Plain is the default: no frame, the
+ * legend in label type, so a radio group reads like one field. The bordered
+ * variant frames the group on the surface and promotes the legend to a
+ * heading (heading-md). The legend floats so it lays out as an ordinary flex child
+ * inside the frame instead of notching the border (the UA legend), in every
+ * engine. The description sits close under the legend (one space step), the
+ * controls a gap below. */
+.bw-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-size-gap-sm);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bw-fieldset__legend {
+  float: inline-start;
+  inline-size: 100%;
+  padding: 0;
+  color: var(--bw-color-fg);
+  font-family: var(--bw-text-label-family);
+  font-size: var(--bw-text-label-size);
+  font-weight: var(--bw-text-label-weight);
+  line-height: var(--bw-text-label-line-height);
+  letter-spacing: var(--bw-text-label-tracking);
+}
+.bw-fieldset__description {
+  margin: 0;
+  margin-block-start: calc(var(--bw-space-1) - var(--bw-size-gap-sm));
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-fieldset--bordered {
+  gap: var(--bw-size-gap-md);
+  padding: var(--bw-size-inset-lg);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-radius: var(--bw-radius-lg);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+}
+.bw-fieldset--bordered > .bw-fieldset__legend {
+  font-family: var(--bw-text-heading-md-family);
+  font-size: var(--bw-text-heading-md-size);
+  font-weight: var(--bw-text-heading-md-weight);
+  line-height: var(--bw-text-heading-md-line-height);
+  letter-spacing: normal;
+}
+.bw-fieldset--bordered > .bw-fieldset__description {
+  margin-block-start: calc(var(--bw-space-1) - var(--bw-size-gap-md));
+}
+/* A disabled fieldset disables every control in it natively; its legend and
+ * description take the disabled ink so the group reads as off, and so do
+ * the labels of the controls inside it. */
+.bw-fieldset:disabled > :is(.bw-fieldset__legend, .bw-fieldset__description),
+.bw-fieldset:disabled label {
+  color: var(--bw-color-action-disabled-text);
+}
+
+/* --- Choice with description (0.6.0) --- */
+
+/* docs/components/settings-row.md, choice. A checkbox, radio or switch with
+ * a label and a muted description under it. The control sits in its own
+ * column, centred on the label's first line (the text column is pushed down
+ * by half the difference between the 1.5rem target and one line), so a long
+ * description wraps under the label, never under the control. The label is
+ * a real <label for>; the description is wired with aria-describedby. */
+.bw-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--bw-space-2);
+}
+.bw-choice > input.bw-checkbox,
+.bw-choice > input.bw-radio {
+  margin: 0;
+}
+.bw-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-0-5);
+  min-inline-size: 0;
+  padding-block-start: max(0px, calc((var(--bw-space-6) - 1lh) / 2));
+  font-size: var(--bw-text-body-md-size);
+  line-height: var(--bw-text-body-md-line-height);
+}
+.bw-choice__label {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-medium);
+  cursor: pointer;
+}
+.bw-choice__description {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-choice:has(input:disabled) :is(.bw-choice__label, .bw-choice__description) {
+  color: var(--bw-color-action-disabled-text);
+  cursor: not-allowed;
+}
+
+/* --- Settings row (0.6.0) --- */
+
+/* docs/components/settings-row.md. One setting: a label and a description at
+ * the inline start, its control at the inline end. The text grows from a
+ * 16rem basis, so in a narrow card the control wraps under the text before
+ * the text is squeezed; below sm the row always stacks and a text control
+ * takes the full width. --inline keeps a compact control (a switch, a small
+ * button) beside the text even on a phone. Consecutive rows are divided by a
+ * hairline; the first and last rows drop their outer padding so a card's
+ * inset is the only space at its edges. */
+.bw-settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--bw-size-gap-lg);
+  row-gap: var(--bw-space-3);
+  padding-block: var(--bw-size-inset-md);
+  color: var(--bw-color-fg);
+}
+.bw-settings-row:first-child {
+  padding-block-start: 0;
+}
+.bw-settings-row:last-child {
+  padding-block-end: 0;
+}
+.bw-settings-row + .bw-settings-row {
+  border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+.bw-settings-row__text {
+  display: flex;
+  flex: 1 1 var(--bw-size-grid-min-md);
+  flex-direction: column;
+  gap: var(--bw-space-1);
+  min-inline-size: 0;
+}
+.bw-settings-row__label {
+  margin: 0;
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-md-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-md-line-height);
+}
+.bw-settings-row__description {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-settings-row__control {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bw-space-2);
+  min-inline-size: 0;
+}
+.bw-settings-row__control > :is(.bw-input, .bw-select, .bw-input-group, .bw-input-wrap) {
+  inline-size: var(--bw-size-grid-min-sm);
+  max-inline-size: 100%;
+}
+@media (width < --theme(--breakpoint-sm)) {
+  .bw-settings-row:not(.bw-settings-row--inline) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bw-settings-row:not(.bw-settings-row--inline) > .bw-settings-row__text {
+    flex: none;
+  }
+  .bw-settings-row:not(.bw-settings-row--inline) > .bw-settings-row__control {
+    justify-content: flex-start;
+  }
+  .bw-settings-row:not(.bw-settings-row--inline) > .bw-settings-row__control > :is(.bw-input, .bw-select, .bw-input-group, .bw-input-wrap) {
+    inline-size: 100%;
+  }
+}
+.bw-settings-row--inline {
+  flex-wrap: nowrap;
+}
+.bw-settings-row--inline > .bw-settings-row__text {
+  flex-basis: 0;
+}
+.bw-settings-row--inline > .bw-settings-row__control {
+  flex: none;
+}
+
+/* --- Input extras (0.6.0) --- */
+
+/* docs/components/input.md, input extras. .bw-input-wrap is a positioning
+ * box around one .bw-input that adds a leading icon (__icon, decorative,
+ * pointer-transparent) and/or a clear button (__clear) at the inline end. The
+ * input reserves room for each, so typed text never runs under them. Size
+ * classes (bw-input--size-*) go on the wrapper as well as the input, so the
+ * icon and the button read the same control role variables. The clear
+ * button ships `hidden`: the behaviour reveals it while the input has a
+ * value, so with no script there is no dead button (type="search" keeps its
+ * native cancel, restyled below, as the no-script clear). */
+.bw-input-wrap {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+.bw-input-wrap__icon {
+  position: absolute;
+  inset-inline-start: var(--bw-control-padding-inline);
+  inset-block-start: 50%;
+  inline-size: var(--bw-control-icon-size);
+  block-size: var(--bw-control-icon-size);
+  translate: 0 -50%;
+  color: var(--bw-color-fg-muted);
+  pointer-events: none;
+}
+svg.bw-input-wrap__icon {
+  background: none;
+}
+.bw-input-wrap:has(> .bw-input-wrap__icon) > .bw-input {
+  padding-inline-start: calc(
+    var(--bw-control-padding-inline) + var(--bw-control-icon-size) + var(--bw-control-gap)
+  );
+}
+.bw-input-wrap:has(> .bw-input:disabled) > .bw-input-wrap__icon {
+  color: var(--bw-color-action-disabled-text);
+}
+.bw-input-wrap__clear {
+  position: absolute;
+  inset-inline-end: var(--bw-space-1);
+  inset-block-start: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: max(var(--bw-space-6), calc(var(--bw-control-height) - var(--bw-space-2)));
+  block-size: max(var(--bw-space-6), calc(var(--bw-control-height) - var(--bw-space-2)));
+  padding: 0;
+  border: 0;
+  border-radius: var(--bw-radius-md);
+  background: transparent;
+  color: var(--bw-color-fg-muted);
+  translate: 0 -50%;
+  cursor: pointer;
+  transition: var(--bw-transition-colors);
+}
+.bw-input-wrap__clear[hidden] {
+  display: none;
+}
+.bw-input-wrap__clear svg {
+  inline-size: var(--bw-control-icon-size);
+  block-size: var(--bw-control-icon-size);
+}
+.bw-input-wrap__clear:hover {
+  background: var(--bw-state-hover-overlay);
+  color: var(--bw-color-fg);
+}
+.bw-input-wrap__clear:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: 0;
+}
+.bw-input-wrap:has(> .bw-input-wrap__clear) > .bw-input {
+  padding-inline-end: calc(var(--bw-control-height) + var(--bw-space-1));
+}
+/* The custom clear replaces the native one, never doubles it. */
+.bw-input-wrap:has(> .bw-input-wrap__clear) > .bw-input::-webkit-search-cancel-button {
+  display: none;
+}
+/* Native search cancel (Chromium, Safari): the UA's grey disc becomes the
+ * kit's muted cross at the control icon size, painted through a mask so it
+ * takes the theme's ink. */
+.bw-input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--bw-control-icon-size);
+  block-size: var(--bw-control-icon-size);
+  margin-inline-start: var(--bw-control-gap);
+  background-color: var(--bw-color-fg-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+.bw-input[type="search"]::-webkit-search-cancel-button:hover {
+  background-color: var(--bw-color-fg);
+}
+
+/* Character counter row under a textarea: help text at the start, the count
+ * at the end, wrapping to two lines when the help is long. The count is
+ * tabular so it does not jitter while typing. Over the limit it takes the
+ * danger text ink and semibold weight; the words ("12 characters too many")
+ * carry the state, never the colour alone. */
+.bw-field__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--bw-space-3);
+}
+.bw-field__footer > :is(.bw-field__help, .bw-field__hint, .bw-field__error) {
+  flex: 1 1 var(--bw-size-grid-min-xs);
+  min-inline-size: 0;
+}
+.bw-char-count {
+  margin: 0;
+  margin-inline-start: auto;
+  color: var(--bw-color-fg-muted);
+  font-family: var(--bw-text-caption-family);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bw-char-count--over {
+  color: var(--bw-color-danger-fg);
+  font-weight: var(--bw-font-weight-semibold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bw-input-wrap__clear {
+    transition: none;
   }
 }
 
@@ -3582,6 +3973,80 @@ button.bw-account-menu__item {
 
 
 
+/* --- Progress label row, tones and indeterminate root (0.6.0) --- */
+
+/* Label row (docs/components/progress.md, PRG-004): the labelled root wraps,
+ * so a header line (label at the start, value at the end) sits above a
+ * full-width track. The role="progressbar" moves to the track in this form
+ * and takes its name from the label via aria-labelledby, so the visible
+ * label and the accessible name are one string. */
+.bw-progress--labelled {
+  flex-wrap: wrap;
+  row-gap: var(--bw-space-1-5);
+}
+.bw-progress__header {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--bw-space-3);
+  row-gap: var(--bw-space-0-5);
+  min-inline-size: 0;
+}
+.bw-progress__label {
+  min-inline-size: 0;
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
+}
+/* In the header the value is a phrase ("6,840 of 10,000"), not a 4ch
+ * percentage slot: it drops the fixed slot and reads at body-sm. */
+.bw-progress__header .bw-progress__value {
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-progress--labelled > .bw-progress__track {
+  flex-basis: 100%;
+}
+
+/* Tones (PRG-010): the fill takes the strong status hue. The base status
+ * hues fell under 3:1 against the trough in light (success 2.61, warning
+ * 2.59); the strong tier measures 3.55 to 5.62 light and 4.12 to 7.11 dark
+ * (WCAG 1.4.11). Status is never colour alone: the label and value say
+ * "near limit" or "over". */
+.bw-progress--success .bw-progress__fill {
+  background: var(--bw-color-success-strong);
+}
+.bw-progress--warning .bw-progress__fill {
+  background: var(--bw-color-warning-strong);
+}
+.bw-progress--danger .bw-progress__fill {
+  background: var(--bw-color-danger-strong);
+}
+
+/* Indeterminate root (PRG-020): _progress.html has always emitted
+ * bw-progress--indeterminate on the root, which had no rule. The root
+ * modifier now drives the same segment as the fill modifier, so either
+ * spelling sweeps. Under reduced motion the sweep never starts and the
+ * static 40% segment at the inline start stands in (STA-005). There is no
+ * percentage to show, so a stray value slot is hidden. */
+.bw-progress--indeterminate .bw-progress__fill {
+  width: 40%;
+}
+.bw-progress--indeterminate > .bw-progress__value {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-progress--indeterminate .bw-progress__fill {
+    animation: bw-progress-sweep var(--bw-duration-shimmer) var(--bw-ease-standard) infinite;
+  }
+}
+
 /* --- Stat summary strip (APP-010 second tier) ------------------------------- */
 
 /* Plain supporting metrics under a primary bw-stat-grid. Hairline column
@@ -4776,10 +5241,23 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-sparkline__trend > .bw-icon {
   color: inherit;
 }
-.bw-sparkline--up .bw-sparkline__trend {
+/* Direction is neutral, judgement is opt-in (0.6.0, matching .bw-trend and
+   icvoss/django-brickwork#388). --up/--down used to paint the glyph green
+   and red, which states that up is good: false for churn, cost or latency.
+   The glyph now keeps the muted ink of the base rule above at every
+   direction; --good/--bad, set deliberately by the caller, colour it. The
+   direction modifiers keep a rule of their own, stating the neutral ink, so
+   they stay part of the kit and sit before the sentiment rules they yield
+   to. */
+.bw-sparkline--up .bw-sparkline__trend,
+.bw-sparkline--down .bw-sparkline__trend,
+.bw-sparkline--flat .bw-sparkline__trend {
+  color: var(--bw-color-fg-muted);
+}
+.bw-sparkline--good .bw-sparkline__trend {
   color: var(--bw-color-success-fg);
 }
-.bw-sparkline--down .bw-sparkline__trend {
+.bw-sparkline--bad .bw-sparkline__trend {
   color: var(--bw-color-danger-fg);
 }
 .bw-sparkline__svg {
@@ -4808,18 +5286,15 @@ a.bw-ranked-list__row:focus-visible .bw-ranked-list__label {
 .bw-sparkline--neutral .bw-sparkline__line {
   stroke: var(--bw-color-sparkline-stroke);
 }
-/* Trend reuses the SAME per-theme-authored, AA-verified ink _stat.html's own
-   trend TEXT already uses (--bw-color-success-fg / --bw-color-danger-fg),
-   rather than a duplicate --bw-sparkline-stroke-positive/-negative pair
-   carrying identical values: one authored pairing, two consumers. */
-.bw-sparkline--trend.bw-sparkline--up .bw-sparkline__line {
-  stroke: var(--bw-color-success-fg);
-}
-.bw-sparkline--trend.bw-sparkline--down .bw-sparkline__line {
-  stroke: var(--bw-color-danger-fg);
-}
-.bw-sparkline--trend.bw-sparkline--flat .bw-sparkline__line {
-  stroke: var(--bw-color-fg-muted);
+/* Trend tone (0.6.0, #388): direction alone no longer colours the line.
+   --up, --down and --flat draw in the neutral series ink, the same seam as
+   tone neutral; the glyph and its hidden words carry the direction.
+   Judgement is opt-in: --good / --bad reuse the per-theme, AA-verified ink
+   the trend TEXT uses (--bw-color-success-fg / --bw-color-danger-fg), one
+   authored pairing, two consumers. Existing markup keeps working; it simply
+   stops implying that up is good. */
+.bw-sparkline--trend .bw-sparkline__line {
+  stroke: var(--bw-sparkline-ink, var(--bw-color-sparkline-stroke));
 }
 .bw-sparkline__line {
   stroke-width: var(--bw-component-sparkline-stroke-width);
@@ -4851,9 +5326,8 @@ path.bw-sparkline__marker {
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.bw-sparkline--trend.bw-sparkline--up { --bw-sparkline-ink: var(--bw-color-success-fg); }
-.bw-sparkline--trend.bw-sparkline--down { --bw-sparkline-ink: var(--bw-color-danger-fg); }
-.bw-sparkline--trend.bw-sparkline--flat { --bw-sparkline-ink: var(--bw-color-fg-muted); }
+.bw-sparkline--trend.bw-sparkline--good { --bw-sparkline-ink: var(--bw-color-success-fg); }
+.bw-sparkline--trend.bw-sparkline--bad { --bw-sparkline-ink: var(--bw-color-danger-fg); }
 /* --- Gauge (icvoss/django-brickwork VIZ-007 to VIZ-010) --------------------- */
 
 /* A circular progress ring: two stacked SVG circles (track, then arc) inside
@@ -5236,6 +5710,12 @@ path.bw-sparkline__marker {
      table, whereas a stacked card layout would break the coordinate pairing
      a screen reader announces. */
   overflow-x: auto;
+}
+/* 0.6.0: the visible and toggle wrappers are a focusable named region
+   (tabindex="0") so a keyboard user can scroll a wide matrix. */
+.bw-chart-data-table:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 /* In data_table_mode="hidden" the table is clipped to a 1px box, so the
    scroll container above would always overflow while being impossible to
@@ -5651,6 +6131,120 @@ path.bw-sparkline__marker {
   margin-inline: calc(-1 * var(--bw-space-1));
   background: var(--bw-color-border);
   border: 0;
+}
+
+/* --- Dropdown menu extras (0.6.0) --- */
+
+/* Section labels, a shortcut column, checkable items, disabled items and
+ * button rows (docs/components/dropdown.md, DRP-010 to DRP-016). Destructive
+ * items (bw-dropdown__item--danger) and separators (bw-dropdown__divider)
+ * shipped with the 0.8.0 interaction set and are unchanged. */
+
+/* A <button> row (a menu command rather than a link) drops the UA button
+ * chrome and fills the row like the anchor rows. */
+.bw-dropdown__item:is(button) {
+  inline-size: 100%;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  text-align: start;
+  cursor: pointer;
+}
+label.bw-dropdown__item {
+  cursor: pointer;
+}
+/* A disabled row keeps its place and paints the flat disabled ink; it takes
+ * no hover or pressed wash. */
+.bw-dropdown__item:is(:disabled, [aria-disabled="true"]),
+label.bw-dropdown__item:has(> :disabled) {
+  color: var(--bw-color-action-disabled-text);
+  background-color: transparent;
+  cursor: not-allowed;
+}
+.bw-dropdown__item:is(:disabled, [aria-disabled="true"]) .bw-dropdown__item-icon,
+.bw-dropdown__item:is(:disabled, [aria-disabled="true"]) .bw-dropdown__shortcut {
+  color: inherit;
+}
+
+/* Section label: a quiet caption heading over a group of rows, aligned to
+ * the row text. Not focusable; a role="group" wrapper takes its name from it
+ * through aria-labelledby. */
+.bw-dropdown__group {
+  display: block;
+}
+.bw-dropdown__label {
+  display: block;
+  margin: 0;
+  padding-block: var(--bw-space-1-5) var(--bw-space-1);
+  padding-inline: var(--bw-space-2);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-caption-line-height);
+}
+
+/* Shortcut column: pushed to the inline end of the row, muted, tabular. It
+ * is a hint, not a control; the binding itself is the host's. */
+.bw-dropdown__shortcut {
+  margin-inline-start: auto;
+  padding-inline-start: var(--bw-space-6);
+  color: var(--bw-color-fg-muted);
+  font-family: inherit;
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  letter-spacing: var(--bw-text-caption-tracking);
+  font-variant-numeric: tabular-nums;
+}
+.bw-dropdown__item--danger .bw-dropdown__shortcut {
+  color: inherit;
+}
+
+/* Checkable rows: a leading check slot that holds a tick when the row is on.
+ * Two spellings share one slot: a native checkbox (the no-JS floor, inside a
+ * label row) or a decorative span on a role="menuitemcheckbox" or
+ * "menuitemradio" row that carries aria-checked. The slot keeps its box when
+ * off, so a column of checkable rows lines up. */
+.bw-dropdown__check {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  inline-size: var(--bw-size-control-icon-md);
+  block-size: var(--bw-size-control-icon-md);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--bw-radius-sm);
+  color: inherit;
+  appearance: none;
+}
+.bw-dropdown__check::before {
+  content: "";
+  inline-size: calc(var(--bw-size-control-icon-md) * 0.8);
+  block-size: calc(var(--bw-size-control-icon-md) * 0.8);
+  background-color: currentColor;
+  mask-image: var(--bw-component-checkbox-glyph);
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  forced-color-adjust: none;
+  visibility: hidden;
+}
+.bw-dropdown__check:checked::before,
+[aria-checked="true"] > .bw-dropdown__check::before {
+  visibility: visible;
+}
+/* The native box has no visible chrome of its own, so its keyboard focus is
+ * drawn on the whole row. */
+input.bw-dropdown__check:focus-visible {
+  outline: none;
+}
+label.bw-dropdown__item:has(> .bw-dropdown__check:focus-visible) {
+  background-color: var(--bw-state-hover-overlay);
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
 }
 
 /* --- Tabs (0.8.0 interaction set, CBH-013/014/015, CMP-024/025) -------------- */
@@ -6237,6 +6831,29 @@ path.bw-sparkline__marker {
   gap: var(--bw-space-3);
 }
 
+/* --- Dialog and sheet description (0.6.0) --- */
+
+/* An optional supporting line under a modal or sheet title (MOD-077,
+ * SHT-065). The heading wrapper is the header's first flex item, so the
+ * close control stays on the title's first line; the description reads in
+ * the muted body-sm voice and is wired as aria-describedby on the dialog. */
+.bw-modal__heading,
+.bw-slide-over__heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--bw-space-1);
+  min-inline-size: 0;
+}
+.bw-modal__description,
+.bw-slide-over__description {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  text-wrap: pretty;
+}
+
 /* --- Toast region + toast (0.9.0 interaction set, CBH-009..012, CMP-022/023) - */
 
 /* Two pieces (per _toast_region.html / _toast.html). Expected markup:
@@ -6432,6 +7049,39 @@ path.bw-sparkline__marker {
 /* reduced-motion: nothing explicit needed; the global floor collapses both
  * transition legs to an instant swap and a settled toast never misleads
  * (timers are JS-owned and unchanged, DESIGN.md 8.4). */
+
+/* --- Toast title and description (0.6.0) --- */
+
+/* Two-line toast (TST-016): a body wrapper holds a title and a muted
+ * description in place of the one-line message. The action may sit inside
+ * the body, under the copy, or after it as before. A toast keeps one of the
+ * two forms: message, or body with title and optional description. */
+.bw-toast__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bw-space-0-5);
+  min-inline-size: 0;
+}
+.bw-toast__title {
+  margin: 0;
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-semibold);
+  line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
+}
+.bw-toast__description {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
+}
+.bw-toast__body > .bw-toast__action {
+  margin-block-start: var(--bw-space-1);
+}
 
 /* --- Combobox (0.9.0 interaction set, CBH-018..022, CMP-028/029) ------------- */
 
@@ -7180,6 +7830,88 @@ path.bw-sparkline__marker {
 }
 /* --- end Popover --- */
 
+/* --- Popover and dropdown collision handling (0.6.0) --- */
+
+/* Opt-in modifiers bw-popover--flip and bw-dropdown--flip (POP-019,
+ * DRP-020). Where the browser supports CSS anchor positioning with
+ * position-try fallbacks, the panel is placed against its trigger in the
+ * viewport and flips to the other side when it would overflow it: below
+ * first, then above, then the mirrored inline alignment, and last a
+ * full-width row below or above the trigger, for a panel wider than either
+ * side of it on a phone. A fixed panel also escapes a clipping ancestor (a
+ * scrolling card or table wrap). anchor-scope keeps each root's trigger name
+ * private, so many popovers on one page each find their own trigger. The
+ * position-area keywords are the self- forms, so start and end follow the
+ * component's own dir, not the viewport's (an RTL region in an LTR page).
+ *
+ * The modifier is opt-in because a fixed panel changes two things a page
+ * may rely on: a transformed ancestor becomes its containing block, and a
+ * panel that opened near a viewport edge keeps the side it flipped to (the
+ * browser remembers the last position that fit). Without the modifier, or
+ * without support, the absolute placement above stays: the panel opens
+ * on its stated side and can be clipped at a viewport edge (the graceful
+ * fallback). No script measures or moves a panel in either case. */
+@supports (anchor-name: --bw-anchor) and (position-try-fallbacks: flip-block) and (position-area: self-block-end span-self-inline-end) {
+  /* The last resorts: a row the full width of the window below or above the
+   * trigger, the panel centred in it (so a phone-wide panel keeps the same
+   * gutter on both sides). */
+  @position-try --bw-anchor-full-below {
+    position-area: self-block-end;
+    justify-self: center;
+    margin: 0;
+    margin-block-start: var(--bw-space-1);
+  }
+  @position-try --bw-anchor-full-above {
+    position-area: self-block-start;
+    justify-self: center;
+    margin: 0;
+    margin-block-end: var(--bw-space-1);
+  }
+  .bw-popover--flip,
+  .bw-dropdown--flip {
+    anchor-scope: --bw-anchor;
+  }
+  .bw-popover--flip > .bw-popover__trigger,
+  .bw-dropdown--flip > .bw-dropdown__trigger {
+    anchor-name: --bw-anchor;
+  }
+  .bw-popover--flip > .bw-popover__panel,
+  .bw-dropdown--flip > .bw-dropdown__panel {
+    position: fixed;
+    position-anchor: --bw-anchor;
+    inset: auto;
+    margin: 0;
+    margin-block-start: var(--bw-space-1);
+    position-area: self-block-end span-self-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --bw-anchor-full-below,
+      --bw-anchor-full-above;
+  }
+  .bw-dropdown--flip.bw-dropdown--end > .bw-dropdown__panel {
+    position-area: self-block-end span-self-inline-start;
+  }
+  .bw-popover--flip.bw-popover--top > .bw-popover__panel {
+    margin: 0;
+    margin-block-end: var(--bw-space-1);
+    position-area: self-block-start span-self-inline-end;
+  }
+  .bw-popover--flip.bw-popover--start > .bw-popover__panel {
+    margin: 0;
+    margin-inline-end: var(--bw-space-1);
+    position-area: self-inline-start span-self-block-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --bw-anchor-full-below, --bw-anchor-full-above;
+  }
+  .bw-popover--flip.bw-popover--end > .bw-popover__panel {
+    margin: 0;
+    margin-inline-start: var(--bw-space-1);
+    position-area: self-inline-end span-self-block-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --bw-anchor-full-below, --bw-anchor-full-above;
+  }
+}
+
 /* reduced-motion (interaction set): explicit caret overrides on top of the
  * global floor; a half-rotated caret reads as broken (DESIGN.md 8.4). The
  * entrance/exit keyframes need no explicit override: the global floor
@@ -7618,6 +8350,60 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
 }
 .bw-date-picker-chrome__panel[hidden] {
   display: none;
+}
+
+/* --- Inline calendar and date range (0.6.0) --- */
+
+/* docs/components/date-picker.md, inline calendar. bw-calendar--inline is an
+ * always-visible month on the page (a booking sidebar, a schedule): the
+ * date-picker panel's frame without the popover, sized to its grid and never
+ * wider than its container. bw-calendar-range holds two months for choosing a
+ * span: stacked below md, side by side from md, with a footer for the summary
+ * ("8 nights") and the apply actions. The day states (selected, in range,
+ * range start and end, today, disabled, outside) are the calendar's own. */
+.bw-calendar--inline,
+.bw-calendar-range {
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  padding: var(--bw-space-3);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-radius: var(--bw-radius-lg);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+}
+.bw-calendar-range {
+  display: grid;
+  gap: var(--bw-space-3);
+}
+.bw-calendar-range__months {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Top-align: a five-week month beside a six-week one keeps its rows. */
+  align-items: start;
+  gap: var(--bw-space-6);
+  min-inline-size: 0;
+}
+@media (width >= --theme(--breakpoint-md)) {
+  .bw-calendar-range__months {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
+}
+.bw-calendar-range__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bw-space-3);
+  padding-block-start: var(--bw-space-3);
+  border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+.bw-calendar-range__summary {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- Sortable list (icvoss/django-brickwork#214) ----------------------------- */
@@ -9046,6 +9832,154 @@ a.bw-chip[aria-disabled="true"] {
   box-shadow: none;
 }
 
+/* --- Split button (0.6.0) --- */
+
+/* A primary action joined to a caret trigger that opens a menu of related
+ * actions (docs/components/split-button.md). Both halves are ordinary
+ * bw-btn controls of the same variant and size; the trigger is a dropdown
+ * summary, so the menu keeps the dropdown's no-JS floor. Expected markup:
+ *
+ *   <div class="bw-split-button" role="group" aria-label="Publish">
+ *     <button class="bw-btn bw-btn--primary bw-split-button__action">Publish</button>
+ *     <details class="bw-dropdown bw-dropdown--end bw-split-button__menu">
+ *       <summary class="bw-btn bw-btn--primary bw-btn--icon-only
+ *                       bw-dropdown__trigger bw-split-button__trigger"
+ *                aria-label="More publish options">caret</summary>
+ *       <div class="bw-dropdown__panel">...</div>
+ *     </details>
+ *   </div>
+ */
+.bw-split-button {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  vertical-align: middle;
+  max-inline-size: 100%;
+}
+.bw-split-button__menu {
+  display: flex;
+}
+.bw-split-button__action {
+  min-inline-size: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+/* The trigger overlaps the action's inline-end hairline so the seam is one
+ * line, and its own inline-start border draws that seam. */
+.bw-split-button__trigger {
+  margin-inline-start: calc(-1 * var(--bw-size-border-hairline));
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+/* On a filled pair the seam is the on-fill ink at low strength, so the two
+ * halves read as two targets inside one shape. */
+.bw-split-button__trigger:is(.bw-btn--primary, .bw-btn--danger) {
+  border-inline-start-color: color-mix(in oklab, currentColor 45%, transparent);
+}
+/* One shape: neither half lifts out of the row on hover, and the half that
+ * is hovered or focused sits above its neighbour so its edge and ring show. */
+.bw-split-button .bw-btn:hover {
+  transform: none;
+}
+.bw-split-button .bw-btn:is(:hover, :focus-visible) {
+  position: relative;
+  z-index: 1;
+}
+/* The caret follows the trigger's control step. */
+.bw-split-button__trigger .bw-dropdown__caret {
+  inline-size: var(--bw-control-icon-size);
+  block-size: var(--bw-control-icon-size);
+  background: transparent;
+}
+
+/* --- Toolbar (0.6.0) --- */
+
+/* A row of related commands for one surface: an editor, a table, a canvas
+ * (docs/components/toolbar.md). role="toolbar" and an accessible name on the
+ * root; controls are ghost bw-btn buttons, toggles carry aria-pressed (the
+ * Button toggle recipe), groups are separated by a vertical rule. Three
+ * overflow treatments: wrap (default), scroll, and collapse (low-priority
+ * groups hide into a More menu when the toolbar is narrow). */
+.bw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bw-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: var(--bw-space-1);
+  background: var(--bw-color-surface);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-radius: var(--bw-radius-lg);
+}
+/* Plain: no frame, for a toolbar that sits inside a card header or above a
+ * table that already draws the boundary. */
+.bw-toolbar--plain {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.bw-toolbar__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--bw-space-0-5);
+}
+.bw-toolbar__separator {
+  flex: none;
+  align-self: stretch;
+  inline-size: var(--bw-size-border-hairline);
+  min-block-size: calc(var(--bw-size-control-height-sm) * 0.6);
+  margin-block: var(--bw-space-1);
+  margin-inline: var(--bw-space-0-5);
+  background: var(--bw-color-border);
+  border: 0;
+}
+/* A disabled ghost control in a toolbar stays frameless: the flat disabled
+ * border read as a pressed toggle in a row of ghost buttons. The disabled
+ * ink alone carries the state, with the disabled attribute. */
+.bw-toolbar .bw-btn--ghost:is(:disabled, [aria-disabled="true"]) {
+  background-color: transparent;
+  border-color: transparent;
+}
+/* Pushes everything after it to the inline end (a trailing Share or Save). */
+.bw-toolbar__spacer {
+  flex: 1 1 auto;
+}
+/* The More menu is a dropdown root; only the collapse mode hides it while
+ * everything fits. */
+.bw-toolbar__overflow {
+  flex: none;
+}
+/* Scroll: one line that scrolls on the inline axis; the frame clips. */
+.bw-toolbar--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bw-color-border) transparent;
+}
+/* Collapse: the toolbar is a size container; below its threshold, groups
+ * marked collapsible hide and the More menu (which repeats them) shows. It
+ * keeps the wrap floor: if even the collapsed row is wider than a very
+ * narrow toolbar, the row wraps rather than overflowing the page. */
+.bw-toolbar--collapse {
+  container: bw-toolbar / inline-size;
+}
+.bw-toolbar--collapse .bw-toolbar__overflow {
+  display: none;
+}
+@container bw-toolbar (inline-size < 34rem) {
+  .bw-toolbar__group--collapsible,
+  .bw-toolbar__group--collapsible + .bw-toolbar__separator {
+    display: none;
+  }
+  .bw-toolbar--collapse .bw-toolbar__overflow {
+    display: block;
+  }
+}
+
 /* --- List item / media row (Beat Phase B, #542) ---------------------------- */
 
 .bw-list-item {
@@ -9137,6 +10071,180 @@ a.bw-chip[aria-disabled="true"] {
   color: var(--bw-color-fg-muted);
   font-size: var(--bw-text-caption-size);
   line-height: var(--bw-text-caption-line-height);
+}
+
+/* --- Notification item (0.6.0) --- */
+
+/* One entry of a notification feed: who or what (avatar or icon tile), a
+ * title, a body, a time, an unread dot and optional inline actions
+ * (docs/components/notification-item.md). The feed is a plain list; it sits
+ * in the notifications panel, a card or a full page. The title link is
+ * stretched over the row, so the whole row opens the notification, and the
+ * action buttons stay separately reachable above it. */
+.bw-notification-feed {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-notification-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--bw-space-3);
+  padding-block: var(--bw-density-row-padding-block);
+  padding-inline: var(--bw-density-row-padding-inline);
+  border-radius: var(--bw-radius-md);
+  color: var(--bw-color-fg);
+  transition: var(--bw-transition-colors);
+}
+.bw-notification-feed > .bw-notification-item + .bw-notification-item {
+  border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.bw-notification-item:has(.bw-notification-item__link:hover) {
+  background-color: var(--bw-state-hover-overlay);
+}
+/* Media: an avatar (bw-avatar) or an icon tile. Either is decorative when
+ * the title names the actor. */
+.bw-notification-item__media {
+  display: flex;
+  flex: none;
+}
+.bw-notification-item__icon {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  inline-size: var(--bw-size-control-height-sm);
+  block-size: var(--bw-size-control-height-sm);
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-color-surface-sunken);
+  color: var(--bw-color-fg-muted);
+}
+.bw-notification-item__icon .bw-icon,
+.bw-notification-item__icon svg {
+  inline-size: var(--bw-component-icon-size-sm);
+  block-size: var(--bw-component-icon-size-sm);
+  background: transparent;
+  border-radius: 0;
+  color: inherit;
+}
+.bw-notification-item__icon--success {
+  background: var(--bw-color-success-subtle);
+  color: var(--bw-color-success-fg);
+}
+.bw-notification-item__icon--warning {
+  background: var(--bw-color-warning-subtle);
+  color: var(--bw-color-warning-fg);
+}
+.bw-notification-item__icon--danger {
+  background: var(--bw-color-danger-subtle);
+  color: var(--bw-color-danger-fg);
+}
+.bw-notification-item__icon--info {
+  background: var(--bw-color-info-subtle);
+  color: var(--bw-color-info-fg);
+}
+.bw-notification-item__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bw-space-1);
+  min-inline-size: 0;
+}
+.bw-notification-item__title {
+  margin: 0;
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-normal);
+  line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+/* The actor and object inside a title carry the weight. */
+.bw-notification-item__title strong {
+  font-weight: var(--bw-font-weight-semibold);
+}
+.bw-notification-item__link {
+  color: inherit;
+  text-decoration: none;
+}
+.bw-notification-item__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.bw-notification-item__link:hover {
+  text-decoration: underline;
+}
+.bw-notification-item__link:focus-visible {
+  outline: none;
+}
+.bw-notification-item__link:focus-visible::after {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+.bw-notification-item__body {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+/* A quoted comment or excerpt: a hairline rule on the inline start. */
+.bw-notification-item__quote {
+  margin: 0;
+  padding-inline-start: var(--bw-space-2);
+  border-inline-start: var(--bw-size-border-thick) solid var(--bw-color-border);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  overflow-wrap: anywhere;
+}
+/* Actions sit above the stretched link, so they are their own targets. */
+.bw-notification-item__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bw-space-2);
+  padding-block-start: var(--bw-space-1);
+}
+/* The trailing column: time over the unread dot. */
+.bw-notification-item__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--bw-space-1-5);
+}
+.bw-notification-item__time {
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bw-notification-item__dot {
+  display: none;
+  inline-size: var(--bw-space-2);
+  block-size: var(--bw-space-2);
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-color-accent);
+  forced-color-adjust: none;
+}
+/* Unread: the dot shows and the title steps up to medium weight. The words
+ * "Unread" ride in a visually hidden span in the title, so the state is
+ * never the dot alone. */
+.bw-notification-item--unread .bw-notification-item__dot {
+  display: block;
+}
+.bw-notification-item--unread .bw-notification-item__title {
+  font-weight: var(--bw-font-weight-medium);
 }
 
 /* --- Token specimen (THM-016, icvoss/django-brickwork#268) ----------------
@@ -9507,6 +10615,12 @@ a.bw-article-meta__tag-link:focus-visible {
   max-inline-size: var(--bw-size-max-width-prose);
   color: var(--bw-color-fg-muted);
   text-wrap: pretty;
+}
+/* Heading with no lede (0.6.0): the lede carried the only gap, so a heading
+ * alone sat on the table's top edge. The same space-8 step separates them. */
+.bw-comparison-table__heading + .bw-comparison-table__scroll,
+.bw-pricing-comparison__heading + .bw-pricing-comparison__scroll {
+  margin-block-start: var(--bw-space-8);
 }
 
 /* A comparison table cannot reflow to one column and stay a comparison, so it
@@ -10405,6 +11519,1786 @@ a.bw-cart-summary__name:hover {
 }
 
 
+/* --- Rating (0.6.0) ----------------------------------------------------------
+ * (docs/components/rating.md). Two units share one star glyph:
+ *
+ * .bw-rating is read-only: a row of stars painted by one alpha mask, filled to
+ * a fraction by --bw-rating-value (a unitless number out of --bw-rating-max,
+ * default 5) set per instance. The stars are role="img" with the value in
+ * their name; a visible value and review count sit beside them as text, so
+ * the score never lives in the drawing alone.
+ *
+ * .bw-rating-input is a fieldset of native radios, one per star. With no
+ * script it is a working radio group (arrow keys move and choose). :has()
+ * fills every star up to the checked one and, on hover-capable pointers,
+ * previews the fill up to the hovered one. The radio itself is transparent
+ * over its star, so the hit area is the whole control-height square.
+ *
+ * Ink: the fill reads --bw-color-warning-strong (warning alone is under 3:1
+ * on white; the strong step darkens it in light and lightens it in dark,
+ * so it clears 3:1 on the surface in both); the empty track reads
+ * --bw-color-border-control, the kit's 3:1 boundary ink. Both are re-pointable
+ * per brand through --bw-rating-fill and --bw-rating-track. */
+.bw-rating,
+.bw-rating-input {
+  --bw-rating-fill: var(--bw-color-warning-strong);
+  --bw-rating-track: var(--bw-color-border-control);
+  --bw-rating-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.83 5.94 6.53.84-4.79 4.52 1.21 6.47L12 17.22l-5.78 3.15 1.21-6.47-4.79-4.52 6.53-.84z' fill='black'/%3E%3C/svg%3E");
+}
+.bw-rating {
+  --bw-rating-star: var(--bw-space-4);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bw-space-1) var(--bw-space-2);
+  min-inline-size: 0;
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-rating--size-sm {
+  --bw-rating-star: var(--bw-space-3);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+}
+.bw-rating--size-md {
+  --bw-rating-star: var(--bw-space-4);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-rating--size-lg {
+  --bw-rating-star: var(--bw-space-6);
+  font-size: var(--bw-text-body-md-size);
+  line-height: var(--bw-text-body-md-line-height);
+}
+.bw-rating__stars {
+  --bw-rating-fill-to: calc(var(--bw-rating-value, 0) / var(--bw-rating-max, 5) * 100%);
+  display: inline-block;
+  flex: none;
+  inline-size: calc(var(--bw-rating-max, 5) * var(--bw-rating-star));
+  block-size: var(--bw-rating-star);
+  background: linear-gradient(
+    to right,
+    var(--bw-rating-fill) var(--bw-rating-fill-to),
+    var(--bw-rating-track) var(--bw-rating-fill-to)
+  );
+  -webkit-mask: var(--bw-rating-glyph) 0 0 / var(--bw-rating-star) var(--bw-rating-star) repeat-x;
+  mask: var(--bw-rating-glyph) 0 0 / var(--bw-rating-star) var(--bw-rating-star) repeat-x;
+}
+/* RTL fills from the inline start, which is the right edge. */
+.bw-rating__stars:dir(rtl) {
+  background: linear-gradient(
+    to left,
+    var(--bw-rating-fill) var(--bw-rating-fill-to),
+    var(--bw-rating-track) var(--bw-rating-fill-to)
+  );
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+.bw-rating__value {
+  font-weight: var(--bw-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.bw-rating__count {
+  color: var(--bw-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* A count that links to the reviews is a text-run link: its line box clears
+ * the 24px target floor (WCAG 2.5.8), as a.bw-cart-summary__name does. */
+a.bw-rating__count {
+  line-height: 1.5rem;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+a.bw-rating__count:hover {
+  color: var(--bw-color-fg);
+  text-decoration-color: currentColor;
+}
+
+/* Rating input. Sizes re-point the control height the star square reads. */
+.bw-rating-input {
+  --bw-rating-target: var(--bw-size-control-height-md);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bw-rating-input--size-sm { --bw-rating-target: var(--bw-size-control-height-sm); }
+.bw-rating-input--size-md { --bw-rating-target: var(--bw-size-control-height-md); }
+.bw-rating-input--size-lg { --bw-rating-target: var(--bw-size-control-height-lg); }
+.bw-rating-input__legend {
+  padding: 0;
+  margin-block-end: var(--bw-size-gap-xs);
+  color: var(--bw-color-fg);
+  font-family: var(--bw-text-label-family);
+  font-size: var(--bw-text-label-size);
+  font-weight: var(--bw-text-label-weight);
+  line-height: var(--bw-text-label-line-height);
+}
+.bw-rating-input__items {
+  display: inline-flex;
+  flex-wrap: wrap;
+  /* The squares touch so the pointer never falls into a gap and drops the
+   * preview; the star inside each square carries the visual spacing. */
+  gap: 0;
+  margin-inline-start: calc(var(--bw-rating-target) * -0.15);
+}
+.bw-rating-input__item {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: max(1.5rem, var(--bw-rating-target));
+  block-size: max(1.5rem, var(--bw-rating-target));
+  border-radius: var(--bw-radius-md);
+  color: var(--bw-rating-track);
+  cursor: pointer;
+  transition: var(--bw-transition-colors);
+}
+.bw-rating-input__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.bw-rating-input__star {
+  inline-size: calc(var(--bw-rating-target) * 0.7);
+  block-size: calc(var(--bw-rating-target) * 0.7);
+  background: currentColor;
+  pointer-events: none;
+  -webkit-mask: var(--bw-rating-glyph) center / contain no-repeat;
+  mask: var(--bw-rating-glyph) center / contain no-repeat;
+  transition: transform var(--bw-duration-fast) var(--bw-ease-standard);
+}
+/* Chosen: the checked star and every star before it. */
+.bw-rating-input__item:has(.bw-rating-input__input:checked),
+.bw-rating-input__item:has(~ .bw-rating-input__item .bw-rating-input__input:checked) {
+  color: var(--bw-rating-fill);
+}
+/* Hover preview (hover-capable pointers only, so a tap never sticks a
+ * preview): while any star is hovered the chosen fill steps aside and the
+ * hovered star and those before it fill instead. */
+@media (hover: hover) {
+  .bw-rating-input:not(:disabled) .bw-rating-input__items:has(.bw-rating-input__item:hover) .bw-rating-input__item {
+    color: var(--bw-rating-track);
+  }
+  .bw-rating-input:not(:disabled) .bw-rating-input__items:has(.bw-rating-input__item:hover) .bw-rating-input__item:hover,
+  .bw-rating-input:not(:disabled) .bw-rating-input__items:has(.bw-rating-input__item:hover) .bw-rating-input__item:has(~ .bw-rating-input__item:hover) {
+    color: var(--bw-rating-fill);
+  }
+  .bw-rating-input:not(:disabled) .bw-rating-input__item:hover .bw-rating-input__star {
+    transform: scale(1.12);
+  }
+}
+.bw-rating-input__item:has(.bw-rating-input__input:focus-visible) {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+.bw-rating-input:disabled .bw-rating-input__item {
+  color: var(--bw-color-border);
+  cursor: not-allowed;
+}
+.bw-rating-input:disabled .bw-rating-input__item:has(.bw-rating-input__input:checked),
+.bw-rating-input:disabled .bw-rating-input__item:has(~ .bw-rating-input__item .bw-rating-input__input:checked) {
+  color: var(--bw-color-fg-muted);
+}
+.bw-rating-input__hint,
+.bw-rating-input__message {
+  margin: var(--bw-space-1) 0 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+/* Invalid: a required rating left empty. The message carries the words; the
+ * empty stars take the danger ink as a second signal. */
+.bw-rating-input--invalid .bw-rating-input__item {
+  color: var(--bw-color-danger-border);
+}
+.bw-rating-input--invalid .bw-rating-input__message {
+  color: var(--bw-color-danger-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bw-rating-input__item,
+  .bw-rating-input__star {
+    transition: none;
+  }
+  .bw-rating-input .bw-rating-input__item:hover .bw-rating-input__star {
+    transform: none;
+  }
+}
+
+/* --- Variant picker: swatches and sizes (0.6.0) -----------------------------
+ * (docs/components/variant-picker.md). A fieldset of native radios drawn as
+ * colour swatches (.bw-swatch) or size buttons (.bw-size-option). The radio
+ * is transparent over its box, so the whole box is the hit area and the
+ * group keeps native arrow-key behaviour with no script. Selection is never
+ * colour alone: a swatch takes an fg ring; a size inverts to fg on surface.
+ * Sold out is struck through and named in hidden text; a disabled radio
+ * cannot be chosen, an enabled --sold-out one can (a "notify me" flow). */
+.bw-variant-picker {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bw-variant-picker__legend {
+  padding: 0;
+  margin-block-end: var(--bw-size-gap-sm);
+  color: var(--bw-color-fg);
+  font-family: var(--bw-text-label-family);
+  font-size: var(--bw-text-label-size);
+  font-weight: var(--bw-text-label-weight);
+  line-height: var(--bw-text-label-line-height);
+}
+.bw-variant-picker__value {
+  margin-inline-start: var(--bw-space-1);
+  color: var(--bw-color-fg-muted);
+  font-weight: var(--bw-font-weight-normal);
+}
+.bw-variant-picker__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bw-space-2);
+}
+/* Fill: size buttons share the row in equal tracks (a size grid). */
+.bw-variant-picker--fill .bw-variant-picker__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--bw-size-control-height-md) * 1.75), 1fr));
+}
+.bw-variant-picker__note {
+  margin: var(--bw-size-gap-xs) 0 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+
+/* Swatch: a circle of the product colour inside a ring gap. The colour is a
+ * per-instance custom property (style="--bw-swatch-color: ..."): product
+ * colours are data, not theme. A hairline inner edge keeps white on white
+ * and black on black visible. */
+.bw-swatch {
+  --bw-swatch-size: max(1.5rem, var(--bw-size-control-height-md));
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--bw-swatch-size);
+  block-size: var(--bw-swatch-size);
+  padding: var(--bw-size-border-thick);
+  border: var(--bw-size-border-thick) solid transparent;
+  border-radius: var(--bw-radius-full);
+  cursor: pointer;
+  transition: var(--bw-transition-colors);
+}
+.bw-variant-picker--size-sm .bw-swatch { --bw-swatch-size: max(1.5rem, var(--bw-size-control-height-sm)); }
+.bw-variant-picker--size-md .bw-swatch { --bw-swatch-size: max(1.5rem, var(--bw-size-control-height-md)); }
+.bw-variant-picker--size-lg .bw-swatch { --bw-swatch-size: max(1.5rem, var(--bw-size-control-height-lg)); }
+.bw-swatch__input,
+.bw-size-option__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: inherit;
+}
+.bw-swatch__color {
+  flex: 1;
+  border-radius: inherit;
+  background: var(--bw-swatch-color, var(--bw-color-surface-sunken));
+  box-shadow: inset 0 0 0 var(--bw-size-border-hairline)
+    color-mix(in oklab, var(--bw-color-fg) 22%, transparent);
+}
+.bw-swatch:hover {
+  border-color: var(--bw-color-border-control);
+}
+.bw-swatch:has(.bw-swatch__input:checked) {
+  border-color: var(--bw-color-fg);
+}
+.bw-swatch:has(.bw-swatch__input:focus-visible),
+.bw-size-option:has(.bw-size-option__input:focus-visible) {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+/* Sold out: a diagonal stroke in fg over a surface halo, so it reads on any
+ * product colour, and the colour itself is washed toward the surface. */
+.bw-swatch--sold-out::after,
+.bw-swatch:has(.bw-swatch__input:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: var(--bw-size-border-thick);
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - var(--bw-size-border-hairline)),
+      var(--bw-color-fg) calc(50% - var(--bw-size-border-hairline)),
+      var(--bw-color-fg) calc(50% + var(--bw-size-border-hairline)),
+      transparent calc(50% + var(--bw-size-border-hairline))
+    ),
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - var(--bw-size-border-thick) * 1.5),
+      var(--bw-color-surface) calc(50% - var(--bw-size-border-thick) * 1.5),
+      var(--bw-color-surface) calc(50% + var(--bw-size-border-thick) * 1.5),
+      transparent calc(50% + var(--bw-size-border-thick) * 1.5)
+    );
+  pointer-events: none;
+}
+.bw-swatch--sold-out .bw-swatch__color,
+.bw-swatch:has(.bw-swatch__input:disabled) .bw-swatch__color {
+  opacity: 0.45;
+}
+.bw-swatch:has(.bw-swatch__input:disabled) {
+  cursor: not-allowed;
+}
+.bw-swatch:has(.bw-swatch__input:disabled):hover {
+  border-color: transparent;
+}
+
+/* Size option: a button-shaped radio. */
+.bw-size-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: max(1.5rem, calc(var(--bw-size-control-height-md) * 1.25));
+  min-block-size: max(1.5rem, var(--bw-size-control-height-md));
+  padding-inline: var(--bw-space-3);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border-control);
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--bw-text-body-sm-line-height);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--bw-transition-colors);
+}
+.bw-variant-picker--size-sm .bw-size-option {
+  min-inline-size: max(1.5rem, calc(var(--bw-size-control-height-sm) * 1.25));
+  min-block-size: max(1.5rem, var(--bw-size-control-height-sm));
+  padding-inline: var(--bw-space-2);
+}
+.bw-variant-picker--size-lg .bw-size-option {
+  min-inline-size: max(1.5rem, calc(var(--bw-size-control-height-lg) * 1.25));
+  min-block-size: max(1.5rem, var(--bw-size-control-height-lg));
+  padding-inline: var(--bw-space-4);
+  font-size: var(--bw-text-body-md-size);
+  line-height: var(--bw-text-body-md-line-height);
+}
+.bw-size-option:hover {
+  border-color: var(--bw-color-fg);
+}
+.bw-size-option:has(.bw-size-option__input:checked) {
+  border-color: var(--bw-color-fg);
+  background: var(--bw-color-fg);
+  color: var(--bw-color-surface);
+}
+.bw-size-option--sold-out,
+.bw-size-option:has(.bw-size-option__input:disabled) {
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - var(--bw-size-border-hairline) / 2),
+      var(--bw-color-border) calc(50% - var(--bw-size-border-hairline) / 2),
+      var(--bw-color-border) calc(50% + var(--bw-size-border-hairline) / 2),
+      transparent calc(50% + var(--bw-size-border-hairline) / 2)
+    ),
+    var(--bw-color-surface);
+  border-color: var(--bw-color-border);
+  color: var(--bw-color-fg-muted);
+}
+/* Disabled (cannot be chosen) sits on the sunken surface with a dashed
+ * edge, so it reads apart from a sold-out size that can still be chosen. */
+.bw-size-option:has(.bw-size-option__input:disabled) {
+  border-style: dashed;
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - var(--bw-size-border-hairline) / 2),
+      var(--bw-color-border) calc(50% - var(--bw-size-border-hairline) / 2),
+      var(--bw-color-border) calc(50% + var(--bw-size-border-hairline) / 2),
+      transparent calc(50% + var(--bw-size-border-hairline) / 2)
+    ),
+    var(--bw-color-surface-sunken);
+}
+.bw-size-option--sold-out .bw-size-option__label,
+.bw-size-option:has(.bw-size-option__input:disabled) .bw-size-option__label {
+  text-decoration-line: line-through;
+  text-decoration-thickness: from-font;
+}
+.bw-size-option:has(.bw-size-option__input:disabled) {
+  cursor: not-allowed;
+}
+.bw-size-option:has(.bw-size-option__input:disabled):hover {
+  border-color: var(--bw-color-border);
+}
+/* A sold-out size can still be chosen for a back-in-stock alert. */
+.bw-size-option--sold-out:has(.bw-size-option__input:checked) {
+  border-color: var(--bw-color-fg);
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - var(--bw-size-border-hairline) / 2),
+      var(--bw-color-fg-muted) calc(50% - var(--bw-size-border-hairline) / 2),
+      var(--bw-color-fg-muted) calc(50% + var(--bw-size-border-hairline) / 2),
+      transparent calc(50% + var(--bw-size-border-hairline) / 2)
+    ),
+    var(--bw-color-surface-sunken);
+  color: var(--bw-color-fg);
+  box-shadow: inset 0 0 0 var(--bw-size-border-hairline) var(--bw-color-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bw-swatch,
+  .bw-size-option {
+    transition: none;
+  }
+}
+
+/* --- Cart line (0.6.0) ------------------------------------------------------
+ * (docs/components/cart-line.md). One editable line on the cart page or in a
+ * cart drawer: thumbnail, name, variant, a quantity stepper (the kit's
+ * .bw-number-stepper), the line price and a remove button. The list is a
+ * size container, so a line lays out by the width it is given, not by the
+ * viewport: a drawer at desktop width still gets the stacked layout. */
+.bw-cart-lines {
+  container: bw-cart-lines / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-cart-line {
+  display: grid;
+  /* Narrow: the copy takes the whole width beside the thumbnail; the
+   * stepper, the line price and the remove button share the second row. */
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "media body body  body"
+    "qty   qty  price remove";
+  align-items: start;
+  gap: var(--bw-space-2) var(--bw-space-3);
+  padding-block: var(--bw-size-inset-md);
+  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+.bw-cart-line:first-child {
+  padding-block-start: 0;
+}
+.bw-cart-line__media {
+  grid-area: media;
+  display: block;
+  inline-size: var(--bw-space-16);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-fg) 8%, transparent);
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-color-surface-sunken);
+}
+.bw-cart-line__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.bw-cart-line__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-0-5);
+  min-inline-size: 0;
+}
+.bw-cart-line__name {
+  margin: 0;
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-md-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-md-line-height);
+  overflow-wrap: anywhere;
+}
+a.bw-cart-line__name {
+  /* Text-run link: the line box clears the 24px target floor (WCAG 2.5.8). */
+  line-height: max(1.5rem, var(--bw-text-body-md-line-height));
+  text-decoration: none;
+}
+a.bw-cart-line__name:hover {
+  text-decoration: underline;
+}
+.bw-cart-line__meta,
+.bw-cart-line__unit-price {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-cart-line__unit-price {
+  font-variant-numeric: tabular-nums;
+}
+.bw-cart-line__note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bw-space-1);
+  margin: var(--bw-space-1) 0 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+}
+.bw-cart-line__note--warning {
+  color: var(--bw-color-warning-fg);
+}
+.bw-cart-line__note--danger {
+  color: var(--bw-color-danger-fg);
+}
+.bw-cart-line__note .bw-icon {
+  inline-size: var(--bw-space-4);
+  block-size: var(--bw-space-4);
+  flex: none;
+  background: transparent;
+  color: inherit;
+}
+.bw-cart-line__quantity {
+  grid-area: qty;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+/* A quantity is one or two digits: the stepper's input can be narrower
+ * than a free number field, which keeps the narrow second row on one line. */
+.bw-cart-line__quantity .bw-number-stepper__input {
+  inline-size: var(--bw-space-10);
+  min-inline-size: var(--bw-space-8);
+}
+.bw-cart-line__price {
+  grid-area: price;
+  align-self: center;
+  display: flex;
+  justify-content: flex-end;
+  text-align: end;
+}
+.bw-cart-line__price > .bw-price {
+  justify-content: flex-end;
+  column-gap: var(--bw-space-1);
+}
+.bw-cart-line__remove {
+  grid-area: remove;
+  align-self: center;
+  justify-self: end;
+}
+/* Unavailable: the product can no longer be bought. The note says why; the
+ * image greys and the price mutes as a second signal. */
+.bw-cart-line--unavailable .bw-cart-line__image {
+  opacity: 0.6;
+  filter: grayscale(0.7);
+}
+.bw-cart-line--unavailable .bw-cart-line__price {
+  color: var(--bw-color-fg-muted);
+}
+@container bw-cart-lines (min-width: --theme(--breakpoint-sm)) {
+  .bw-cart-line {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(calc(var(--bw-space-24) + var(--bw-space-8)), auto) auto;
+    grid-template-areas: "media body qty price remove";
+    align-items: center;
+    column-gap: var(--bw-space-4);
+  }
+  .bw-cart-line__media {
+    inline-size: var(--bw-space-24);
+  }
+  .bw-cart-line__body {
+    align-self: center;
+  }
+}
+
+/* --- Order summary (0.6.0) --------------------------------------------------
+ * (docs/components/order-summary.md). The itemised summary beside a checkout
+ * form, and the order confirmation: a table of lines, a promo code row, then
+ * subtotal, discount, delivery, tax and total rows in the table foot, and a
+ * muted note. Amounts are display strings the host formats. */
+.bw-order-summary {
+  container: bw-order-summary / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-size-gap-md);
+  min-inline-size: 0;
+  padding: var(--bw-size-inset-md);
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-fg) 12%, var(--bw-color-surface));
+  border-radius: var(--bw-radius-lg);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg);
+}
+.bw-order-summary--sunken {
+  border-color: transparent;
+  background: var(--bw-color-surface-sunken);
+}
+.bw-order-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bw-space-1) var(--bw-space-3);
+}
+.bw-order-summary__heading {
+  margin: 0;
+  font-family: var(--bw-text-heading-sm-family);
+  font-size: var(--bw-text-heading-sm-size);
+  font-weight: var(--bw-text-heading-sm-weight);
+  line-height: var(--bw-text-heading-sm-line-height);
+}
+.bw-order-summary__edit {
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: 1.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.bw-order-summary__edit:hover {
+  color: var(--bw-color-fg);
+}
+.bw-order-summary__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-order-summary__table :is(th, td) {
+  padding: 0;
+  text-align: start;
+  vertical-align: middle;
+  font-weight: var(--bw-font-weight-normal);
+}
+.bw-order-summary__item > :is(th, td) {
+  padding-block: var(--bw-space-2);
+}
+.bw-order-summary__table .bw-order-summary__media {
+  inline-size: 1%;
+  padding-inline-end: var(--bw-space-4);
+}
+.bw-order-summary__thumb {
+  position: relative;
+  display: block;
+  inline-size: var(--bw-space-16);
+  block-size: var(--bw-space-16);
+}
+.bw-order-summary__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-fg) 8%, transparent);
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-color-surface-sunken);
+  object-fit: cover;
+}
+/* The quantity sits on the thumbnail's corner, as a count pill. It is
+ * decoration: the row header carries the quantity as words. */
+.bw-order-summary__qty {
+  position: absolute;
+  inset-block-start: calc(var(--bw-space-2) * -1);
+  inset-inline-end: calc(var(--bw-space-1-5) * -1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--bw-space-5);
+  block-size: var(--bw-space-5);
+  padding-inline: var(--bw-space-1);
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-color-fg-muted);
+  color: var(--bw-color-surface);
+  font-size: var(--bw-text-caption-size);
+  font-weight: var(--bw-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.bw-order-summary__name {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+.bw-order-summary__table .bw-order-summary__name {
+  font-weight: var(--bw-font-weight-medium);
+}
+.bw-order-summary__variant {
+  display: block;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  font-weight: var(--bw-font-weight-normal);
+  line-height: var(--bw-text-caption-line-height);
+}
+.bw-order-summary__table .bw-order-summary__amount {
+  padding-inline-start: var(--bw-space-3);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  /* Amounts have no spaces to break at; a worded value ("Calculated at
+   * checkout") may wrap rather than widen the table. */
+  overflow-wrap: normal;
+}
+.bw-order-summary__promo > td {
+  padding-block: var(--bw-space-3);
+  border-block: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+/* The promo row spans the table. Its form and chips size to the row, never
+ * the other way: contain keeps their intrinsic width out of the table's
+ * column sizing, so a narrow summary never widens past its column. */
+.bw-order-summary__promo-form,
+.bw-order-summary__applied {
+  contain: inline-size;
+}
+.bw-order-summary__promo-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bw-space-2);
+}
+.bw-order-summary__promo-form > .bw-field {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  max-inline-size: none;
+}
+.bw-order-summary__promo .bw-field__error {
+  margin-block-start: var(--bw-space-1);
+}
+.bw-order-summary__applied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bw-space-2);
+  margin: var(--bw-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-order-summary__row > :is(th, td) {
+  padding-block: var(--bw-space-1);
+  color: var(--bw-color-fg-muted);
+}
+.bw-order-summary__totals > .bw-order-summary__row:first-child > :is(th, td) {
+  padding-block-start: var(--bw-space-3);
+}
+/* Subtotal opens the totals at full ink: it is the sum the rows below
+ * adjust. */
+.bw-order-summary__row--subtotal > :is(th, td) {
+  color: var(--bw-color-fg);
+}
+.bw-order-summary__row--discount .bw-order-summary__amount {
+  color: var(--bw-color-success-fg);
+}
+.bw-order-summary__row--total > :is(th, td) {
+  padding-block: var(--bw-space-3) 0;
+  border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-md-size);
+  font-weight: var(--bw-font-weight-semibold);
+  line-height: var(--bw-text-body-md-line-height);
+}
+.bw-order-summary__totals > .bw-order-summary__row--total:not(:first-child) > :is(th, td) {
+  padding-block-start: var(--bw-space-3);
+}
+.bw-order-summary__currency {
+  /* An atomic inline, so a narrow column can wrap the code above the
+   * amount. */
+  display: inline-block;
+  margin-inline-end: var(--bw-space-1);
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  font-weight: var(--bw-font-weight-normal);
+}
+.bw-order-summary__row--total .bw-order-summary__amount {
+  font-size: var(--bw-text-heading-sm-size);
+}
+/* A summary squeezed below 20rem (a phone column inside a padded card)
+ * gives the thumbnail and the total less room so the name keeps a readable
+ * measure. */
+@container bw-order-summary (width < 20rem) {
+  .bw-order-summary__thumb {
+    inline-size: var(--bw-space-10);
+    block-size: var(--bw-space-10);
+  }
+  .bw-order-summary__table .bw-order-summary__media {
+    padding-inline-end: var(--bw-space-2);
+  }
+  .bw-order-summary__table .bw-order-summary__amount {
+    padding-inline-start: var(--bw-space-2);
+  }
+  .bw-order-summary__row--total .bw-order-summary__amount {
+    font-size: var(--bw-text-body-md-size);
+  }
+}
+.bw-order-summary__note {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+}
+.bw-order-summary__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-2);
+}
+
+/* --- Listing toolbar (0.6.0) ------------------------------------------------
+ * (docs/components/listing-toolbar.md). The strip above a product grid: the
+ * result count (a polite live region), a sort select, the filter button that
+ * opens the filters on narrow screens, and the active filters as removable
+ * chips with a clear-all. .bw-listing-filters is the filter column it pairs
+ * with on wide screens. */
+.bw-listing-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-3);
+  min-inline-size: 0;
+}
+.bw-listing-toolbar__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bw-space-2) var(--bw-space-4);
+  padding-block-end: var(--bw-space-3);
+  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+.bw-listing-toolbar__count {
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-listing-toolbar__count strong {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-semibold);
+}
+.bw-listing-toolbar__controls {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bw-space-2);
+  min-inline-size: 0;
+}
+.bw-listing-toolbar__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-2);
+  min-inline-size: 0;
+}
+.bw-listing-toolbar__sort-label {
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  white-space: nowrap;
+}
+.bw-listing-toolbar__sort .bw-select {
+  min-inline-size: 0;
+}
+.bw-listing-toolbar__filter-toggle .bw-badge {
+  margin-inline-start: var(--bw-space-0-5);
+}
+/* With a filter column beside the grid the button is only needed where the
+ * column folds away. --drawer-filters keeps it for pages with no column. */
+@media (min-width: --theme(--breakpoint-md)) {
+  .bw-listing-toolbar:not(.bw-listing-toolbar--drawer-filters) .bw-listing-toolbar__filter-toggle {
+    display: none;
+  }
+}
+/* Below sm the controls take their own row and share it evenly. */
+@media (width < --theme(--breakpoint-sm)) {
+  .bw-listing-toolbar__controls {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+  }
+  .bw-listing-toolbar__controls > * {
+    flex: 1 1 0;
+  }
+  .bw-listing-toolbar__sort-label {
+    position: absolute;
+    inline-size: var(--bw-space-px);
+    block-size: var(--bw-space-px);
+    margin: calc(var(--bw-space-px) * -1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .bw-listing-toolbar__sort .bw-select {
+    inline-size: 100%;
+  }
+}
+.bw-listing-toolbar__active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bw-space-2);
+}
+.bw-listing-toolbar__active-label {
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-listing-toolbar__chips {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-listing-toolbar__chips > li {
+  display: flex;
+}
+.bw-listing-toolbar__clear {
+  min-block-size: 1.5rem;
+  padding: 0 var(--bw-space-1);
+  border: 0;
+  border-radius: var(--bw-radius-sm);
+  background: transparent;
+  color: var(--bw-color-fg);
+  font: inherit;
+  font-size: var(--bw-text-body-sm-size);
+  font-weight: var(--bw-font-weight-medium);
+  line-height: var(--bw-text-body-sm-line-height);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.bw-listing-toolbar__clear:hover {
+  text-decoration-thickness: var(--bw-size-border-thick);
+}
+.bw-listing-toolbar__clear:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+
+/* Filter column: hidden below md, where the filter button opens the same
+ * filters in a sheet. */
+.bw-listing-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-size-gap-sm);
+  min-inline-size: 0;
+}
+.bw-listing-filters__heading {
+  margin: 0;
+  font-family: var(--bw-text-heading-sm-family);
+  font-size: var(--bw-text-heading-sm-size);
+  font-weight: var(--bw-text-heading-sm-weight);
+  line-height: var(--bw-text-heading-sm-line-height);
+}
+.bw-listing-filters__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+.bw-listing-filters__option {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-2);
+  min-block-size: 1.5rem;
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  cursor: pointer;
+}
+.bw-listing-filters__option-count {
+  margin-inline-start: auto;
+  color: var(--bw-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (width < --theme(--breakpoint-md)) {
+  .bw-listing-filters:not(.bw-listing-filters--always) {
+    display: none;
+  }
+}
+
+
+/* --- Chart tooltip and crosshair (0.6.0) ----------------------------------- */
+
+/* docs/components/chart-tooltip.md. The hover readout a charting library
+ * renders into: a title row (the category under the pointer), one row per
+ * series (swatch, label, value) and an optional total row. Brickwork owns the
+ * chrome; the engine owns the content and the position, which it passes as
+ * two custom properties on the floating form. The surface is the existing
+ * --bw-color-chart-tooltip-* trio, an inverse panel in both themes, so the
+ * readout separates from any plot behind it. */
+.bw-chart-tooltip {
+  --bw-chart-tooltip-muted: color-mix(in oklab, var(--bw-color-chart-tooltip-text) 74%, var(--bw-color-chart-tooltip-bg));
+  display: grid;
+  gap: var(--bw-space-1-5);
+  inline-size: max-content;
+  min-inline-size: calc(var(--bw-space-24) + var(--bw-space-16));
+  max-inline-size: min(100%, calc(var(--bw-space-24) * 3));
+  padding: var(--bw-space-2) var(--bw-space-3);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-chart-tooltip-border);
+  border-radius: var(--bw-radius-lg);
+  background: var(--bw-color-chart-tooltip-bg);
+  color: var(--bw-color-chart-tooltip-text);
+  box-shadow: var(--bw-elevation-3);
+  font-family: var(--bw-font-family-sans);
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+.bw-chart-tooltip__title {
+  margin: 0;
+  font-weight: var(--bw-font-weight-semibold);
+  color: var(--bw-color-chart-tooltip-text);
+}
+.bw-chart-tooltip__rows {
+  display: grid;
+  gap: var(--bw-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-chart-tooltip__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--bw-space-2);
+}
+.bw-chart-tooltip__swatch {
+  --bw-chart-swatch: var(--bw-color-chart-1);
+  inline-size: var(--bw-space-2);
+  block-size: var(--bw-space-2);
+  border-radius: var(--bw-radius-sm);
+  background: var(--bw-chart-swatch);
+  /* A hairline ring in the tooltip ink keeps a dark series swatch visible on
+   * the dark panel (WCAG 1.4.11 needs the mark, not only the label). */
+  box-shadow: 0 0 0 var(--bw-size-border-hairline) color-mix(in oklab, var(--bw-color-chart-tooltip-text) 35%, transparent);
+}
+.bw-chart-tooltip__swatch--line,
+.bw-chart-tooltip__swatch--dashed {
+  block-size: 0;
+  inline-size: var(--bw-space-3);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border-block-start: var(--bw-size-border-thick) solid var(--bw-chart-swatch);
+}
+.bw-chart-tooltip__swatch--dashed { border-block-start-style: dashed; }
+.bw-chart-tooltip__swatch--muted { --bw-chart-swatch: var(--bw-chart-tooltip-muted); }
+.bw-chart-tooltip__swatch--chart-1 { --bw-chart-swatch: var(--bw-color-chart-1); }
+.bw-chart-tooltip__swatch--chart-2 { --bw-chart-swatch: var(--bw-color-chart-2); }
+.bw-chart-tooltip__swatch--chart-3 { --bw-chart-swatch: var(--bw-color-chart-3); }
+.bw-chart-tooltip__swatch--chart-4 { --bw-chart-swatch: var(--bw-color-chart-4); }
+.bw-chart-tooltip__swatch--chart-5 { --bw-chart-swatch: var(--bw-color-chart-5); }
+.bw-chart-tooltip__swatch--chart-6 { --bw-chart-swatch: var(--bw-color-chart-6); }
+.bw-chart-tooltip__swatch--chart-7 { --bw-chart-swatch: var(--bw-color-chart-7); }
+.bw-chart-tooltip__swatch--chart-8 { --bw-chart-swatch: var(--bw-color-chart-8); }
+.bw-chart-tooltip__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--bw-chart-tooltip-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bw-chart-tooltip__value {
+  font-weight: var(--bw-font-weight-medium);
+  color: var(--bw-color-chart-tooltip-text);
+  text-align: end;
+  white-space: nowrap;
+}
+/* The total (or difference) row: a hairline rule above, the label in full ink.
+ * It has no swatch, so the label starts in the swatch column. */
+.bw-chart-tooltip__row--total {
+  padding-block-start: var(--bw-space-1);
+  border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-chart-tooltip-border);
+}
+.bw-chart-tooltip__row--total > .bw-chart-tooltip__label {
+  grid-column: 1 / 3;
+  color: var(--bw-color-chart-tooltip-text);
+}
+.bw-chart-tooltip__row--total > .bw-chart-tooltip__value {
+  font-weight: var(--bw-font-weight-semibold);
+}
+/* The series the pointer is nearest: full-ink label. Never colour alone; the
+ * row order and the value carry the reading. */
+.bw-chart-tooltip__row--active > .bw-chart-tooltip__label {
+  color: var(--bw-color-chart-tooltip-text);
+}
+.bw-chart-tooltip__footer {
+  margin: 0;
+  color: var(--bw-chart-tooltip-muted);
+}
+
+/* The positioning host: the plot box an engine measures its coordinates in.
+ * It does not clip, so a tooltip near the edge is not cut off by the mount's
+ * own overflow: hidden.
+ *
+ * The stage is left to right in every page direction, on purpose: engines
+ * report x in pixels from the plot's left edge and draw their canvas or SVG
+ * left to right, so the overlay must use the same axis or the crosshair
+ * lands on the mirrored category in an RTL page. The readout's own text
+ * still runs in the page direction (below). */
+.bw-chart-stage {
+  position: relative;
+  min-inline-size: 0;
+  direction: ltr;
+}
+.bw-chart-tooltip:dir(rtl) > * {
+  direction: rtl;
+}
+/* The floating form. The engine sets --bw-chart-tooltip-x and -y in px from
+ * the stage's inline-start and block-start edges; the panel sits centred
+ * above that point. --align-start and --align-end place it beside the point
+ * instead, for the first and last categories near the plot edges. */
+.bw-chart-tooltip--floating {
+  position: absolute;
+  inset-inline-start: var(--bw-chart-tooltip-x, 50%);
+  inset-block-start: var(--bw-chart-tooltip-y, 0);
+  z-index: var(--bw-z-tooltip);
+  translate: -50% calc(-100% - var(--bw-space-2));
+  pointer-events: none;
+}
+.bw-chart-tooltip--floating.bw-chart-tooltip--align-end {
+  translate: 0 -50%;
+  margin-inline-start: var(--bw-space-3);
+}
+.bw-chart-tooltip--floating.bw-chart-tooltip--align-start {
+  translate: -100% -50%;
+  margin-inline-start: calc(-1 * var(--bw-space-3));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-chart-tooltip--floating {
+    transition:
+      inset-inline-start var(--bw-duration-fast) var(--bw-ease-out),
+      inset-block-start var(--bw-duration-fast) var(--bw-ease-out);
+  }
+}
+
+/* The crosshair: a vertical guide at --bw-chart-crosshair-x across the whole
+ * stage, and an optional point marker at --bw-chart-crosshair-y. Decorative;
+ * mark it aria-hidden. */
+.bw-chart-crosshair {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--bw-chart-crosshair-x, 50%);
+  inline-size: 0;
+  border-inline-start: var(--bw-size-border-hairline) dashed var(--bw-color-chart-axis);
+  pointer-events: none;
+}
+.bw-chart-crosshair--solid {
+  border-inline-start-style: solid;
+}
+.bw-chart-crosshair__point {
+  --bw-chart-swatch: var(--bw-color-chart-1);
+  position: absolute;
+  inset-block-start: var(--bw-chart-crosshair-y, 50%);
+  inset-inline-start: 0;
+  inline-size: calc(var(--bw-space-2) + var(--bw-space-0-5));
+  block-size: calc(var(--bw-space-2) + var(--bw-space-0-5));
+  translate: -50% -50%;
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-chart-swatch);
+  box-shadow: 0 0 0 var(--bw-size-border-thick) var(--bw-color-surface);
+}
+.bw-chart-crosshair__point--chart-2 { --bw-chart-swatch: var(--bw-color-chart-2); }
+.bw-chart-crosshair__point--chart-3 { --bw-chart-swatch: var(--bw-color-chart-3); }
+.bw-chart-crosshair__point--chart-4 { --bw-chart-swatch: var(--bw-color-chart-4); }
+.bw-chart-crosshair__point--chart-5 { --bw-chart-swatch: var(--bw-color-chart-5); }
+.bw-chart-crosshair__point--chart-6 { --bw-chart-swatch: var(--bw-color-chart-6); }
+.bw-chart-crosshair__point--chart-7 { --bw-chart-swatch: var(--bw-color-chart-7); }
+.bw-chart-crosshair__point--chart-8 { --bw-chart-swatch: var(--bw-color-chart-8); }
+
+/* --- Bar chart (0.6.0) ------------------------------------------------------ */
+
+/* docs/components/bar-chart.md. A static bar chart in plain HTML and CSS for
+ * simple dashboards: each bar's length is a percentage the server computes
+ * and passes as --bw-bar-value on .bw-bar-chart__bar. No engine, no script.
+ * The plot is decoration (aria-hidden); the numbers live in a sibling
+ * .bw-chart-data-table, the same sibling rule the chart card follows.
+ *
+ * Vertical (default): one column per category, label under the bar, an
+ * optional value above it, gridlines at quarters. Horizontal
+ * (bw-bar-chart--horizontal): one row per category, label before the bar,
+ * value after it; the better form for long labels and ranked lists. */
+.bw-bar-chart {
+  --bw-bar-chart-color: var(--bw-color-chart-1);
+  --bw-bar-chart-height: calc(var(--bw-space-24) * 2);
+  --bw-bar-chart-bar-size: var(--bw-space-10);
+  min-inline-size: 0;
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  font-variant-numeric: tabular-nums;
+}
+.bw-bar-chart__bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: var(--bw-space-2);
+  block-size: var(--bw-bar-chart-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-bar-chart__item {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: var(--bw-space-2);
+  min-inline-size: 0;
+}
+.bw-bar-chart__label {
+  grid-row: 2;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--bw-color-fg-muted);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+/* The bar's lane. Padding at the block start keeps room for the value label
+ * above a 100% bar; the gridlines paint in the content box only, so the
+ * quarter lines match the bar scale exactly. */
+.bw-bar-chart__track {
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-block-size: 0;
+  padding-block-start: calc(var(--bw-text-caption-size) * var(--bw-text-caption-line-height));
+  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-chart-axis);
+  background-image: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(25% - var(--bw-size-border-hairline)),
+    var(--bw-color-chart-grid) calc(25% - var(--bw-size-border-hairline)) 25%
+  );
+  background-origin: content-box;
+  background-clip: content-box;
+}
+.bw-bar-chart__bar {
+  position: relative;
+  inline-size: min(100%, var(--bw-bar-chart-bar-size));
+  block-size: var(--bw-bar-value, 0%);
+  border-start-start-radius: var(--bw-radius-sm);
+  border-start-end-radius: var(--bw-radius-sm);
+  background: var(--bw-bar-chart-color);
+}
+.bw-bar-chart__value {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 50% auto;
+  translate: -50% 0;
+  padding-block-end: var(--bw-space-0-5);
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-medium);
+  white-space: nowrap;
+}
+.bw-bar-chart__value:dir(rtl) {
+  translate: 50% 0;
+}
+/* Series tones. Muted is the comparison bar (last year, the benchmark): the
+ * control border ink, which holds 3:1 on the surface in both themes. Forecast
+ * is a dashed outline, a second cue that does not depend on colour. */
+.bw-bar-chart__bar--chart-2 { --bw-bar-chart-color: var(--bw-color-chart-2); }
+.bw-bar-chart__bar--chart-3 { --bw-bar-chart-color: var(--bw-color-chart-3); }
+.bw-bar-chart__bar--chart-4 { --bw-bar-chart-color: var(--bw-color-chart-4); }
+.bw-bar-chart__bar--chart-5 { --bw-bar-chart-color: var(--bw-color-chart-5); }
+.bw-bar-chart__bar--chart-6 { --bw-bar-chart-color: var(--bw-color-chart-6); }
+.bw-bar-chart__bar--chart-7 { --bw-bar-chart-color: var(--bw-color-chart-7); }
+.bw-bar-chart__bar--chart-8 { --bw-bar-chart-color: var(--bw-color-chart-8); }
+.bw-bar-chart__bar--muted { --bw-bar-chart-color: var(--bw-color-border-control); }
+.bw-bar-chart__bar--forecast {
+  background: color-mix(in oklab, var(--bw-bar-chart-color) 14%, transparent);
+  border: var(--bw-size-border-thick) dashed var(--bw-bar-chart-color);
+  border-block-end: 0;
+  box-sizing: border-box;
+}
+/* Long and short labels: a chart with many categories carries both
+ * ("January" and "J", or "Jan" and "J"); the short one takes over when the
+ * chart itself is narrow, measured on the chart, not the viewport, so a chart
+ * in a narrow card switches too. */
+.bw-bar-chart {
+  container-type: inline-size;
+}
+.bw-bar-chart__label-short {
+  display: none;
+}
+@container (width < 30rem) {
+  .bw-bar-chart__label-long {
+    display: none;
+  }
+  .bw-bar-chart__label-short {
+    display: inline;
+  }
+}
+/* The current or selected category: its label takes full ink and weight. */
+.bw-bar-chart__item--current > .bw-bar-chart__label {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-semibold);
+}
+
+/* Grouped: two or more bars per category inside one track, side by side. */
+.bw-bar-chart--grouped .bw-bar-chart__track {
+  gap: var(--bw-space-0-5);
+}
+.bw-bar-chart--grouped .bw-bar-chart__bar {
+  inline-size: min(calc(50% - var(--bw-space-0-5)), calc(var(--bw-bar-chart-bar-size) * 0.5));
+}
+
+/* Horizontal: rows of label, bar and value. The items dissolve into the
+ * list's grid (display: contents) so every label shares one column width
+ * and every bar starts on one baseline. */
+.bw-bar-chart--horizontal .bw-bar-chart__bars {
+  grid-auto-flow: row;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  grid-auto-columns: auto;
+  align-items: center;
+  gap: var(--bw-space-2) var(--bw-space-3);
+  block-size: auto;
+}
+.bw-bar-chart--horizontal .bw-bar-chart__item {
+  display: contents;
+}
+.bw-bar-chart--horizontal .bw-bar-chart__label {
+  grid-row: auto;
+  grid-column: 1;
+  color: var(--bw-color-fg);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+  text-align: start;
+  text-overflow: ellipsis;
+}
+.bw-bar-chart--horizontal .bw-bar-chart__track {
+  grid-row: auto;
+  grid-column: 2;
+  justify-content: flex-start;
+  align-items: center;
+  block-size: var(--bw-space-6);
+  /* Room after a 100% bar for its value label. */
+  padding-block-start: 0;
+  padding-inline-end: var(--bw-bar-chart-value-room, var(--bw-space-16));
+  border-block-end: 0;
+  border-inline-start: var(--bw-size-border-hairline) solid var(--bw-color-chart-axis);
+  background-image: none;
+}
+.bw-bar-chart--horizontal .bw-bar-chart__bar {
+  inline-size: var(--bw-bar-value, 0%);
+  block-size: var(--bw-space-4);
+  border-radius: 0;
+  border-start-end-radius: var(--bw-radius-sm);
+  border-end-end-radius: var(--bw-radius-sm);
+}
+.bw-bar-chart--horizontal .bw-bar-chart__bar--forecast {
+  border-block-end: var(--bw-size-border-thick) dashed var(--bw-bar-chart-color);
+  border-inline-start: 0;
+}
+.bw-bar-chart--horizontal .bw-bar-chart__value {
+  inset-block: 50% auto;
+  inset-inline: 100% auto;
+  translate: 0 -50%;
+  padding-block-end: 0;
+  padding-inline-start: var(--bw-space-2);
+  font-size: var(--bw-text-body-sm-size);
+}
+.bw-bar-chart--horizontal .bw-bar-chart__value:dir(rtl) {
+  translate: 0 -50%;
+}
+
+/* --- Area chart (0.6.0) ----------------------------------------------------- */
+
+/* docs/components/area-chart.md. A static area or line chart: the server
+ * writes the path data into an inline SVG (viewBox 0 0 100 40, stretched with
+ * preserveAspectRatio="none"); Brickwork draws the y-axis labels, the
+ * gridlines, the series inks and the x-axis row as HTML around it, because
+ * SVG text would stretch with the plot. Strokes are non-scaling. The SVG and
+ * both axes are decoration (aria-hidden); the data lives in a sibling
+ * .bw-chart-data-table. The plot is also a .bw-chart-stage-ready box, so the
+ * chart tooltip and crosshair can sit on it. */
+.bw-area-chart {
+  --bw-area-chart-height: calc(var(--bw-space-24) * 2);
+  --bw-area-chart-rows: 4;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--bw-space-2);
+  row-gap: var(--bw-space-2);
+  min-inline-size: 0;
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+  font-variant-numeric: tabular-nums;
+}
+/* The y labels spread from the top gridline to the baseline. The half-line
+ * negative margins put each label's centre on its line, not its top edge. */
+.bw-area-chart__y-axis {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* The line height token is a unitless ratio, so the line box is size x ratio. */
+  margin: calc(var(--bw-text-caption-size) * var(--bw-text-caption-line-height) * -0.5) 0;
+  padding: 0;
+  list-style: none;
+  color: var(--bw-color-fg-muted);
+  text-align: end;
+  white-space: nowrap;
+}
+.bw-area-chart__plot {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  block-size: var(--bw-area-chart-height);
+  min-inline-size: 0;
+  border-block-end: var(--bw-size-border-hairline) solid var(--bw-color-chart-axis);
+  background-image: linear-gradient(
+    to bottom,
+    var(--bw-color-chart-grid) 0 var(--bw-size-border-hairline),
+    transparent var(--bw-size-border-hairline)
+  );
+  background-size: 100% calc(100% / var(--bw-area-chart-rows));
+}
+.bw-area-chart__x-axis {
+  grid-column: 2;
+  grid-row: 2;
+}
+/* The path is drawn left to right, so the plot and its x labels stay left to
+ * right in an RTL page (the chart stage rule above); the y labels follow the
+ * page and sit on the inline-start side. */
+.bw-area-chart__plot,
+.bw-area-chart__x-axis {
+  direction: ltr;
+}
+.bw-area-chart__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.bw-area-chart__series {
+  --bw-area-chart-color: var(--bw-color-chart-1);
+}
+.bw-area-chart__series--chart-2 { --bw-area-chart-color: var(--bw-color-chart-2); }
+.bw-area-chart__series--chart-3 { --bw-area-chart-color: var(--bw-color-chart-3); }
+.bw-area-chart__series--chart-4 { --bw-area-chart-color: var(--bw-color-chart-4); }
+.bw-area-chart__series--chart-5 { --bw-area-chart-color: var(--bw-color-chart-5); }
+.bw-area-chart__series--chart-6 { --bw-area-chart-color: var(--bw-color-chart-6); }
+.bw-area-chart__series--chart-7 { --bw-area-chart-color: var(--bw-color-chart-7); }
+.bw-area-chart__series--chart-8 { --bw-area-chart-color: var(--bw-color-chart-8); }
+.bw-area-chart__series--muted { --bw-area-chart-color: var(--bw-color-border-control); }
+.bw-area-chart__area {
+  fill: var(--bw-area-chart-color);
+  fill-opacity: 0.16;
+  stroke: none;
+}
+.bw-area-chart__line {
+  fill: none;
+  stroke: var(--bw-area-chart-color);
+  stroke-width: var(--bw-size-border-thick);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* A comparison series (previous period, target): dashed, so the second line
+ * does not rely on colour alone. */
+.bw-area-chart__line--dashed {
+  stroke-dasharray: 4 4;
+}
+/* A horizontal reference line (target, budget) at --bw-area-chart-ref, a
+ * percentage of the plot height from the baseline, with an optional label. */
+.bw-area-chart__ref {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--bw-area-chart-ref, 50%);
+  border-block-start: var(--bw-size-border-hairline) dashed var(--bw-color-chart-axis);
+  pointer-events: none;
+}
+.bw-area-chart__ref-label {
+  position: absolute;
+  inset-block-end: 0;
+  /* Start edge: a rising series usually meets the line at the end edge. */
+  inset-inline-start: var(--bw-space-1);
+  padding: 0 var(--bw-space-1);
+  border-radius: var(--bw-radius-sm);
+  background: var(--bw-color-surface);
+  color: var(--bw-color-fg-muted);
+  white-space: nowrap;
+}
+
+/* --- Meter and segmented bar (0.6.0) --------------------------------------- */
+
+/* docs/components/meter.md. A share bar: one value (storage used) or several
+ * segments that add up to a whole (plan usage by product, budget by team).
+ * Segment widths come from --bw-meter-value on each segment. The legend is
+ * visible text carrying every number, so the bar itself never has to be read
+ * by colour; single-value meters expose role="meter" on the track. */
+.bw-meter {
+  --bw-meter-size: var(--bw-space-2);
+  display: grid;
+  gap: var(--bw-space-2);
+  min-inline-size: 0;
+}
+.bw-meter--size-sm { --bw-meter-size: var(--bw-space-1-5); }
+.bw-meter--size-lg { --bw-meter-size: var(--bw-space-3); }
+.bw-meter__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bw-space-1) var(--bw-space-3);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-meter__label {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-medium);
+}
+.bw-meter__value {
+  color: var(--bw-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bw-meter__value strong {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-semibold);
+}
+.bw-meter__track {
+  display: flex;
+  block-size: var(--bw-meter-size);
+  overflow: hidden;
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-color-surface-sunken);
+  /* An inset hairline so the empty remainder still reads as a track on a
+   * sunken page. */
+  box-shadow: inset 0 0 0 var(--bw-size-border-hairline) var(--bw-color-border);
+}
+.bw-meter__segment {
+  --bw-meter-color: var(--bw-color-chart-1);
+  flex: 0 0 auto;
+  inline-size: var(--bw-meter-value, 0%);
+  min-inline-size: 0;
+  background: var(--bw-meter-color);
+}
+/* Adjacent segments are split by a surface-coloured gap, so two neighbours of
+ * similar lightness still read as two parts (WCAG 1.4.11). */
+.bw-meter__segment + .bw-meter__segment {
+  border-inline-start: var(--bw-size-border-thick) solid var(--bw-color-surface);
+  box-sizing: border-box;
+}
+.bw-meter__segment--chart-2, .bw-meter__swatch--chart-2 { --bw-meter-color: var(--bw-color-chart-2); }
+.bw-meter__segment--chart-3, .bw-meter__swatch--chart-3 { --bw-meter-color: var(--bw-color-chart-3); }
+.bw-meter__segment--chart-4, .bw-meter__swatch--chart-4 { --bw-meter-color: var(--bw-color-chart-4); }
+.bw-meter__segment--chart-5, .bw-meter__swatch--chart-5 { --bw-meter-color: var(--bw-color-chart-5); }
+.bw-meter__segment--chart-6, .bw-meter__swatch--chart-6 { --bw-meter-color: var(--bw-color-chart-6); }
+.bw-meter__segment--chart-7, .bw-meter__swatch--chart-7 { --bw-meter-color: var(--bw-color-chart-7); }
+.bw-meter__segment--chart-8, .bw-meter__swatch--chart-8 { --bw-meter-color: var(--bw-color-chart-8); }
+.bw-meter__segment--muted, .bw-meter__swatch--muted { --bw-meter-color: var(--bw-color-border-control); }
+.bw-meter__segment--success, .bw-meter__swatch--success { --bw-meter-color: var(--bw-color-success); }
+.bw-meter__segment--warning, .bw-meter__swatch--warning { --bw-meter-color: var(--bw-color-warning); }
+.bw-meter__segment--danger, .bw-meter__swatch--danger { --bw-meter-color: var(--bw-color-danger); }
+.bw-meter__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bw-space-1) var(--bw-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--bw-text-caption-size);
+  line-height: var(--bw-text-caption-line-height);
+}
+.bw-meter__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bw-space-1-5);
+  min-inline-size: 0;
+  color: var(--bw-color-fg-muted);
+}
+.bw-meter__swatch {
+  flex: 0 0 auto;
+  inline-size: var(--bw-space-2);
+  block-size: var(--bw-space-2);
+  border-radius: var(--bw-radius-full);
+  background: var(--bw-meter-color, var(--bw-color-chart-1));
+}
+.bw-meter__legend-value {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+/* List legend: one row per part with the value at the inline end, for a card
+ * or a sidebar where the breakdown is the point. */
+.bw-meter__legend--list {
+  display: grid;
+  gap: var(--bw-space-2);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-meter__legend--list .bw-meter__legend-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.bw-meter__legend--list .bw-meter__legend-value {
+  text-align: end;
+}
+
+/* --- Social proof: avatar stack with a count (0.6.0) ----------------------- */
+
+/* docs/components/avatar.md, section "Social proof". An overlapping
+ * .bw-avatar-group beside a short claim ("Joined by 2,400 teams"). The
+ * avatars are decoration: the text carries the claim and the number. */
+.bw-social-proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bw-space-2) var(--bw-space-3);
+  min-inline-size: 0;
+}
+.bw-social-proof > .bw-avatar-group {
+  flex: 0 0 auto;
+}
+.bw-social-proof__text {
+  display: grid;
+  gap: var(--bw-space-0-5);
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
+}
+.bw-social-proof__headline {
+  color: var(--bw-color-fg);
+  font-weight: var(--bw-font-weight-semibold);
+}
+.bw-social-proof__count {
+  font-variant-numeric: tabular-nums;
+}
+/* Centred: avatars above the text, both centred, for a centred hero. */
+.bw-social-proof--centred {
+  flex-direction: column;
+  text-align: center;
+}
+/* The avatars in a social-proof stack overlap more tightly than a team list
+ * and take the page surface as their ring, so they read as one cluster. */
+.bw-social-proof .bw-avatar-group .bw-avatar + .bw-avatar {
+  margin-inline-start: calc(var(--bw-control-height) * -0.3);
+}
+
+/* --- Card: stretched link (0.6.0) ------------------------------------------ */
+
+/* docs/components/card.md, section "Stretched link". The whole card is one
+ * click target through a single real link: the link's ::after covers the
+ * card. Inner controls (a bookmark button, a secondary link) sit above the
+ * overlay so they stay clickable and keep their own tab stop. The focus ring
+ * moves to the card's own edge so it follows the card radius. */
+.bw-card--stretched {
+  position: relative;
+}
+.bw-card__stretched-link {
+  color: inherit;
+  text-decoration: none;
+}
+.bw-card__stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.bw-card--stretched :is(a, button, input, select, textarea, summary, [tabindex]):not(.bw-card__stretched-link),
+.bw-card__raise {
+  position: relative;
+  z-index: 2;
+}
+.bw-card--stretched:hover .bw-card__stretched-link {
+  text-decoration: underline;
+  text-decoration-thickness: var(--bw-size-border-hairline);
+  text-underline-offset: 0.2em;
+}
+.bw-card--stretched .bw-card__stretched-link:focus-visible {
+  outline: none;
+}
+.bw-card--stretched:has(.bw-card__stretched-link:focus-visible) {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+
+/* --- Code: syntax highlight theme (0.6.0) ---------------------------------- */
+
+/* docs/components/code-syntax.md. Token classes for the
+ * existing .bw-code panel, coloured from the status and chart inks, which
+ * are authored for text contrast in both themes. Each colour is a
+ * component-local property, so a brand can re-point one without restating
+ * the rules. Highlighters that emit their own class names (Prism's
+ * `.token.keyword`, highlight.js's `.hljs-keyword`) are mapped at zero
+ * specificity inside .bw-code, so their output takes this theme with no
+ * extra stylesheet. Comments are italic as well as muted, a second cue. */
+.bw-code {
+  --bw-code-syntax-keyword: var(--bw-color-danger-fg);
+  --bw-code-syntax-string: var(--bw-color-info-fg);
+  --bw-code-syntax-comment: var(--bw-color-fg-muted);
+  --bw-code-syntax-number: var(--bw-color-warning-fg);
+  --bw-code-syntax-function: var(--bw-color-chart-7);
+  --bw-code-syntax-punctuation: var(--bw-color-fg-muted);
+  --bw-code-syntax-type: var(--bw-color-success-fg);
+  --bw-code-syntax-property: var(--bw-color-info-fg);
+  --bw-code-syntax-tag: var(--bw-color-success-fg);
+  --bw-code-syntax-inserted: var(--bw-color-success-subtle);
+  --bw-code-syntax-deleted: var(--bw-color-danger-subtle);
+}
+.bw-code__token--keyword,
+.bw-code :where(.token.keyword, .token.atrule, .token.important, .hljs-keyword, .hljs-built_in, .hljs-literal) {
+  color: var(--bw-code-syntax-keyword);
+}
+.bw-code__token--string,
+.bw-code :where(.token.string, .token.char, .token.regex, .token.url, .hljs-string, .hljs-regexp) {
+  color: var(--bw-code-syntax-string);
+}
+.bw-code__token--comment,
+.bw-code :where(.token.comment, .token.prolog, .token.doctype, .hljs-comment, .hljs-quote) {
+  color: var(--bw-code-syntax-comment);
+  font-style: italic;
+}
+.bw-code__token--number,
+.bw-code :where(.token.number, .token.boolean, .token.constant, .hljs-number) {
+  color: var(--bw-code-syntax-number);
+}
+.bw-code__token--function,
+.bw-code :where(.token.function, .token.class-name, .hljs-title, .hljs-title.function_) {
+  color: var(--bw-code-syntax-function);
+}
+.bw-code__token--punctuation,
+.bw-code :where(.token.punctuation, .token.operator, .hljs-punctuation, .hljs-operator) {
+  color: var(--bw-code-syntax-punctuation);
+}
+.bw-code__token--type,
+.bw-code :where(.token.builtin, .token.namespace, .hljs-type) {
+  color: var(--bw-code-syntax-type);
+}
+.bw-code__token--property,
+.bw-code :where(.token.property, .token.attr-name, .token.selector, .hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable) {
+  color: var(--bw-code-syntax-property);
+}
+.bw-code__token--tag,
+.bw-code :where(.token.tag, .hljs-tag, .hljs-name, .hljs-selector-tag) {
+  color: var(--bw-code-syntax-tag);
+}
+/* Diff lines: a wash behind the whole line plus the +/- glyph in the text, so
+ * an added or removed line never relies on the tint alone. */
+.bw-code__line {
+  display: inline-block;
+  min-inline-size: 100%;
+}
+.bw-code__line--inserted,
+.bw-code :where(.token.inserted, .hljs-addition) {
+  background: var(--bw-code-syntax-inserted);
+}
+.bw-code__line--deleted,
+.bw-code :where(.token.deleted, .hljs-deletion) {
+  background: var(--bw-code-syntax-deleted);
+}
+.bw-code__line--highlight {
+  background: var(--bw-color-accent-wash);
+  /* Physical on purpose: .bw-code__pre is always left to right, so the
+   * marker stays on the code's start edge in an RTL page too. */
+  box-shadow: inset var(--bw-size-border-thick) 0 0 var(--bw-color-accent);
+}
+
 /* --- Number stepper (docs/components/number-stepper.md, R50 / C19) ----------- */
 
 /* .bw-number-stepper is the quantity adjuster: a flex row of a decrement
@@ -10849,6 +13743,29 @@ a.bw-cart-summary__name:hover {
   }
 }
 
+/* --- Responsive grid (0.6.0) --- */
+
+/* docs/components/layout.md, responsive columns. One column below md, N
+ * equal columns from md: the card band, stat row and feature grid idiom
+ * without a page media query. bw-grid--cols-N stays N columns at every
+ * width; these are the responsive spelling. Main + aside is the dashboard
+ * split (2/3 + 1/3, or 1/3 + 2/3 with the aside first), one column below
+ * md in source order. */
+.bw-grid--md-cols-2,
+.bw-grid--md-cols-3,
+.bw-grid--md-cols-4,
+.bw-grid--main-aside,
+.bw-grid--aside-main {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (width >= --theme(--breakpoint-md)) {
+  .bw-grid--md-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bw-grid--md-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bw-grid--md-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bw-grid--main-aside { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .bw-grid--aside-main { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+
 /* --- Compare (docs/components/compare.md) ---------------------------------- */
 
 /* Before and after: two images stacked in one frame, the after image clipped
@@ -11006,4 +13923,13 @@ a.bw-cart-summary__name:hover {
 }
 .bw-theme-region--raised {
   background-color: var(--bw-color-surface-raised);
+}
+/* Radius (0.6.0): a region painted as a panel or card had square corners
+ * beside the kit's rounded containers. It takes the container radius
+ * (radius-xl, the card's corner). A band does not: a section, a hero (its
+ * own corner rules apply) and the document root stay square, and
+ * --flush squares any other full-width region. :where() keeps the guard at
+ * class weight, so a component's own radius still wins. */
+.bw-theme-region:where(:not(.bw-section, .bw-hero, .bw-theme-region--flush, html, body)) {
+  border-radius: var(--bw-radius-xl);
 }

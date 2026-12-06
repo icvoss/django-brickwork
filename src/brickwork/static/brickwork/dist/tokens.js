@@ -33,6 +33,8 @@ export const tokens = Object.freeze({
   "color_danger_border": "var(--bw-color-danger-border)",
   "color_danger_fg": "var(--bw-color-danger-fg)",
   "color_danger_on_fg": "var(--bw-color-danger-on-fg)",
+  "color_danger_solid": "var(--bw-color-danger-solid)",
+  "color_danger_solid_fg": "var(--bw-color-danger-solid-fg)",
   "color_danger_strong": "var(--bw-color-danger-strong)",
   "color_danger_subtle": "var(--bw-color-danger-subtle)",
   "color_edge_shade": "var(--bw-color-edge-shade)",

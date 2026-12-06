@@ -644,3 +644,54 @@ def test_the_card_renders_no_fallback_markup_when_no_data_table_is_passed() -> N
     assert "bw-chart-data-table" not in out
     # Presence half: the card really rendered.
     assert _find_by_attr(root, "data-bw-chart-mount")
+
+
+# --- the scroll region's name: the one attribute-position value (0.6.0) ----
+
+
+def _region(out: str) -> dict[str, object]:
+    regions = _find_by_attr(_parse(out), "role", "region")
+    assert len(regions) == 1, "the table wrapper must be the one named scroll region"
+    return regions[0]
+
+
+@pytest.mark.parametrize("mode", ["visible", "toggle"])
+def test_the_scroll_region_is_named_by_the_caption_and_keyboard_focusable(mode: str) -> None:
+    out = bw_chart_data_table(caption="Revenue by month", columns=COLUMNS, rows=ROWS, data_table_mode=mode)
+    region = _region(out)
+    assert region["attrs"]["aria-label"] == "Revenue by month"
+    assert region["attrs"]["tabindex"] == "0"
+
+
+def test_hidden_mode_keeps_the_region_out_of_the_tab_order() -> None:
+    out = bw_chart_data_table(caption="Revenue by month", columns=COLUMNS, rows=ROWS, data_table_mode="hidden")
+    region = _region(out)
+    assert region["attrs"]["aria-label"] == "Revenue by month"
+    assert "tabindex" not in region["attrs"]
+
+
+@pytest.mark.parametrize("payload", [_SCRIPT_PAYLOAD, _BREAKOUT_PAYLOAD])
+def test_a_hostile_caption_is_escaped_once_in_the_region_label(payload: str) -> None:
+    out = bw_chart_data_table(caption=payload, columns=COLUMNS, rows=ROWS, data_table_mode="visible")
+    assert "&quot;" in out or "&lt;" in out, "the payload must reach the render in escaped form"
+    assert not _find_by_attr(_parse(out), "onmouseover"), "the payload must never become a real attribute"
+    assert _region(out)["attrs"]["aria-label"] == payload
+
+
+def test_a_safe_caption_with_a_quote_cannot_break_out_of_the_region_label() -> None:
+    """A SafeString printed raw in an attribute is the hole this guards: the
+    caption is markup in text position, so the label must be derived as
+    plain text and escaped in attribute position."""
+    caption = mark_safe('Sales <b>"Q1"</b> onmouseover=alert(1)')  # noqa: S308
+    out = bw_chart_data_table(caption=caption, columns=COLUMNS, rows=ROWS, data_table_mode="visible")
+    assert "&quot;Q1&quot;" in out, "the quote must reach the label in escaped form"
+    assert not _find_by_attr(_parse(out), "onmouseover")
+    assert _region(out)["attrs"]["aria-label"] == 'Sales "Q1" onmouseover=alert(1)'
+
+
+def test_a_safe_caption_entity_is_decoded_once_in_the_region_label() -> None:
+    out = bw_chart_data_table(
+        caption=format_html("Tom {} more", "&"), columns=COLUMNS, rows=ROWS, data_table_mode="visible"
+    )
+    assert 'aria-label="Tom &amp; more"' in out
+    assert "&amp;amp;" not in out
