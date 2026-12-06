@@ -372,19 +372,27 @@
   position: absolute;
   inset-block-start: calc(100% + var(--bw-space-1));
   inset-inline-end: 0;
-  inline-size: 16rem;
+  /* 16rem fitted the empty line only: a real feed row (avatar, sentence,
+   * timestamp) wrapped to four lines. 20rem matches the reference kits'
+   * notification popovers and still clamps inside a 320px viewport. */
+  inline-size: min(20rem, calc(100vw - 2 * var(--bw-space-4)));
   padding: var(--bw-space-3);
-  border-radius: var(--bw-radius-md);
-  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
-  background: var(--bw-color-surface);
+  border-radius: var(--bw-radius-lg);
+  border: var(--bw-size-border-hairline) solid
+    color-mix(in oklab, var(--bw-color-fg) 12%, var(--bw-color-surface-raised));
+  background: var(--bw-color-surface-raised);
   color: var(--bw-color-fg);
-  box-shadow: var(--bw-elevation-2);
+  box-shadow: var(--bw-elevation-3);
   z-index: var(--bw-z-dropdown);
 }
 
 .bw-notifications__empty {
   margin: 0;
-  font-size: var(--bw-font-size-xs);
+  /* body-sm, not xs: the default empty line is the whole panel's message. */
+  padding-block: var(--bw-space-4);
+  text-align: center;
+  font-size: var(--bw-text-body-sm-size);
+  line-height: var(--bw-text-body-sm-line-height);
   color: var(--bw-color-fg-muted);
 }
 

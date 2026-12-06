@@ -56,6 +56,14 @@ _PER_INSTANCE_VAR_HOOKS = frozenset(
         # deliberately not declared by default, the rule falls back to
         # --bw-color-surface-sunken.
         "--bw-component-table-stripe-bg",
+        # @bwui 0.5.0 local hooks, each read with a fallback: the data-table
+        # max block size override (not declared by default), the sparkline
+        # trend ink, the gauge label size per size modifier, and the chart
+        # legend swatch colour.
+        "--bw-component-table-max-block-size",
+        "--bw-sparkline-ink",
+        "--bw-gauge-label-size",
+        "--bw-chart-swatch",
         # Local track widths for [data-layout="regions"] empty-suppression
         # (brickwork#700 / #703); set on .bw-app, not emitted as design tokens.
         "--bw-shell-rail-track",

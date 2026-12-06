@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-02T18:26:13.725Z",
+  "synced_at": "2026-12-06T16:12:10.843Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -22,10 +22,10 @@
       "typography.tokens.json": "5062c99f6847f51ccfd2909d57e67b1e9ce4820b39c266e536dc560a283dd35c"
     },
     "css": {
-      "shell.css": "316958b6146533b1bdccf7397b793b64b932dbac68b1b017778ad107de444300",
+      "shell.css": "66dc78d6c83e5c0d4c62a7a789b1eaa5784c181617403de7a2fc9714dae24200",
       "nav.css": "bdb191542a9509e87f107512517e855d400b0a145810284581db882bd9e452b4",
-      "components.css": "c3f23db5b2dcc8178ed494b4153b3ad0caf0c545dc5c4e15b9879f5bfe1bd597",
-      "marketing.css": "718b9e7620439ae983b499a448a7d64b2a1acb44f9cf71789634f10402c1bfd3"
+      "components.css": "a817275ed34753d3690a89ac10554703902861557371b878cc75725460dc6ec0",
+      "marketing.css": "cf5fe91d0d0a6592ca81d7577b00bf4850c35d2306f3463f442341a9ad722fba"
     },
     "templates": {
       "brickwork/components/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -85,7 +85,7 @@
       "brickwork/components/_site_header.html": "c343d660f91ca569fb6fe06eb5fdf18a9e8e0dfdefa7f095b2b336cc37c962dc",
       "brickwork/components/_skeleton.html": "49eaf0a39f5735942423751610a5bd64ce48fe0f6dad8aa3875e124edd3fcb53",
       "brickwork/components/_slide_over.html": "9111f8881048adefd1a2236aadfa25fb989ab64e81a6a56e171704becd418a35",
-      "brickwork/components/_sparkline.html": "c663fc2ee8e36caca4454e01b13b050170c2bb6f41ba7fbdc04133f3665d14b4",
+      "brickwork/components/_sparkline.html": "62ceeec65e2f0cc4e6288af0446c31bc1d144ffb5bf1e116a7ce43f0be58e953",
       "brickwork/components/_spinner.html": "6f0f1703e93bbc84c28c9dd0495f2ab6e2e8ccbff6d4288ab545b476eb45117a",
       "brickwork/components/_stat.html": "1e429bc42e67a95c27d9fe6110cadffee61e3a49984ae59919b60d28212e317a",
       "brickwork/components/_stat_comparison.html": "2da4f3228cec3ce4b649d53033303b985eab393e865cbf0a20b5cc69e9f6b02c",
