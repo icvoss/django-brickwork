@@ -214,7 +214,7 @@
   --bw-text-heading-2xl-line-height: var(--bw-font-line-height-tight);
   --bw-text-heading-2xl-weight: var(--bw-font-weight-bold);
   --bw-text-heading-2xl-tracking: var(--bw-font-tracking-tight);
-  --bw-text-heading-xl-family: var(--bw-font-family-display);
+  --bw-text-heading-xl-family: var(--bw-font-family-sans);
   --bw-text-heading-xl-size: var(--bw-font-size-3xl);
   --bw-text-heading-xl-line-height: var(--bw-font-line-height-tight);
   --bw-text-heading-xl-weight: var(--bw-font-weight-semibold);
