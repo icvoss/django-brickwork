@@ -8,6 +8,33 @@ versioning contract).
 
 ## Unreleased
 
+## [4.11.0] - 2026-12-06
+
+Lockstep with `@bwui` 0.7.0 (through 0.6.0). This is a minor release: it adds the ADR-130 site-chrome parent and its two layouts, two system checks and the CSS for twenty-six new components. No class, token, template, block or tag argument is renamed or removed.
+
+### Visible on upgrade from 4.10.0
+
+- **Page titles use the sans family.** `--bw-text-heading-xl-family` now resolves to `--bw-font-family-sans`. A brand that wants its display face on page H1s sets `--bw-text-heading-xl-family: var(--bw-font-family-display)`.
+- **Three closed options now raise instead of falling back.** `_feature_grid.html` `columns` outside 2, 3 and 4, `_filter_bar.html` `submit_variant` outside primary, secondary, ghost and danger, and `_token_specimen.html` `heading_level` outside sm, md and lg raise `TemplateSyntaxError` on an include. A template that passed an unlisted value used to render the default silently.
+- **The notification count is recoloured** to the solid danger pair, and dark danger buttons, disabled controls and the switch off-state change colour (0.6.0 fixes).
+- **A project with its own `templates/brickwork/shell/site.html`** is now checked: `brickwork.E002` if it defines `shell` or `bw_js_registration_check`, `brickwork.W002` if the loaders find the package copy first.
+
+### Added
+
+- **One site chrome for every public page (ADR-130).** New `brickwork/shell/site.html` is a chrome parent carrying the shared site header and footer, and two layouts extend it: `brickwork/layout/docs.html` (the docs page kind, article before rail) and `brickwork_marketing/layout/marketing.html` (the marketing page kind, with the overlay opt-in). A project adds one file, its own `templates/brickwork/shell/site.html` that extends the package file of the same name and fills the brand, nav, actions and footer blocks once; its public pages extend a layout. New semver-public block names: `layout`, `site_header_modifiers`, `site_header_attrs` and `site_footer_region`. The existing shells are unchanged. See INTEGRATION.md section 14.
+- **System checks `brickwork.E002` and `brickwork.W002`.** E002 (an Error) reports a project `site.html` override that defines the reserved `shell` or `bw_js_registration_check` block. W002 (a Warning) reports a project override that the template loaders find after the package's own copy, so the project's chrome is silently ignored.
+
+### Changed
+
+- **`_feature_grid.html` `columns` now raises on a value outside 2, 3 and 4** (icvoss/brickwork#344), like every other documented closed option. It used to render three columns for any other value. An int or a digit string is accepted. Likewise `_filter_bar.html` `submit_variant` (one of primary, secondary, ghost, danger) and `_token_specimen.html` `heading_level` (sm, md, lg) now raise on an include as well as through their tags (icvoss/brickwork#296).
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.6.0** (icvoss/brickwork tag v0.6.0, icvoss/brickwork#369). It adds CSS for twenty-six new components and patterns: a split row and responsive grids, a settings row, a fieldset, input extras, an inline calendar and range, a notification item, toast and dialog description slots, progress tones, delta badges, an announcement pill, a split button, a toolbar, a chart tooltip, bar and area charts, a meter, social proof, a stretched-link card, a device frame, a tree view, a syntax highlight theme, a rating, a variant picker, a cart line, an order summary and a listing toolbar. It also fixes dark danger buttons (new `--bw-color-danger-solid` and `--bw-color-danger-solid-fg` tokens), dark disabled controls, the dark switch off-state, the photo-behind hero in dark, inline SVG icon sizing, the neutral badge on sunken surfaces and theme-region radius. Sparkline direction is now neutral, and `--good` and `--bad` add judgement colour. No template tag gains an argument in this release.
+- **`{% bw_chart_data_table %}`'s scroll region is keyboard scrollable and named.** In visible and toggle mode the wrapper is `role="region"` with `tabindex="0"`, named by the caption as plain text (icvoss/brickwork#370). A safe-marked caption is stripped of tags and decoded first, so it can neither break out of the attribute nor be escaped twice. Hidden mode adds no tab stop.
+
+- **Vendored `@bwui/tokens` and `@bwui/css` lockstep to 0.7.0** (icvoss/brickwork tag v0.7.0). It adds the `.bw-site` column and re-keys the overlay header clearance to `:is(.bw-site, .bw-marketing)` for the ADR-130 layouts. Page titles (`--bw-text-heading-xl-family`) now use the sans family, so a product that sets only `--bw-font-family-sans` gets its own face on page H1s; the docs table-of-contents title, rail summary and phone jump link read the label role instead of the display face (icvoss/brickwork#310). A brand that set a display face for page titles sets `--bw-text-heading-xl-family` to `var(--bw-font-family-display)` to keep it. The notification count uses the solid danger pair, so its ink is contrast-paired with its fill (icvoss/brickwork#291).
+- **The nav flyout no longer swallows Tab pressed in the same tick as Enter** (icvoss/brickwork#304). When the panel is not displayed yet, focus moves to its first link once it renders, or on to the next tabbable element.
+- **Template headers no longer tell a pip install to register option vocabularies** (icvoss/brickwork#343): the package registers them for every template it ships.
+
 ## [4.10.0] - 2026-12-06
 
 Lockstep with `@bwui` 0.5.0 (through 0.1.19, 0.2.1, 0.2.2, 0.3.0 and 0.4.0). This is a minor release: it adds the commerce tags, the media picker and three new component templates, and it changes how every screen looks. No class, token, template, block or tag argument is renamed or removed, but read the upgrade list before bumping, because the default density is smaller.
