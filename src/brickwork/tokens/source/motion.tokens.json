@@ -1,6 +1,6 @@
 {
   "duration": {
-    "$description": "Motion durations (DESIGN.md section 8.1). instant is 1ms, not 0, so transitionend still fires; shimmer and spin formalise the two hardcoded loop timings; the toast-* rungs are the CBH-009 auto-dismiss ladder, read by bwToast via getComputedStyle, never a transition timing.",
+    "$description": "Motion durations (DESIGN.md section 8.1). instant is 1ms, not 0, so transitionend still fires; shimmer and spin formalise the two hardcoded loop timings; the toast-* rungs are the CBH-009 auto-dismiss ladder, read by bwToast via getComputedStyle, never a transition timing. The motion-layer rungs (docs/components/motion.md): exit is the overlay close, shorter than any entrance; reveal is a time-based entrance (split-text words); page is a page or theme view transition; marquee is one full loop of a bw-marquee track.",
     "$type": "duration",
     "instant": { "$value": "1ms" },
     "fast": { "$value": "120ms" },
@@ -11,7 +11,11 @@
     "spin": { "$value": "700ms" },
     "toast-short": { "$value": "4000ms" },
     "toast-normal": { "$value": "6000ms" },
-    "toast-long": { "$value": "10000ms" }
+    "toast-long": { "$value": "10000ms" },
+    "exit": { "$value": "150ms" },
+    "reveal": { "$value": "600ms" },
+    "page": { "$value": "300ms" },
+    "marquee": { "$value": "40s" }
   },
   "debounce": {
     "$description": "Interaction debounce windows (04-interfaces section 4b). JS-consumed via getComputedStyle so a consumer retunes timing in the token layer without touching templates; search is the combobox server-filter window.",
@@ -26,7 +30,18 @@
     "in": { "$value": "cubic-bezier(0.4, 0, 1, 1)" },
     "out": { "$value": "cubic-bezier(0, 0, 0.2, 1)" },
     "in-out": { "$value": "cubic-bezier(0.4, 0, 0.2, 1)" },
-    "emphasised": { "$value": "cubic-bezier(0.2, 0, 0, 1)" }
+    "emphasised": { "$value": "cubic-bezier(0.2, 0, 0, 1)" },
+    "spring": {
+      "$type": "other",
+      "$description": "A settling spring with one overshoot, as a linear() curve (motion layer). For entrances and the magnetic return; never for exits.",
+      "$value": "linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1)"
+    },
+    "bounce": {
+      "$type": "other",
+      "$description": "A landing with three diminishing bounces, as a linear() curve (motion layer). For playful entrances only: badges, counters, a dropped item.",
+      "$value": "linear(0, 0.004, 0.016, 0.035, 0.063, 0.098, 0.141 13.6%, 0.25, 0.391, 0.563, 0.765, 1, 0.891 40.9%, 0.848, 0.813, 0.785, 0.766, 0.754, 0.75, 0.754, 0.766, 0.785, 0.813, 0.848, 0.891 68.2%, 1 72.7%, 0.973, 0.953, 0.941, 0.938, 0.941, 0.953, 0.973, 1, 0.988, 0.984, 0.988, 1)"
+    },
+    "snappy": { "$value": "cubic-bezier(0.2, 0.9, 0.1, 1)" }
   },
   "transition": {
     "$description": "Composite transition shorthands (DESIGN.md section 8.3), each a var() reference bundle so duration/ease overrides cascade. Usage: transition: var(--bw-transition-colors); never transition: all.",
@@ -35,5 +50,11 @@
     "opacity": { "$value": "opacity var(--bw-duration-fast) var(--bw-ease-standard)" },
     "transform": { "$value": "transform var(--bw-duration-normal) var(--bw-ease-in-out)" },
     "shadow": { "$value": "box-shadow var(--bw-duration-fast) var(--bw-ease-standard)" }
+  },
+  "motion": {
+    "$description": "Motion-layer dials (docs/components/motion.md). scale multiplies every motion-layer duration and travel: a brand sets 0.75 for a quieter site, 1.25 for a livelier one, or 0 to stop it. It never touches component transitions. distance is the default reveal travel; stagger is the step between staggered items on load.",
+    "scale": { "$type": "number", "$value": 1 },
+    "distance": { "$type": "other", "$value": "var(--bw-space-12)" },
+    "stagger": { "$type": "duration", "$value": "60ms" }
   }
 }

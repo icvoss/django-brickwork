@@ -50,6 +50,8 @@
 // [data-bw-active] on tabs) and never sequences animation or reads timing
 // (BR-BW-TOK-009 lives entirely in the component CSS).
 
+import { initSlidingTabs } from "./motion.js";
+
 function dispatch(el, name, detail) {
   el.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
 }
@@ -105,6 +107,9 @@ export default function tabs(config = {}) {
       });
 
       this._apply(this.active); // initial state: no bw:tabs:change emitted
+      // Sliding indicator (motion-plus.md part 2): the class comes from the
+      // tag's sliding argument; the indicator follows data-bw-active.
+      if (root.classList.contains("bw-tabs--sliding")) initSlidingTabs(root);
     },
 
     select(key) {

@@ -110,6 +110,13 @@ def test_variant_variants() -> None:
     assert "bw-tabs--pill" in _render("{% bw_tabs tabs=tabs active=active id='demo' variant='pill' %}")
 
 
+def test_sliding_adds_the_indicator_modifier_only_when_true() -> None:
+    assert "bw-tabs--sliding" not in _render()
+    assert "bw-tabs--sliding" not in _render("{% bw_tabs tabs=tabs active=active id='demo' sliding=False %}")
+    html = _render("{% bw_tabs tabs=tabs active=active id='demo' variant='pill' sliding=True %}")
+    assert "bw-tabs--pill bw-tabs--sliding" in html
+
+
 def test_alpine_component_and_behaviour_args_are_wired() -> None:
     html = _render()
     assert 'x-data="bwTabs(' in html

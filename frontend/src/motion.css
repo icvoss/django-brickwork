@@ -1,0 +1,1259 @@
+/* ==========================================================================
+ * Motion layer (docs/components/motion.md, docs/components/scroll-sections.md,
+ * docs/components/carousel.md, docs/components/marquee.md).
+ *
+ * Native CSS motion: scroll-driven animations, scroll-snap and view
+ * transitions. Three rules hold for every block below.
+ *
+ *   MOT-L1  The static page is the floor. Outside the two gates below every
+ *           primitive is visible, still and complete: no opacity 0 at rest,
+ *           no content parked off-screen.
+ *   MOT-L2  Reduced motion is gated explicitly. The reset caps animation
+ *           durations, but a scroll-driven animation ignores its duration and
+ *           would still play across the scroll, so every animation here sits
+ *           inside @media (prefers-reduced-motion: no-preference), and every
+ *           scroll-driven one also inside @supports (animation-timeline: view()).
+ *   MOT-L3  Timing, easing and travel read tokens, multiplied by
+ *           --bw-motion-scale so a brand can quieten or stop the whole layer.
+ *
+ * Scripted parts (carousel buttons, marquee clone, split text, pointer
+ * effects, theme flip, overlay exits) live in @bwui/js behaviours.js.
+ * ========================================================================== */
+
+/* --- Reveal and stagger ---------------------------------------------------- */
+
+/* .bw-reveal eases an element in as it enters the viewport, on the element's
+ * own view() timeline: from its first pixel entering until one
+ * --bw-reveal-step (a length of scroll, so a short card does not snap in)
+ * past fully in view. Variants swap the starting pose. A .bw-stagger parent
+ * starts and ends each child's range one more step of scroll later by
+ * --bw-index (set below for the first twelve children, or inline), so a row
+ * of cards arrives one after another even though they enter together. */
+.bw-reveal {
+  --bw-reveal-distance: calc(var(--bw-motion-distance) * var(--bw-motion-scale));
+  --bw-reveal-step: var(--bw-space-16);
+  --bw-reveal-from-transform: translateY(var(--bw-reveal-distance));
+  --bw-reveal-from-opacity: 0;
+  --bw-reveal-from-filter: none;
+}
+.bw-reveal--fade {
+  --bw-reveal-from-transform: none;
+}
+.bw-reveal--scale {
+  --bw-reveal-from-transform: scale(calc(1 - 0.08 * var(--bw-motion-scale)));
+}
+.bw-reveal--blur {
+  --bw-reveal-from-filter: blur(calc(var(--bw-space-2) * var(--bw-motion-scale)));
+}
+.bw-reveal--from-start {
+  --bw-reveal-from-transform: translateX(calc(-1 * var(--bw-reveal-distance)));
+}
+.bw-reveal--from-end {
+  --bw-reveal-from-transform: translateX(var(--bw-reveal-distance));
+}
+:where([dir="rtl"]) .bw-reveal--from-start {
+  --bw-reveal-from-transform: translateX(var(--bw-reveal-distance));
+}
+:where([dir="rtl"]) .bw-reveal--from-end {
+  --bw-reveal-from-transform: translateX(calc(-1 * var(--bw-reveal-distance)));
+}
+
+.bw-stagger > :nth-child(1) { --bw-index: 0; }
+.bw-stagger > :nth-child(2) { --bw-index: 1; }
+.bw-stagger > :nth-child(3) { --bw-index: 2; }
+.bw-stagger > :nth-child(4) { --bw-index: 3; }
+.bw-stagger > :nth-child(5) { --bw-index: 4; }
+.bw-stagger > :nth-child(6) { --bw-index: 5; }
+.bw-stagger > :nth-child(7) { --bw-index: 6; }
+.bw-stagger > :nth-child(8) { --bw-index: 7; }
+.bw-stagger > :nth-child(9) { --bw-index: 8; }
+.bw-stagger > :nth-child(10) { --bw-index: 9; }
+.bw-stagger > :nth-child(11) { --bw-index: 10; }
+.bw-stagger > :nth-child(12) { --bw-index: 11; }
+
+@keyframes bw-reveal-in {
+  from {
+    opacity: var(--bw-reveal-from-opacity);
+    transform: var(--bw-reveal-from-transform);
+    filter: var(--bw-reveal-from-filter);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-reveal,
+    .bw-stagger--all > * {
+      animation: bw-reveal-in linear both;
+      animation-timeline: view();
+      animation-range:
+        entry calc(var(--bw-index, 0) * var(--bw-reveal-step))
+        entry calc(100% + (var(--bw-index, 0) + 1) * var(--bw-reveal-step));
+    }
+    .bw-stagger--all > * {
+      --bw-reveal-step: var(--bw-space-16);
+      --bw-reveal-from-transform: translateY(calc(var(--bw-motion-distance) * var(--bw-motion-scale)));
+      --bw-reveal-from-opacity: 0;
+      --bw-reveal-from-filter: none;
+    }
+  }
+}
+
+/* --- Scroll progress ------------------------------------------------------- */
+
+/* A decorative bar that fills with the page's scroll (fixed to the top) or,
+ * with --inline, with its nearest scroll container. It is aria-hidden in the
+ * markup; with no scroll-timeline support it is not shown at all. */
+.bw-scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .bw-scroll-progress {
+    display: block;
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--bw-z-sticky);
+    block-size: var(--bw-size-border-thick);
+    background: var(--bw-color-accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+    animation: bw-scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  :where([dir="rtl"]) .bw-scroll-progress {
+    transform-origin: 100% 50%;
+  }
+  .bw-scroll-progress--inline {
+    position: sticky;
+    animation-timeline: scroll(nearest block);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* A progress indicator is information, not decoration-in-motion: it
+     * stays, but follows the scroll with no easing of its own. */
+    .bw-scroll-progress {
+      transition: none;
+    }
+  }
+}
+@keyframes bw-scroll-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* --- Split text ------------------------------------------------------------ */
+
+/* behaviours.js splits .bw-split-text into aria-hidden __word spans, each with
+ * --bw-index, and keeps one readable copy (.bw-visually-hidden) for assistive
+ * tech. Words rise in on load, one stagger step apart. With no script the
+ * text is plain. */
+.bw-split-text__word {
+  display: inline-block;
+  white-space: pre;
+}
+@keyframes bw-split-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(0.6em * var(--bw-motion-scale)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-split-text__word {
+    animation: bw-split-word-in calc(var(--bw-duration-reveal) * var(--bw-motion-scale))
+      var(--bw-ease-emphasised) both;
+    animation-delay: calc(var(--bw-index, 0) * var(--bw-motion-stagger) * var(--bw-motion-scale));
+  }
+}
+
+/* --- Pointer effects -------------------------------------------------------- */
+
+/* Spotlight: a soft accent glow under the pointer. behaviours.js writes
+ * --bw-pointer-x and --bw-pointer-y (lengths from the element's top-left) and
+ * sets data-bw-pointer while the pointer is over it. */
+.bw-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.bw-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--bw-spotlight-size, calc(var(--bw-space-16) * 5)) circle at var(--bw-pointer-x, 50%) var(--bw-pointer-y, 50%),
+    color-mix(in oklab, var(--bw-color-accent) 18%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bw-spotlight::before {
+    transition: opacity var(--bw-duration-normal) var(--bw-ease-standard);
+  }
+  .bw-spotlight[data-bw-pointer]::before {
+    opacity: 1;
+  }
+}
+
+/* Magnetic: behaviours.js writes --bw-magnetic-x/y toward the pointer, capped
+ * by --bw-magnetic-strength (a fraction of the element's own size). */
+.bw-magnetic {
+  --bw-magnetic-strength: 0.25;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bw-magnetic {
+    transform: translate(var(--bw-magnetic-x, 0), var(--bw-magnetic-y, 0));
+    transition: transform calc(var(--bw-duration-slow) * var(--bw-motion-scale)) var(--bw-ease-spring);
+  }
+  .bw-magnetic[data-bw-pointer] {
+    transition-duration: calc(var(--bw-duration-fast) * var(--bw-motion-scale));
+    transition-timing-function: var(--bw-ease-out);
+  }
+}
+
+/* Tilt: behaviours.js writes --bw-tilt-x/y in the range -1..1; the rotation
+ * is capped by --bw-tilt-max. */
+.bw-tilt {
+  --bw-tilt-max: 6deg;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bw-tilt {
+    transform: perspective(60em)
+      rotateX(calc(var(--bw-tilt-y, 0) * -1 * var(--bw-tilt-max) * var(--bw-motion-scale)))
+      rotateY(calc(var(--bw-tilt-x, 0) * var(--bw-tilt-max) * var(--bw-motion-scale)));
+    transition: transform calc(var(--bw-duration-slow) * var(--bw-motion-scale)) var(--bw-ease-out);
+  }
+  .bw-tilt[data-bw-pointer] {
+    transition-duration: calc(var(--bw-duration-fast) * var(--bw-motion-scale));
+  }
+}
+
+/* --- Sticky stack ----------------------------------------------------------- */
+
+/* docs/components/scroll-sections.md. Cards pin one under the other as the
+ * page scrolls, each a step lower so the edges of the earlier cards stay in
+ * view. --bw-sticky-stack-gap is the scroll each card takes to slide up over
+ * the last (a share of the viewport, so the stacking is something you watch,
+ * not a blink), and a tail of the same length holds the finished stack before
+ * it scrolls away. Pure sticky: no script. Where scroll timelines exist, each
+ * card eases back and dims as the next one slides over it, on the list's own
+ * view timeline; set --bw-sticky-stack-count to the number of cards. */
+.bw-sticky-stack {
+  --bw-sticky-stack-top: var(--bw-space-16);
+  --bw-sticky-stack-step: var(--bw-space-4);
+  --bw-sticky-stack-gap: 30svh;
+  --bw-sticky-stack-count: 4;
+  display: grid;
+  gap: var(--bw-sticky-stack-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-sticky-stack::after {
+  content: "";
+  block-size: var(--bw-sticky-stack-gap);
+}
+.bw-sticky-stack__item {
+  position: sticky;
+  inset-block-start: calc(var(--bw-sticky-stack-top) + var(--bw-index, 0) * var(--bw-sticky-stack-step));
+  transform-origin: 50% 0;
+}
+.bw-sticky-stack > :nth-child(1) { --bw-index: 0; }
+.bw-sticky-stack > :nth-child(2) { --bw-index: 1; }
+.bw-sticky-stack > :nth-child(3) { --bw-index: 2; }
+.bw-sticky-stack > :nth-child(4) { --bw-index: 3; }
+.bw-sticky-stack > :nth-child(5) { --bw-index: 4; }
+.bw-sticky-stack > :nth-child(6) { --bw-index: 5; }
+.bw-sticky-stack > :nth-child(7) { --bw-index: 6; }
+.bw-sticky-stack > :nth-child(8) { --bw-index: 7; }
+@keyframes bw-sticky-stack-recede {
+  to {
+    transform: scale(calc(1 - 0.06 * var(--bw-motion-scale)));
+    filter: brightness(0.9);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-sticky-stack {
+      view-timeline: --bw-sticky-stack block;
+    }
+    .bw-sticky-stack__item:not(:last-child) {
+      animation: bw-sticky-stack-recede linear both;
+      animation-timeline: --bw-sticky-stack;
+      animation-range:
+        contain calc(var(--bw-index, 0) / var(--bw-sticky-stack-count) * 100%)
+        contain calc((var(--bw-index, 0) + 1) / var(--bw-sticky-stack-count) * 100%);
+    }
+  }
+}
+
+/* --- Pinned horizontal section ---------------------------------------------- */
+
+/* docs/components/scroll-sections.md. The section is as tall as its panels
+ * are many; its viewport pins while the track slides sideways on the
+ * section's named view timeline. Floor (no support, reduced motion): the
+ * track is an ordinary horizontal scroll-snap strip. */
+.bw-pin-horizontal {
+  --bw-pin-panels: 3;
+  position: relative;
+}
+.bw-pin-horizontal__viewport {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+}
+.bw-pin-horizontal__track {
+  display: flex;
+  gap: var(--bw-space-6);
+  inline-size: max-content;
+  padding-inline: var(--bw-space-6);
+}
+.bw-pin-horizontal__panel {
+  flex: none;
+  inline-size: min(80vw, var(--bw-size-max-width-modal-lg));
+  scroll-snap-align: center;
+}
+@keyframes bw-pin-horizontal-slide {
+  to {
+    transform: translateX(calc(-100% + 100vw));
+  }
+}
+@keyframes bw-pin-horizontal-slide-rtl {
+  to {
+    transform: translateX(calc(100% - 100vw));
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-pin-horizontal {
+      block-size: calc(var(--bw-pin-panels) * 100svh);
+      view-timeline-name: --bw-pin-horizontal;
+    }
+    .bw-pin-horizontal__viewport {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100svh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .bw-pin-horizontal__track {
+      animation: bw-pin-horizontal-slide linear both;
+      animation-timeline: --bw-pin-horizontal;
+      animation-range: contain 0% contain 100%;
+    }
+    :where([dir="rtl"]) .bw-pin-horizontal__track {
+      animation-name: bw-pin-horizontal-slide-rtl;
+    }
+  }
+}
+
+/* --- Footer reveal ---------------------------------------------------------- */
+
+/* docs/components/scroll-sections.md. The footer sits under the page and is
+ * uncovered as the last section scrolls away. Sticky, not fixed, so the
+ * footer stays in flow and the page height is honest. Works best with a
+ * footer shorter than the viewport; a taller one simply scrolls. */
+.bw-footer-reveal {
+  isolation: isolate;
+}
+.bw-footer-reveal__content {
+  position: relative;
+  z-index: 1;
+  background: var(--bw-color-surface);
+}
+.bw-footer-reveal__footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 0;
+}
+
+/* --- Carousel --------------------------------------------------------------- */
+
+/* docs/components/carousel.md. A scroll-snap track. The track is focusable,
+ * so arrow keys scroll it natively; behaviours.js unhides the prev and next
+ * buttons, disables them at the ends and writes the polite status. With no
+ * script it is a swipeable, keyboard-scrollable strip. */
+.bw-carousel {
+  --bw-carousel-per-view: 1;
+  --bw-carousel-gap: var(--bw-space-4);
+  display: grid;
+  gap: var(--bw-space-3);
+  min-inline-size: 0;
+}
+.bw-carousel__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(
+    (100% - (var(--bw-carousel-per-view) - 1) * var(--bw-carousel-gap)) / var(--bw-carousel-per-view)
+  );
+  gap: var(--bw-carousel-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scrollbar-width: none;
+  border-radius: var(--bw-radius-lg);
+}
+.bw-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+.bw-carousel--peek .bw-carousel__track {
+  grid-auto-columns: calc(
+    (90% - (var(--bw-carousel-per-view) - 1) * var(--bw-carousel-gap)) / var(--bw-carousel-per-view)
+  );
+  scroll-padding-inline: 5%;
+  padding-inline: 5%;
+}
+.bw-carousel__slide {
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+.bw-carousel--peek .bw-carousel__slide {
+  scroll-snap-align: center;
+}
+.bw-carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bw-space-2);
+}
+.bw-carousel__prev,
+.bw-carousel__next {
+  flex: none;
+}
+.bw-carousel__status {
+  margin-inline-end: auto;
+  color: var(--bw-color-fg-muted);
+  font-size: var(--bw-font-size-sm);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-carousel__track {
+    scroll-behavior: smooth;
+  }
+}
+
+/* --- Marquee ---------------------------------------------------------------- */
+
+/* docs/components/marquee.md. An endless row of logos or quotes. The track
+ * holds the group twice (behaviours.js clones the second, aria-hidden and
+ * inert) and slides by one group per loop. It pauses on hover, on focus
+ * inside it and from the __toggle button (WCAG 2.2.2). Floor and reduced
+ * motion: one static, wrapped row. */
+.bw-marquee {
+  --bw-marquee-gap: var(--bw-space-12);
+  --bw-marquee-duration: var(--bw-duration-marquee);
+  display: grid;
+  gap: var(--bw-space-3);
+  min-inline-size: 0;
+}
+.bw-marquee__viewport {
+  overflow: hidden;
+}
+.bw-marquee--fade .bw-marquee__viewport {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--bw-space-16),
+    black calc(100% - var(--bw-space-16)),
+    transparent
+  );
+}
+.bw-marquee__track {
+  display: flex;
+  gap: var(--bw-marquee-gap);
+}
+.bw-marquee__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bw-marquee-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-marquee__group[aria-hidden="true"] {
+  display: none;
+}
+.bw-marquee__toggle {
+  justify-self: end;
+}
+@keyframes bw-marquee-slide {
+  to {
+    transform: translateX(calc(-50% - var(--bw-marquee-gap) / 2));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-marquee[data-bw-marquee-ready] .bw-marquee__track {
+    inline-size: max-content;
+    animation: bw-marquee-slide calc(var(--bw-marquee-duration) / max(var(--bw-motion-scale), 0.01))
+      linear infinite;
+  }
+  .bw-marquee[data-bw-marquee-ready] .bw-marquee__group {
+    flex-wrap: nowrap;
+  }
+  .bw-marquee[data-bw-marquee-ready] .bw-marquee__group[aria-hidden="true"] {
+    display: flex;
+  }
+  .bw-marquee--reverse .bw-marquee__track {
+    animation-direction: reverse;
+  }
+  :where([dir="rtl"]) .bw-marquee .bw-marquee__track {
+    animation-direction: reverse;
+  }
+  :where([dir="rtl"]) .bw-marquee--reverse .bw-marquee__track {
+    animation-direction: normal;
+  }
+  .bw-marquee:is(:hover, :focus-within, [data-bw-paused]) .bw-marquee__track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bw-marquee__toggle {
+    display: none;
+  }
+}
+
+/* --- Overlay exits ---------------------------------------------------------- */
+
+/* The modal and slide-over enter with their own keyframes (components layer).
+ * On close behaviours.js sets data-bw-closing, waits for the exit animation
+ * below to end, then removes the open state. With reduced motion the script
+ * skips the closing state and closes at once. */
+@keyframes bw-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bw-modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--bw-space-1))) scale(0.96);
+  }
+}
+@keyframes bw-slide-over-out-end {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes bw-slide-over-out-start {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-modal[data-bw-closing] .bw-modal__scrim,
+  .bw-slide-over[data-bw-closing] .bw-slide-over__scrim {
+    animation: bw-fade-out var(--bw-duration-exit) var(--bw-ease-in) both;
+  }
+  .bw-modal[data-bw-closing] .bw-modal__panel {
+    animation: bw-modal-out var(--bw-duration-exit) var(--bw-ease-in) both;
+  }
+  .bw-slide-over--end[data-bw-closing] .bw-slide-over__panel {
+    animation: bw-slide-over-out-end var(--bw-duration-exit) var(--bw-ease-in) both;
+  }
+  .bw-slide-over--start[data-bw-closing] .bw-slide-over__panel {
+    animation: bw-slide-over-out-start var(--bw-duration-exit) var(--bw-ease-in) both;
+  }
+  :where([dir="rtl"]) .bw-slide-over--end[data-bw-closing] .bw-slide-over__panel {
+    animation-name: bw-slide-over-out-start;
+  }
+  :where([dir="rtl"]) .bw-slide-over--start[data-bw-closing] .bw-slide-over__panel {
+    animation-name: bw-slide-over-out-end;
+  }
+}
+
+/* --- Native overlay motion -------------------------------------------------- */
+
+/* Entrance and exit for the native overlays (components layer, "Native
+ * overlays"): the modal <dialog> and its ::backdrop, dropdown and tooltip
+ * popovers, and toasts. No script sequences any of it. @starting-style gives
+ * the first frame of the entrance, and transition-behavior: allow-discrete
+ * on display and overlay keeps a closing element in the top layer until its
+ * exit has played. Times are scaled by --bw-motion-scale, so a brand or a
+ * data-bw-motion setting can quieten or stop them. A browser without
+ * @starting-style or allow-discrete opens and closes them at once. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.bw-modal,
+  dialog.bw-modal::backdrop,
+  .bw-dropdown__panel[popover],
+  .bw-tooltip__bubble[popover] {
+    transition-property: opacity, translate, scale, overlay, display;
+    transition-duration: calc(var(--bw-duration-exit) * var(--bw-motion-scale));
+    transition-timing-function: var(--bw-ease-in);
+    transition-behavior: allow-discrete;
+  }
+
+  /* Modal: rise and grow from 96% on the spring curve; the backdrop fades. */
+  dialog.bw-modal {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 calc(-1 * var(--bw-space-1) * var(--bw-motion-scale));
+  }
+  dialog.bw-modal[open] {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition-duration: calc(var(--bw-duration-normal) * var(--bw-motion-scale));
+    transition-timing-function: var(--bw-ease-out), var(--bw-ease-spring), var(--bw-ease-spring), linear, linear;
+  }
+  @starting-style {
+    dialog.bw-modal[open] {
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 calc(-1 * var(--bw-space-1) * var(--bw-motion-scale));
+    }
+  }
+  dialog.bw-modal::backdrop {
+    opacity: 0;
+  }
+  dialog.bw-modal[open]::backdrop {
+    opacity: 1;
+    transition-duration: calc(var(--bw-duration-normal) * var(--bw-motion-scale));
+    transition-timing-function: var(--bw-ease-out);
+  }
+  @starting-style {
+    dialog.bw-modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Dropdown: the fade-in-up rise of the details panel. */
+  .bw-dropdown__panel[popover] {
+    opacity: 0;
+    translate: 0 calc(var(--bw-space-1) * var(--bw-motion-scale));
+  }
+  .bw-dropdown__panel[popover]:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: calc(var(--bw-duration-normal) * var(--bw-motion-scale));
+    transition-timing-function: var(--bw-ease-out);
+  }
+  @starting-style {
+    .bw-dropdown__panel[popover]:popover-open {
+      opacity: 0;
+      translate: 0 calc(var(--bw-space-1) * var(--bw-motion-scale));
+    }
+  }
+
+  /* Tooltip: a quick fade and a small grow, no travel. */
+  .bw-tooltip__bubble[popover] {
+    opacity: 0;
+    scale: 0.96;
+  }
+  .bw-tooltip__bubble[popover]:popover-open {
+    opacity: 1;
+    scale: 1;
+    transition-duration: calc(var(--bw-duration-fast) * var(--bw-motion-scale));
+    transition-timing-function: var(--bw-ease-out);
+  }
+  @starting-style {
+    .bw-tooltip__bubble[popover]:popover-open {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  /* Toast: bwToast stamps data-bw-visible as it inserts the toast, and this
+   * first frame replaces the two animation frames it used to wait. The exit
+   * is the existing transition on .bw-toast. */
+  @starting-style {
+    .bw-toast[data-bw-visible] {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--bw-space-2)));
+    }
+    :is(.bw-toast-region--bottom-end, .bw-toast-region--bottom-start) .bw-toast[data-bw-visible] {
+      transform: translateY(var(--bw-space-2));
+    }
+  }
+}
+
+/* --- View transitions ------------------------------------------------------- */
+
+/* .bw-vt names an element for a view transition through --bw-vt-name, so a
+ * template can give a card and its detail page the same name and the browser
+ * morphs one into the other. Cross-document transitions are opt-in through
+ * @bwui/css/src/view-transitions.css, because @view-transition applies to the
+ * whole site. Same-document transitions (bwViewTransition, the theme flip)
+ * need nothing more than this block. */
+.bw-vt {
+  view-transition-name: var(--bw-vt-name, none);
+}
+::view-transition-group(*) {
+  animation-duration: calc(var(--bw-duration-page) * var(--bw-motion-scale));
+  animation-timing-function: var(--bw-ease-emphasised);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Theme flip: behaviours.js sets data-bw-flipping on <html> and
+ * --bw-flip-x/y to the toggle's centre, then swaps the theme inside a view
+ * transition. The new theme grows out of the toggle as a circle. */
+@keyframes bw-theme-flip {
+  from {
+    clip-path: circle(0 at var(--bw-flip-x, 50%) var(--bw-flip-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--bw-flip-x, 50%) var(--bw-flip-y, 0));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-bw-flipping]::view-transition-old(root) {
+    animation: none;
+  }
+  :root[data-bw-flipping]::view-transition-new(root) {
+    animation: bw-theme-flip calc(var(--bw-duration-page) * 2 * var(--bw-motion-scale))
+      var(--bw-ease-in-out);
+  }
+}
+
+/* ==========================================================================
+ * Phase 1.5 (docs/components/motion-plus.md): product UI, storytelling and
+ * delight. Same rules as above: MOT-L1 floor, MOT-L2 gates, MOT-L3 tokens.
+ * ========================================================================== */
+
+/* --- Expand: native height animation for any <details> ---------------------- */
+
+/* details.bw-expand opens and closes with its height animated both ways,
+ * CSS only, through ::details-content and interpolate-size. Browsers without
+ * them open and close instantly. .bw-disclosure keeps its own grid-track
+ * expand; this is for plain details (FAQ rows, "show more", filters). */
+.bw-expand {
+  interpolate-size: allow-keywords;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-expand::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    opacity: 0;
+    transition:
+      block-size calc(var(--bw-duration-moderate) * var(--bw-motion-scale)) var(--bw-ease-in-out),
+      opacity calc(var(--bw-duration-moderate) * var(--bw-motion-scale)) var(--bw-ease-in-out),
+      content-visibility calc(var(--bw-duration-moderate) * var(--bw-motion-scale)) allow-discrete;
+  }
+  .bw-expand[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* --- Reorder: items glide to their new places ------------------------------ */
+
+/* .bw-reorder on a list: window.bwReorder(list, update) runs a DOM change
+ * (sort, filter, add, remove) inside a view transition, and every child
+ * glides from its old box to its new one. Children are named by
+ * match-element where the browser has it, otherwise the script names them. */
+.bw-reorder > * {
+  view-transition-class: bw-reorder-item;
+}
+::view-transition-group(*.bw-reorder-item) {
+  animation-duration: calc(var(--bw-duration-slow) * var(--bw-motion-scale));
+  animation-timing-function: var(--bw-ease-emphasised);
+}
+
+/* --- Reveal: wipe and iris poses ------------------------------------------- */
+
+/* Clip-path poses for .bw-reveal: the element is uncovered from the bottom
+ * up (--wipe-up), from the inline start (--wipe-start), or from its centre
+ * outwards (--iris). Best on images and colour blocks. */
+.bw-reveal--wipe-up,
+.bw-reveal--wipe-start,
+.bw-reveal--iris {
+  --bw-reveal-from-transform: none;
+  --bw-reveal-from-opacity: 1;
+}
+.bw-reveal--wipe-up {
+  --bw-reveal-from-clip: inset(100% 0 0 0);
+}
+.bw-reveal--wipe-start {
+  --bw-reveal-from-clip: inset(0 100% 0 0);
+}
+:where([dir="rtl"]) .bw-reveal--wipe-start {
+  --bw-reveal-from-clip: inset(0 0 0 100%);
+}
+.bw-reveal--iris {
+  --bw-reveal-from-clip: circle(0% at 50% 50%);
+}
+@keyframes bw-reveal-clip {
+  from {
+    clip-path: var(--bw-reveal-from-clip);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes bw-reveal-iris {
+  from {
+    clip-path: var(--bw-reveal-from-clip);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-reveal--wipe-up,
+    .bw-reveal--wipe-start {
+      animation-name: bw-reveal-clip;
+    }
+    .bw-reveal--iris {
+      animation-name: bw-reveal-iris;
+    }
+  }
+}
+
+/* --- Line drawing ---------------------------------------------------------- */
+
+/* .bw-draw on an <svg>: its stroked shapes draw themselves as the drawing
+ * scrolls into view. Give each shape pathLength="1" (behaviours.js adds it
+ * where missing). Floor: the finished drawing. */
+@keyframes bw-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-draw :is(path, line, polyline, polygon, circle, ellipse, rect) {
+      stroke-dasharray: 1;
+      animation: bw-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 55%;
+    }
+  }
+}
+
+/* --- Parallax --------------------------------------------------------------- */
+
+/* .bw-parallax moves an element against the scroll while it crosses the
+ * viewport. --bw-parallax-speed sets how far: 0.2 drifts gently, negative
+ * values move the other way. The travel is a share of the layer's own height
+ * (0.2 moves it 10% either side), so it stays inside a frame the layer fills.
+ * Layer several inside a .bw-parallax-frame for
+ * depth. The frame clips with overflow: clip, never overflow: hidden: hidden
+ * makes the frame a scroll container, so view() would follow the frame (which
+ * never scrolls) instead of the page and the layers would sit still.
+ * Floor: still. */
+.bw-parallax {
+  --bw-parallax-speed: 0.2;
+}
+.bw-parallax-frame {
+  position: relative;
+  overflow: clip;
+}
+@keyframes bw-parallax {
+  from {
+    transform: translateY(calc(var(--bw-parallax-speed) * 50% * var(--bw-motion-scale)));
+  }
+  to {
+    transform: translateY(calc(var(--bw-parallax-speed) * -50% * var(--bw-motion-scale)));
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-parallax {
+      animation: bw-parallax linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* --- Scroll zoom ------------------------------------------------------------ */
+
+/* .bw-scroll-zoom on a frame: its image or video eases from a close crop to
+ * the full picture as the frame crosses the viewport. The frame clips with
+ * overflow: clip (not hidden, which would make it the view() scroller). */
+.bw-scroll-zoom {
+  overflow: clip;
+}
+.bw-scroll-zoom > :where(img, video, picture, svg) {
+  display: block;
+  inline-size: 100%;
+}
+@keyframes bw-scroll-zoom {
+  from {
+    transform: scale(calc(1 + 0.4 * var(--bw-motion-scale)));
+  }
+  to {
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-scroll-zoom > :where(img, video, picture, svg) {
+      animation: bw-scroll-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+  }
+}
+
+/* --- Highlight sweep -------------------------------------------------------- */
+
+/* .bw-highlight on an inline run of text: a marker stroke sweeps behind it
+ * as it scrolls into view. Floor: the text is highlighted already. */
+.bw-highlight {
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--bw-color-accent) 28%, transparent),
+    color-mix(in oklab, var(--bw-color-accent) 28%, transparent)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 85%;
+  background-size: 100% 40%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@keyframes bw-highlight {
+  from {
+    background-size: 0% 40%;
+  }
+  to {
+    background-size: 100% 40%;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-highlight {
+      animation: bw-highlight linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 50%;
+    }
+  }
+}
+
+/* --- Count-up, scramble and typewriter -------------------------------------- */
+
+/* Text effects driven by behaviours.js when the element scrolls into view.
+ * Each keeps the final text in a .bw-visually-hidden copy and animates an
+ * aria-hidden twin, so assistive tech reads the real value once. Floor: the
+ * final text. Tabular figures stop a counting number from jittering. */
+.bw-count-up,
+.bw-scramble {
+  font-variant-numeric: tabular-nums;
+}
+.bw-typewriter [data-bw-typed]::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.08em;
+  block-size: 1em;
+  margin-inline-start: 0.06em;
+  vertical-align: -0.1em;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-typewriter [data-bw-typed]::after {
+    animation: bw-caret 1s steps(1) infinite;
+  }
+}
+@keyframes bw-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* --- Gradient shift --------------------------------------------------------- */
+
+/* .bw-gradient-shift: a slow, drifting blend of the accent and chart colours
+ * behind a hero or CTA band. Text on it needs its own contrast check; it is
+ * meant for large display type or a scrim. Floor: the still gradient. */
+@property --bw-gradient-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 135deg;
+}
+.bw-gradient-shift {
+  background: linear-gradient(
+    var(--bw-gradient-angle),
+    var(--bw-color-accent),
+    var(--bw-color-chart-3),
+    var(--bw-color-chart-5),
+    var(--bw-color-accent)
+  );
+  background-size: 300% 300%;
+}
+@keyframes bw-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+    --bw-gradient-angle: 135deg;
+  }
+  50% {
+    background-position: 100% 50%;
+    --bw-gradient-angle: 225deg;
+  }
+  100% {
+    background-position: 0% 50%;
+    --bw-gradient-angle: 135deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-gradient-shift {
+    animation: bw-gradient-shift calc(var(--bw-duration-marquee) / 2 / max(var(--bw-motion-scale), 0.01))
+      var(--bw-ease-in-out) infinite;
+  }
+}
+
+/* --- Cursor follower -------------------------------------------------------- */
+
+/* Opt-in with data-bw-cursor on <body>: behaviours.js adds one aria-hidden
+ * .bw-cursor ring that trails the pointer and grows over links and buttons.
+ * The system cursor stays: this is decoration, never a replacement. Fine
+ * pointers with motion allowed only. */
+.bw-cursor {
+  /* Viewport coordinates from the pointer, so the anchor is the physical
+   * top-left under every writing direction. */
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--bw-z-tooltip);
+  inline-size: var(--bw-space-8);
+  block-size: var(--bw-space-8);
+  border: var(--bw-size-border-thick) solid var(--bw-color-accent);
+  border-radius: var(--bw-radius-full);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(calc(var(--bw-cursor-x, -100vw) - 50%), calc(var(--bw-cursor-y, -100vh) - 50%))
+    scale(var(--bw-cursor-scale, 1));
+  transition:
+    opacity var(--bw-duration-normal) var(--bw-ease-standard),
+    background-color var(--bw-duration-normal) var(--bw-ease-standard);
+}
+.bw-cursor[data-bw-active] {
+  opacity: 1;
+}
+.bw-cursor[data-bw-hover] {
+  --bw-cursor-scale: 1.8;
+  background: color-mix(in oklab, var(--bw-color-accent) 15%, transparent);
+}
+
+/* --- Unlimited stagger ------------------------------------------------------ */
+
+/* Where sibling-index() exists, it replaces the nth-child ladders above, so
+ * a stagger or sticky stack of any length counts itself. An inline
+ * --bw-index still wins. */
+@supports (z-index: sibling-index()) {
+  .bw-stagger > *,
+  .bw-sticky-stack > * {
+    --bw-index: calc(sibling-index() - 1);
+  }
+}
+
+/* --- Scroll shadows --------------------------------------------------------- */
+
+/* .bw-scroll-shadow on any overflow container (a table wrapper, a side panel,
+ * a code block): a soft shadow shows at an edge only while there is more to
+ * scroll that way. Pure backgrounds (local and scroll attachment), so it
+ * works in every browser with no animation. --inline for sideways scrollers.
+ * The container's own background is --bw-scroll-shadow-bg (default surface). */
+.bw-scroll-shadow {
+  --bw-scroll-shadow-bg: var(--bw-color-surface);
+  --bw-scroll-shadow-ink: color-mix(in oklab, var(--bw-color-fg) 18%, transparent);
+  overflow: auto;
+  background:
+    linear-gradient(var(--bw-scroll-shadow-bg) 30%, transparent) top / 100% var(--bw-space-10) no-repeat local,
+    linear-gradient(transparent, var(--bw-scroll-shadow-bg) 70%) bottom / 100% var(--bw-space-10) no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--bw-scroll-shadow-ink), transparent) top / 100% var(--bw-space-3) no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, var(--bw-scroll-shadow-ink), transparent) bottom / 100% var(--bw-space-3) no-repeat scroll,
+    var(--bw-scroll-shadow-bg);
+}
+.bw-scroll-shadow--inline {
+  background:
+    linear-gradient(to right, var(--bw-scroll-shadow-bg) 30%, transparent) left / var(--bw-space-10) 100% no-repeat local,
+    linear-gradient(to left, var(--bw-scroll-shadow-bg) 30%, transparent) right / var(--bw-space-10) 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--bw-scroll-shadow-ink), transparent) left / var(--bw-space-3) 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--bw-scroll-shadow-ink), transparent) right / var(--bw-space-3) 100% no-repeat scroll,
+    var(--bw-scroll-shadow-bg);
+}
+
+/* --- Shrinking header ------------------------------------------------------- */
+
+/* .bw-shrink-header on a sticky header: over the first stretch of page
+ * scroll it tightens its block padding and gains a shadow, on the page's
+ * scroll timeline. No script, no scroll listener. Floor: a still header. */
+@keyframes bw-shrink-header {
+  to {
+    padding-block: var(--bw-space-2);
+    box-shadow: var(--bw-elevation-2);
+  }
+}
+.bw-shrink-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--bw-z-sticky);
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bw-shrink-header {
+      animation: bw-shrink-header linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 calc(var(--bw-space-16) * 2);
+    }
+  }
+}
+
+/* --- Motion preference switch ---------------------------------------------- */
+
+/* A site can offer its own motion setting on top of the OS one:
+ * data-bw-motion="calm" on <html> halves every motion-layer duration and
+ * travel; "none" stops all animation and transition on the page, and the
+ * behaviours treat it like the OS reduced-motion setting. */
+[data-bw-motion="calm"] {
+  --bw-motion-scale: 0.5;
+}
+[data-bw-motion="none"] {
+  --bw-motion-scale: 0;
+}
+[data-bw-motion="none"] *,
+[data-bw-motion="none"] *::before,
+[data-bw-motion="none"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+ * Polish and gaps (docs/components/motion-plus.md, part 2).
+ * ========================================================================== */
+
+/* --- Sliding tab indicator -------------------------------------------------- */
+
+/* .bw-tabs--sliding: behaviours.js adds one .bw-tabs__indicator to the list
+ * and moves it to the selected tab (--bw-tab-x, --bw-tab-w), so selection
+ * glides instead of jumping. Underline tabs slide the accent marker; pill
+ * tabs slide the raised chip. Until the script runs, and with reduced
+ * motion, the tabs' own markers show as before. */
+.bw-tabs__indicator {
+  display: none;
+}
+.bw-tabs--sliding[data-bw-sliding-ready] .bw-tabs__list {
+  position: relative;
+}
+.bw-tabs--sliding[data-bw-sliding-ready] .bw-tabs__indicator {
+  display: block;
+  position: absolute;
+  inset-block-end: calc(-1 * var(--bw-size-border-hairline));
+  inset-inline-start: 0;
+  inline-size: var(--bw-tab-w, 0);
+  block-size: var(--bw-size-border-thick);
+  background: var(--bw-component-nav-item-active-border);
+  transform: translateX(var(--bw-tab-x, 0));
+  pointer-events: none;
+}
+.bw-tabs--sliding[data-bw-sliding-ready] .bw-tabs__tab:is(.bw-tabs__tab--active, [data-bw-active], [aria-selected="true"]) {
+  border-block-end-color: transparent;
+}
+.bw-tabs--sliding.bw-tabs--pill[data-bw-sliding-ready] .bw-tabs__indicator {
+  inset-block: var(--bw-space-0-5);
+  block-size: auto;
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-color-surface-raised);
+  box-shadow: var(--bw-elevation-1);
+}
+.bw-tabs--sliding.bw-tabs--pill[data-bw-sliding-ready] .bw-tabs__tab {
+  position: relative;
+  z-index: 1;
+}
+.bw-tabs--sliding.bw-tabs--pill[data-bw-sliding-ready] .bw-tabs__tab:is(.bw-tabs__tab--active, [data-bw-active], [aria-selected="true"]) {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-tabs--sliding[data-bw-sliding-ready] .bw-tabs__indicator {
+    transition:
+      transform calc(var(--bw-duration-slow) * var(--bw-motion-scale)) var(--bw-ease-spring),
+      inline-size calc(var(--bw-duration-slow) * var(--bw-motion-scale)) var(--bw-ease-spring);
+  }
+}
+
+/* --- Rolling digits (odometer) ---------------------------------------------- */
+
+/* .bw-odometer: a live number whose digits roll to their new values, like a
+ * mechanical counter. Set data-bw-value (or call window.bwOdometer(el, n));
+ * behaviours.js builds one 0-9 column per digit and moves each by
+ * --bw-digit. A visually hidden copy carries the value for assistive tech.
+ * Floor: the number as text. */
+.bw-odometer {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  /* Keep spaces between reels ("11 min"): flex drops whitespace-only items. */
+  white-space: pre;
+}
+.bw-odometer__digit {
+  display: inline-block;
+  block-size: 1em;
+  overflow: hidden;
+}
+.bw-odometer__reel {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--bw-digit, 0) * -1em));
+}
+.bw-odometer__reel > span {
+  block-size: 1em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-odometer__reel {
+    transition: transform calc(var(--bw-duration-slow) * 1.5 * var(--bw-motion-scale)) var(--bw-ease-spring);
+    transition-delay: calc(var(--bw-index, 0) * var(--bw-motion-stagger) * var(--bw-motion-scale));
+  }
+}
+
+/* --- Scroll-scrubbed video -------------------------------------------------- */
+
+/* .bw-scrub-video on a frame around a muted <video>: behaviours.js ties the
+ * video's playhead to how far the frame has crossed the viewport, so
+ * scrolling plays it forwards and backwards. Encode with a keyframe on every
+ * frame for smooth seeking. Floor (no script, reduced motion): the video
+ * with its own controls and poster. */
+.bw-scrub-video {
+  overflow: hidden;
+}
+.bw-scrub-video > video {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* --- Swipe to dismiss ------------------------------------------------------- */
+
+/* .bw-swipe-dismiss: drag the element sideways (finger, pen or mouse) past
+ * a third of its width to dismiss it; let go sooner and it springs back.
+ * behaviours.js writes --bw-swipe-x while dragging, sets data-bw-dismissed
+ * as it leaves, then hides it and dispatches bw:dismiss. Every swipeable
+ * element must also carry a visible dismiss button: swiping is a shortcut,
+ * never the only way. */
+.bw-swipe-dismiss {
+  touch-action: pan-y;
+  transform: translateX(var(--bw-swipe-x, 0));
+  opacity: calc(1 - min(abs(var(--bw-swipe-progress, 0)), 1) * 0.6);
+}
+.bw-swipe-dismiss[data-bw-swiping] {
+  user-select: none;
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-swipe-dismiss:not([data-bw-swiping]) {
+    transition:
+      transform calc(var(--bw-duration-slow) * var(--bw-motion-scale)) var(--bw-ease-spring),
+      opacity calc(var(--bw-duration-slow) * var(--bw-motion-scale)) var(--bw-ease-standard);
+  }
+}

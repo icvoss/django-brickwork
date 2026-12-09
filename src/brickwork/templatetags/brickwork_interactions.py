@@ -329,6 +329,7 @@ def bw_tabs(
     variant: str = "underline",
     url_sync: bool = True,
     lazy_load: bool = False,
+    sliding: bool = False,
 ) -> dict:
     """A tablist (04-interfaces 4b). Renders the TABLIST ONLY: panels are
     consumer markup wrapped in _tabs.html's tab_panel partial, following the
@@ -369,6 +370,9 @@ def bw_tabs(
         "variant": variant,
         "url_sync": bool(url_sync),
         "lazy_load": bool(lazy_load),
+        # Motion (brickwork motion-plus.md part 2): bw-tabs--sliding, one
+        # indicator that glides to the selected tab once bwTabs runs.
+        "sliding": bool(sliding),
     }
 
 

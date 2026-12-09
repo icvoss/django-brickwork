@@ -8,6 +8,30 @@ versioning contract).
 
 ## Unreleased
 
+## [4.12.0] - 2026-12-09
+
+Lockstep with `@bwui` 0.8.1. A minor release that adds the motion and visual layers and the `sliding` argument on `{% bw_tabs %}`. No class, token, template, block or tag argument is renamed or removed.
+
+### Visible on upgrade from 4.11.0
+
+- **Modals, dropdowns and toasts animate when the reader allows motion.** Entrance and exit motion now sit behind `prefers-reduced-motion: no-preference` and scale by `--bw-motion-scale`. A reader who asks for reduced motion sees no change.
+- **`brickwork.css` grows** by the motion and visual layers. A page that uses none of their classes renders the same.
+
+### Added
+
+- `{% bw_tabs %}` takes `sliding` (bool, default `False`). It adds
+  `bw-tabs--sliding`, so one indicator glides to the selected tab once
+  `bwTabs` runs; the no-JS floor and reduced motion keep the tabs' own
+  markers (icvoss/django-brickwork#841).
+- The motion and visual layers from `@bwui` 0.8.0 and 0.8.1 (parallax and scroll
+  zoom follow the page scroll; layer parallax inside the new `.bw-parallax-frame`): the wheel's
+  `brickwork.css` now carries `motion.css` and `visual.css`, and
+  `brickwork.js` registers the Alpine motion components (`bwCarousel`,
+  `bwMarquee`, `bwSplitText`, `bwPointer`, `bwCountUp`, `bwScramble`,
+  `bwTypewriter`, `bwDraw`, `bwSlidingTabs`, `bwOdometer`, `bwScrubVideo`,
+  `bwSwipeDismiss`, `bwCursor`). The opt-in `view-transitions.css` is
+  mirrored into the frontend source.
+
 ## [4.11.0] - 2026-12-06
 
 Lockstep with `@bwui` 0.7.0 (through 0.6.0). This is a minor release: it adds the ADR-130 site-chrome parent and its two layouts, two system checks and the CSS for twenty-six new components. No class, token, template, block or tag argument is renamed or removed.

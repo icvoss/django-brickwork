@@ -6434,7 +6434,7 @@ label.bw-dropdown__item:has(> .bw-dropdown__check:focus-visible) {
  * pre-init or post-dismissal chrome and must not render as an in-flow
  * panel at the end of the page. Anywhere else a closed modal IS the
  * floor page's visible panel, so this rule scopes to the root only. */
-#bw-modal-root .bw-modal:not(.bw-modal--open):not([data-bw-open]) {
+#bw-modal-root .bw-modal:not(.bw-modal--open):not([data-bw-open]):not(dialog[open]) {
   display: none;
 }
 /* Floor and overlay roots never force the page wider than the viewport. */
@@ -6486,14 +6486,15 @@ label.bw-dropdown__item:has(> .bw-dropdown__check:focus-visible) {
 /* The open panel rises to the reserved elevation-4 modal row and gains a
  * the elevation-4 shadow only (no ambient layer).
  * Entrance is the fade-in-up rise plus the 96% -> 100% scale at
- * normal/out (MOT-005); the rise distance is the space-1 token, the same
+ * moderate on the spring curve (MOT-005; the motion layer's settle, a
+ * slight overshoot); the rise distance is the space-1 token, the same
  * 4px as bw-fade-in-up. */
 .bw-modal:is(.bw-modal--open, [data-bw-open]) .bw-modal__panel {
   position: relative;
   z-index: var(--bw-z-modal);
   max-block-size: 100%;
   box-shadow: var(--bw-elevation-4);
-  animation: bw-modal-in var(--bw-duration-normal) var(--bw-ease-out);
+  animation: bw-modal-in var(--bw-duration-moderate) var(--bw-ease-spring);
 }
 @keyframes bw-modal-in {
   from {
@@ -6887,6 +6888,19 @@ label.bw-dropdown__item:has(> .bw-dropdown__check:focus-visible) {
   /* Inert chrome: an empty region paints nothing and clicks fall through the
    * column; toasts and the collapse control restore their own hit-testing. */
   pointer-events: none;
+}
+/* bwToast makes the region a manual popover so it sits in the top layer,
+ * above an open modal dialog. :where() keeps this reset at class weight so
+ * the position variants below still place it; it only undoes the UA
+ * popover box (centred, bordered, padded, Canvas fill). */
+.bw-toast-region:where([popover]) {
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
 }
 /* Logical position variants (RTL mirrors for free, CBH-010). afterbegin
  * appends put the newest toast first in the DOM, so the bottom regions
@@ -13932,4 +13946,129 @@ a.bw-cart-line__name:hover {
  * class weight, so a component's own radius still wins. */
 .bw-theme-region:where(:not(.bw-section, .bw-hero, .bw-theme-region--flush, html, body)) {
   border-radius: var(--bw-radius-xl);
+}
+
+/* --- Native overlays (dialog, popover, invoker buttons) ---------------------- */
+
+/* Modal, dropdown and tooltip on the platform's own overlay elements
+ * (docs/components/modal.md, dropdown.md, tooltip.md). The browser owns the
+ * top layer, the backdrop, focus trapping and return, Escape and light
+ * dismiss, so none of this needs script to open or close:
+ *
+ *   <button command="show-modal" commandfor="m">     <dialog class="bw-modal" id="m" closedby="any">
+ *   <button command="toggle-popover" commandfor="d"> <div class="bw-dropdown__panel" id="d" popover>
+ *   <button interestfor="t" aria-describedby="t">    <div class="bw-tooltip__bubble" id="t" popover="hint" role="tooltip">
+ *
+ * The div-and-data-attribute markup above (.bw-modal[data-bw-open],
+ * details.bw-dropdown, .bw-tooltip__bubble[hidden]) keeps working for the
+ * Django, React and Vue deliveries. Entrance and exit motion for these
+ * elements lives in motion.css ("Native overlay motion"). */
+
+/* Modal dialog. The <dialog> element is the centred box; the panel fills it,
+ * and ::backdrop replaces .bw-modal__scrim. A click on the backdrop lands
+ * outside the dialog's box, which is what closedby="any" needs, so the
+ * dialog is sized to the panel rather than to the viewport. */
+dialog.bw-modal {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 2 * var(--bw-space-6)), var(--bw-size-max-width-modal-md));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2 * var(--bw-space-6));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bw-color-fg);
+  overflow: visible;
+}
+dialog.bw-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.bw-modal.bw-modal--sm, dialog.bw-modal.bw-modal--size-sm {
+  inline-size: min(calc(100% - 2 * var(--bw-space-6)), var(--bw-size-max-width-modal-sm));
+}
+dialog.bw-modal.bw-modal--lg, dialog.bw-modal.bw-modal--size-lg {
+  inline-size: min(calc(100% - 2 * var(--bw-space-6)), var(--bw-size-max-width-modal-lg));
+}
+dialog.bw-modal.bw-modal--full, dialog.bw-modal.bw-modal--size-full {
+  inline-size: 100%;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+}
+dialog.bw-modal > .bw-modal__panel {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  max-inline-size: none;
+  box-shadow: var(--bw-elevation-4);
+}
+dialog.bw-modal.bw-modal--full > .bw-modal__panel, dialog.bw-modal.bw-modal--size-full > .bw-modal__panel {
+  flex: 1 1 auto;
+  border-radius: var(--bw-radius-none);
+}
+dialog.bw-modal > .bw-modal__scrim {
+  display: none;
+}
+dialog.bw-modal::backdrop {
+  background: var(--bw-color-surface-overlay);
+}
+/* The page behind a modal dialog does not scroll (the old script set
+ * body overflow by hand). */
+:root:has(dialog.bw-modal:modal) {
+  overflow: hidden;
+}
+
+/* Dropdown panel as a popover. It renders in the top layer, so an overflow
+ * container no longer clips it, and the browser gives it light dismiss,
+ * Escape, aria-expanded on the invoker and focus return. CSS anchor
+ * positioning places it under the trigger and flips it when there is no
+ * room; behaviours.js names the anchor and, where anchor positioning is
+ * missing, places it from the trigger's box instead. */
+.bw-dropdown__panel[popover] {
+  inset: auto;
+  margin: 0;
+  margin-block: var(--bw-space-1);
+  max-block-size: calc(100dvh - var(--bw-space-8));
+  overflow-y: auto;
+  color: var(--bw-color-fg);
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+.bw-dropdown--end > .bw-dropdown__panel[popover],
+.bw-dropdown__panel--end[popover] {
+  inset: auto;
+  position-area: block-end span-inline-start;
+}
+.bw-dropdown:has(> .bw-dropdown__panel:popover-open) .bw-dropdown__caret,
+.bw-dropdown__trigger[aria-expanded="true"] .bw-dropdown__caret {
+  transform: rotate(180deg);
+}
+
+/* Tooltip bubble as a hint popover. popover="hint" does not close an open
+ * menu or popover, and the interestfor button shows it on hover, focus and
+ * long press. Placement reads the same .bw-tooltip--* modifiers as the
+ * absolute bubble; with no modifier it sits above. A browser without
+ * "hint" treats the value as manual and behaviours.js shows and hides it. */
+.bw-tooltip__bubble[popover] {
+  inset: auto;
+  margin: var(--bw-space-1);
+  overflow: visible;
+  inline-size: max-content;
+  transform: none;
+  position-area: block-start;
+  position-try-fallbacks: flip-block;
+}
+.bw-tooltip--bottom .bw-tooltip__bubble[popover],
+.bw-tooltip__bubble--bottom[popover] {
+  position-area: block-end;
+}
+.bw-tooltip--start .bw-tooltip__bubble[popover],
+.bw-tooltip__bubble--start[popover] {
+  position-area: inline-start;
+  position-try-fallbacks: flip-inline;
+}
+.bw-tooltip--end .bw-tooltip__bubble[popover],
+.bw-tooltip__bubble--end[popover] {
+  position-area: inline-end;
+  position-try-fallbacks: flip-inline;
 }

@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-06T20:30:26.219Z",
+  "synced_at": "2026-12-09T14:42:20.899Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -15,7 +15,7 @@
       "density.comfortable.tokens.json": "5895aabd5f9a305d85ea2a55e8807a7cf738cde6075e2fcde14c7401b509797e",
       "density.compact.tokens.json": "0c0ef7031f7d4ebacc2104083a8d38af95b5304993fa619dff74a28f14ce9ce3",
       "density.spacious.tokens.json": "51780edd830b70c1a217ace2060a06870546453807b8a42de9659c71aac714d6",
-      "motion.tokens.json": "d102d91280d7e0e1ed11c096382b3db0e7706183956af68f6bd6c733b6f68650",
+      "motion.tokens.json": "197f6c14baddd23be038f79f5fada84d3e6ff3a844e2363aa8070e794b9c31d0",
       "primitive.tokens.json": "f1fb6b8fc68a15da07a57f6f293d6308cb4a45c2c6ebcaaf9879972263710870",
       "semantic.dark.tokens.json": "af7b3271f5039d558fe109c65ab40a0fba8706fc0b5af79eda0a83c9f67657f5",
       "semantic.light.tokens.json": "411191d249939b402cc5a16488193ee78e5b02cbbe88019266c9ea9203653b09",
@@ -24,8 +24,11 @@
     "css": {
       "shell.css": "9ab2496fea825e091597956d3836c11710155b6463070e6492a4ad3a6f0b54bd",
       "nav.css": "bdb191542a9509e87f107512517e855d400b0a145810284581db882bd9e452b4",
-      "components.css": "f2f51237fdf4c6579e1d08a8949047fe93cbfd692c09d0cb68b847104dbfa4f4",
-      "marketing.css": "999d2f8a9c2a53a26580940c6198de9b8eacdfd7a3b0ee8e9b2718ab32679391"
+      "components.css": "5681924f2e0c5635ed5094840fa94295bc060c1e0b0f236d9900adf9c9a3711e",
+      "marketing.css": "999d2f8a9c2a53a26580940c6198de9b8eacdfd7a3b0ee8e9b2718ab32679391",
+      "visual.css": "f64d2bce6d7ba1437656144ae63c866ab6d579d2589cfe74af6ca12e02b53aa4",
+      "motion.css": "de9b21413ade5e96ab2c7e12d63d60d360399a78e49c6847e526a44b682b8205",
+      "view-transitions.css": "470f9b22b22c25542839a8cffabb061670c11a6e7b52294b8776f9fbf94f0152"
     },
     "templates": {
       "brickwork/components/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -90,7 +93,7 @@
       "brickwork/components/_stat.html": "a9901be3326be484635024731f417f39b140d820c76e9c6452de87e9ddbb54cd",
       "brickwork/components/_stat_comparison.html": "006b677aa679e34b7ebee79fbaecb3f7a45737c2ab8215706a912d3ae9b5b51d",
       "brickwork/components/_stepper.html": "72fa5ec9650f5e5189ac9de4cc8ea15b41155ae7f0d313b4c3bbec738ab7af3a",
-      "brickwork/components/_tabs.html": "90f78311924ad45fb43262f9a7dff8334912c318be715366249fe7d6c42059a0",
+      "brickwork/components/_tabs.html": "0a1121f705d2be580bec05de8242174eb710ca2f8a12792aadda3edc2c7d5137",
       "brickwork/components/_tag_input.html": "67df7df1110fff861939f49214a65be091bd84aeb86db55c81a3f2b497a29b71",
       "brickwork/components/_theme_switch.html": "ed8ffed53e0c85b5d212e9b9b6828ee8ac7b3a163bf22fc31c499eaf595e9b8f",
       "brickwork/components/_toast.html": "0e0d5088ce8f79330d2dde8dc6d7aace12cfe167fe5b402e05063cd17f6dcab3",
@@ -155,9 +158,10 @@
       "js/dismissible.js": "0b773c44c98abb2e4337d11f96a22e1179d1c5778142103bae6685a4486f1ebf",
       "js/dropdown.js": "a9c581c0084b5b020de13ea95c71337c91f4c48dd5aa35ae5890dd201b932550",
       "js/dropzone.js": "94290ef352d098d8bcb3a31665485bab32061050d7edf8eda71b56763f7c7f0f",
-      "js/index.js": "f53e39210f0fd82a72ed0beb7dd03a45b5ea575e1aeb7592c3dfc786a73f2417",
+      "js/index.js": "c7181e4851d7b9f60ee949a22e2c9660c095e65ebeb61ff170943e1c273a88ef",
       "js/marketing_overlay.js": "7132f17ab327575aa5b22f6707ab359b052658555ad10a72de8af06bf8571b0e",
       "js/modal.js": "d8c33ae50579d91da613bb5e49a7ebf30227fc0b76b481979f2a971889a8747c",
+      "js/motion.js": "944d191df0659c6a440b2b368e500395caac7bf586edde9c7aa1a6dd79975a93",
       "js/nav_flyout.js": "10c9caead8acd30cc3863caefe364ea0e1b6c18e8dc45d423ae556c95a7b4a4f",
       "js/overlay_shared.js": "8121b0c4df56be2b49df5bd1ff8f539edfd1483a6830a7c82bb5fb0bee78464f",
       "js/popover.js": "cd7367221c0f53c6c3f661016ef9a3bad9398b1ffcf8e16cc0be819f7bddb719",
@@ -165,13 +169,13 @@
       "js/slide_over.js": "eed2556a49564060ffdd86528b34086335974d5ad8fdef1993497ac49c576f6e",
       "js/sortable.js": "c04835426dfe49601bf90c5080a3e8c711dd2124920e8f04171a1c2b56dff5af",
       "js/table_selection.js": "397e13448b4b0fde02068b28391fdc7ee99169d12dfbf715b12087f4ad7c236b",
-      "js/tabs.js": "cc582dffc98a1c1fa4e4b3e81fde935d5fbf0fc1fe1b2dcad35da9ce1656c80b",
+      "js/tabs.js": "02d2d9dcd6d87659cb8f4e11a3a28e5c96300bdd966d6ecfce1544bb073b80b6",
       "js/tag_input.js": "46383468abfeb7974c1e9f1e14ed3f86de555e41be97628e86523550b458bdb9",
       "js/theme_switch.js": "2e77caaf1d4b6b5d5a364cbd62839beea42c9d4103a3fb3d7eda9ec0eb04605a",
       "js/toast.js": "2dfd6fc69ea65066bfb8f6237143fb211b8e992664146dda7e7ecf46e98d4f6c",
       "js/tooltip.js": "7618c6d106ba14adba4643dacd61d2b6c08dd74f404c402076123cf6b457e0e1",
-      "index.js": "815e68a03c66e21a97037d9d9d5dad2ed2b59e5e7c9e98d2fc871888488d3a9d",
-      "index.css": "b998407bc5baa6256f8388b403961945c91a6d4bb3e543760bf0e450d5943d27"
+      "index.js": "3a6d79dd29e2b1bd50ba7567c70727fedb62d421d6c17f10fe5dba8432f6bd19",
+      "index.css": "661df41cc6951bf7f515572c168bda4fdd3753fa1c75dbb4858c8b222451bc4e"
     }
   }
 }
