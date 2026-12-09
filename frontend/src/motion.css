@@ -846,17 +846,26 @@
 
 /* .bw-parallax moves an element against the scroll while it crosses the
  * viewport. --bw-parallax-speed sets how far: 0.2 drifts gently, negative
- * values move the other way. Layer several inside a clipped frame for depth.
+ * values move the other way. The travel is a share of the layer's own height
+ * (0.2 moves it 10% either side), so it stays inside a frame the layer fills.
+ * Layer several inside a .bw-parallax-frame for
+ * depth. The frame clips with overflow: clip, never overflow: hidden: hidden
+ * makes the frame a scroll container, so view() would follow the frame (which
+ * never scrolls) instead of the page and the layers would sit still.
  * Floor: still. */
 .bw-parallax {
   --bw-parallax-speed: 0.2;
 }
+.bw-parallax-frame {
+  position: relative;
+  overflow: clip;
+}
 @keyframes bw-parallax {
   from {
-    transform: translateY(calc(var(--bw-parallax-speed) * 50svh * var(--bw-motion-scale)));
+    transform: translateY(calc(var(--bw-parallax-speed) * 50% * var(--bw-motion-scale)));
   }
   to {
-    transform: translateY(calc(var(--bw-parallax-speed) * -50svh * var(--bw-motion-scale)));
+    transform: translateY(calc(var(--bw-parallax-speed) * -50% * var(--bw-motion-scale)));
   }
 }
 @supports (animation-timeline: view()) {
@@ -871,9 +880,10 @@
 /* --- Scroll zoom ------------------------------------------------------------ */
 
 /* .bw-scroll-zoom on a frame: its image or video eases from a close crop to
- * the full picture as the frame crosses the viewport. The frame clips. */
+ * the full picture as the frame crosses the viewport. The frame clips with
+ * overflow: clip (not hidden, which would make it the view() scroller). */
 .bw-scroll-zoom {
-  overflow: hidden;
+  overflow: clip;
 }
 .bw-scroll-zoom > :where(img, video, picture, svg) {
   display: block;
@@ -881,7 +891,7 @@
 }
 @keyframes bw-scroll-zoom {
   from {
-    transform: scale(calc(1 + 0.25 * var(--bw-motion-scale)));
+    transform: scale(calc(1 + 0.4 * var(--bw-motion-scale)));
   }
   to {
     transform: none;

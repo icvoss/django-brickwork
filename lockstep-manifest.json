@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-09T12:04:38.601Z",
+  "synced_at": "2026-12-09T14:42:20.899Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -27,7 +27,7 @@
       "components.css": "5681924f2e0c5635ed5094840fa94295bc060c1e0b0f236d9900adf9c9a3711e",
       "marketing.css": "999d2f8a9c2a53a26580940c6198de9b8eacdfd7a3b0ee8e9b2718ab32679391",
       "visual.css": "f64d2bce6d7ba1437656144ae63c866ab6d579d2589cfe74af6ca12e02b53aa4",
-      "motion.css": "1fba0c67e2cff9f2a7bd0875d82fa85251860ac7fd2a8fb89662c578edc810d3",
+      "motion.css": "de9b21413ade5e96ab2c7e12d63d60d360399a78e49c6847e526a44b682b8205",
       "view-transitions.css": "470f9b22b22c25542839a8cffabb061670c11a6e7b52294b8776f9fbf94f0152"
     },
     "templates": {

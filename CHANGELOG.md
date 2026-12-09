@@ -10,7 +10,7 @@ versioning contract).
 
 ## [4.12.0] - 2026-12-09
 
-Lockstep with `@bwui` 0.8.0. A minor release that adds the motion and visual layers and the `sliding` argument on `{% bw_tabs %}`. No class, token, template, block or tag argument is renamed or removed.
+Lockstep with `@bwui` 0.8.1. A minor release that adds the motion and visual layers and the `sliding` argument on `{% bw_tabs %}`. No class, token, template, block or tag argument is renamed or removed.
 
 ### Visible on upgrade from 4.11.0
 
@@ -23,7 +23,8 @@ Lockstep with `@bwui` 0.8.0. A minor release that adds the motion and visual lay
   `bw-tabs--sliding`, so one indicator glides to the selected tab once
   `bwTabs` runs; the no-JS floor and reduced motion keep the tabs' own
   markers (icvoss/django-brickwork#841).
-- The motion and visual layers from `@bwui` 0.8.0: the wheel's
+- The motion and visual layers from `@bwui` 0.8.0 and 0.8.1 (parallax and scroll
+  zoom follow the page scroll; layer parallax inside the new `.bw-parallax-frame`): the wheel's
   `brickwork.css` now carries `motion.css` and `visual.css`, and
   `brickwork.js` registers the Alpine motion components (`bwCarousel`,
   `bwMarquee`, `bwSplitText`, `bwPointer`, `bwCountUp`, `bwScramble`,

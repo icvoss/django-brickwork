@@ -25,8 +25,8 @@
     "sync:monorepo": "node scripts/sync-from-monorepo.mjs"
   },
   "dependencies": {
-    "@bwui/css": "0.8.0",
-    "@bwui/tokens": "0.8.0",
+    "@bwui/css": "0.8.1",
+    "@bwui/tokens": "0.8.1",
     "lightningcss": "1.32.0"
   },
   "devDependencies": {
