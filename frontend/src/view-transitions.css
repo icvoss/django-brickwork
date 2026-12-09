@@ -1,0 +1,30 @@
+/* ==========================================================================
+ * Cross-document view transitions (docs/components/motion.md, page
+ * transitions). OPT-IN: import this file beside brickwork.css. It is not in
+ * the bundle because @view-transition applies to every navigation on the
+ * site, which is the site's decision, not the kit's.
+ *
+ *   <link rel="stylesheet" href="brickwork.css">
+ *   <link rel="stylesheet" href="@bwui/css/src/view-transitions.css">
+ *
+ * Same-origin navigations then cross-fade at the page token, and any element
+ * carrying .bw-vt with the same --bw-vt-name on both pages morphs between
+ * them. Under reduced motion navigations are not animated at all. Browsers
+ * without cross-document view transitions navigate as usual.
+ * ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Keep the site chrome still while the page body changes: the marketing
+ * header and the app sidebar hold their place instead of fading with the
+ * root. */
+.bw-site-header {
+  view-transition-name: bw-site-header;
+}
+.bw-sidebar {
+  view-transition-name: bw-sidebar;
+}

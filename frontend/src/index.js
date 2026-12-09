@@ -22,4 +22,11 @@
 
 import "./index.css";
 
-export { registerBrickworkComponents, assertBrickworkRegistered, default } from "./js/index.js";
+export {
+  registerBrickworkComponents,
+  assertBrickworkRegistered,
+  viewTransition,
+  reorder,
+  odometerSet,
+  default,
+} from "./js/index.js";

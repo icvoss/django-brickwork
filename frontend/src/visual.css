@@ -1,0 +1,99 @@
+/* ==========================================================================
+ * Visual layer (docs/components/visual.md). Surface and colour utilities
+ * that lean on new native CSS: corner-shape, backdrop-filter, contrast-color()
+ * and color-mix(). Each one degrades to a plain, readable surface where the
+ * browser lacks the feature, and colour comes from tokens only.
+ * ========================================================================== */
+
+/* --- Squircle corners ------------------------------------------------------- */
+
+/* .bw-squircle: superellipse corners (the continuous curve of app icons)
+ * where corner-shape exists; a slightly larger ordinary radius elsewhere so
+ * the shape reads the same size. Works on any element with a radius. */
+.bw-squircle {
+  border-radius: var(--bw-squircle-radius, var(--bw-radius-xl));
+}
+@supports (corner-shape: squircle) {
+  .bw-squircle {
+    corner-shape: squircle;
+    border-radius: calc(var(--bw-squircle-radius, var(--bw-radius-xl)) * 1.6);
+  }
+}
+
+/* --- Glass surface ---------------------------------------------------------- */
+
+/* .bw-glass: a translucent, blurred surface for headers, toolbars and cards
+ * over imagery. Without backdrop-filter, or when the reader asks for less
+ * transparency, it is a near-opaque surface. Text on it stays fg-on-surface. */
+.bw-glass {
+  background: color-mix(in oklab, var(--bw-color-surface) 92%, transparent);
+  border: var(--bw-size-border-hairline) solid color-mix(in oklab, var(--bw-color-fg) 12%, transparent);
+  color: var(--bw-color-fg);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .bw-glass {
+    background: color-mix(in oklab, var(--bw-color-surface) 62%, transparent);
+    backdrop-filter: blur(var(--bw-glass-blur, var(--bw-space-4))) saturate(1.4);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bw-glass {
+    background: var(--bw-color-surface);
+    backdrop-filter: none;
+  }
+}
+
+/* --- Grain ------------------------------------------------------------------ */
+
+/* .bw-grain: a fine film-grain texture over a surface, for flat colour
+ * fields and gradients that look too digital. Decorative, ignores the
+ * pointer, and sits above the background but below the content. */
+.bw-grain {
+  position: relative;
+  isolation: isolate;
+}
+.bw-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--bw-grain-strength, 0.12);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* --- Auto-contrast text ----------------------------------------------------- */
+
+/* .bw-auto-contrast: paints --bw-auto-contrast-bg (default the accent) as the
+ * background and lets the browser pick the more readable of black or white
+ * text with contrast-color(). Without it, the accent's own on-accent token. */
+.bw-auto-contrast {
+  background: var(--bw-auto-contrast-bg, var(--bw-color-accent));
+  color: var(--bw-color-fg-on-accent);
+}
+@supports (color: contrast-color(currentColor)) {
+  .bw-auto-contrast {
+    color: contrast-color(var(--bw-auto-contrast-bg, var(--bw-color-accent)));
+  }
+}
+
+/* --- Tints: hover and pressed shades from one colour ------------------------ */
+
+/* .bw-tint: set --bw-tint to one colour token and the element gets its
+ * background, a hover shade and a pressed shade, each mixed toward the ink so
+ * they darken in the light theme and lighten in the dark one. Pair with
+ * .bw-auto-contrast's text logic, or set the text colour yourself. */
+.bw-tint {
+  --bw-tint-hover: color-mix(in oklab, var(--bw-tint, var(--bw-color-accent)), var(--bw-color-fg) 12%);
+  --bw-tint-active: color-mix(in oklab, var(--bw-tint, var(--bw-color-accent)), var(--bw-color-fg) 22%);
+  background-color: var(--bw-tint, var(--bw-color-accent));
+  transition: var(--bw-transition-colors);
+}
+.bw-tint:is(:hover, :focus-visible) {
+  background-color: var(--bw-tint-hover);
+}
+.bw-tint:active {
+  background-color: var(--bw-tint-active);
+}

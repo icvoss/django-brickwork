@@ -69,8 +69,13 @@ django-brickwork registers these vocabularies for every template it ships
 (appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
 registration; only a project that vendors this template itself registers them (#343).
   variant ("underline" default | "pill")
+Motion (docs/components/motion-plus.md, part 2):
+  sliding (bool, default False): adds bw-tabs--sliding, so one indicator
+  glides to the selected tab once bwTabs runs. The no-JS floor and reduced
+  motion keep the tabs' own markers. The {% bw_tabs %} argument lands in
+  django-brickwork; until then a caller passes sliding in the context.
 {% endcomment %}{% firstof variant '' as variant %}{% bw_options component="brickwork/components/_tabs.html" variant=variant %}
-<div class="bw-tabs bw-tabs--{{ variant }}"
+<div class="bw-tabs bw-tabs--{{ variant }}{% if sliding %} bw-tabs--sliding{% endif %}"
      x-data="bwTabs({ id: '{{ id|escapejs }}', active: '{{ active|escapejs }}', urlSync: {{ url_sync|yesno:'true,false' }}, lazyLoad: {{ lazy_load|yesno:'true,false' }} })">
   <nav class="bw-tabs__list" data-bw-tablist>
     {% for tab in tabs %}

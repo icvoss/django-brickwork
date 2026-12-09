@@ -21,7 +21,10 @@
 // components/_toggle.html); the stepper (brickwork#59) ships no JS either
 // (purely structural, server-driven step navigation); the whole-form
 // renderer (brickwork#53) ships no JS either (structure only,
-// server-driven layout).
+// server-driven layout). The motion layer adds bwCarousel, bwMarquee,
+// bwSplitText, bwPointer, bwCountUp, bwScramble, bwTypewriter, bwDraw,
+// bwSlidingTabs, bwOdometer, bwScrubVideo, bwSwipeDismiss and bwCursor
+// (./motion.js), and re-exports viewTransition, reorder and odometerSet.
 
 import dropdown from "./dropdown.js";
 import tabs from "./tabs.js";
@@ -43,6 +46,7 @@ import disclosure from "./disclosure.js";
 import command from "./command.js";
 import navFlyout from "./nav_flyout.js";
 import compare from "./compare.js";
+import { motionComponents } from "./motion.js";
 
 // The registered-marker attribute (brickwork#87): registerBrickworkComponents
 // stamps it on <html> at call time, so the shell's dev-only inline detector
@@ -93,6 +97,9 @@ export function registerBrickworkComponents(Alpine) {
   Alpine.data("bwCommand", command);
   Alpine.data("bwNavFlyout", navFlyout);
   Alpine.data("bwCompare", compare);
+  // The motion layer (docs/components/motion.md): one Alpine.data per
+  // primitive, generated from the gallery behaviours (./motion.js).
+  for (const [name, factory] of Object.entries(motionComponents)) Alpine.data(name, factory);
 }
 
 /**
@@ -116,5 +123,7 @@ export function assertBrickworkRegistered() {
     );
   }
 }
+
+export { viewTransition, reorder, odometerSet } from "./motion.js";
 
 export default registerBrickworkComponents;
