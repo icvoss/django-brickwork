@@ -127,6 +127,10 @@ _PER_INSTANCE_VAR_HOOKS = frozenset(
 # file, so a misspelled read still fails.
 _LOCALLY_DECLARED_VARS = frozenset(
     {
+        # @bwui 0.9.0 page layout grid tracks, declared on the .bw-site grid
+        # (and set to 0px when a sidebar is empty).
+        "--bw-page-start-track",
+        "--bw-page-end-track",
         # @bwui 0.6.0 component-local properties, declared on the component
         # itself: rating, meter, area and bar chart, swatch, delta badge,
         # chart swatch, the syntax highlight palette, the photo hero scrim

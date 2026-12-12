@@ -1659,3 +1659,154 @@
     display: block;
   }
 }
+
+/* --- Page layout (brickwork/layout/page.html) ------------------------------
+ * One configurable page base on the site-chrome parent: header, main, start
+ * sidebar, end sidebar and footer are the direct children of .bw-site, in
+ * that source order. Below lg the column stacks in source order and each
+ * sidebar is a native <details> disclosure after main. From lg up the
+ * .bw-site grid places the regions by named areas (never `order`, so reading
+ * and focus order always match source order).
+ *
+ * Options arrive as data attributes written by the template:
+ *   aside[data-bw-style]   inset | full   per sidebar
+ *   main[data-bw-sticky]   on | off
+ *   main[data-bw-main]     page | centred
+ * Track widths are local hooks over --bw-density-sidebar-width, collapsed to
+ * 0 when a sidebar is absent or has no content (the same reclaim rule as the
+ * app regions layout, brickwork#703). */
+
+.bw-site > .bw-page__main {
+  flex: 1 0 auto;
+  min-inline-size: 0;
+}
+
+.bw-page__main[data-bw-main="centred"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--bw-space-6);
+}
+
+.bw-page__sidebar {
+  min-inline-size: 0;
+  padding-inline: var(--bw-density-page-gutter-inline);
+  padding-block: var(--bw-space-4);
+}
+
+/* A sidebar whose block was left unfilled renders nothing. */
+.bw-page__sidebar:not(:has(.bw-page__drawer-body > *)) {
+  display: none;
+}
+
+.bw-page__drawer-summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--bw-size-touch-target-min);
+  padding-inline: var(--bw-space-3);
+  border: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  border-radius: var(--bw-radius-md);
+  font-family: var(--bw-text-label-family);
+  font-weight: var(--bw-font-weight-semibold);
+  color: var(--bw-color-fg);
+  cursor: pointer;
+}
+
+.bw-page__drawer-summary:focus-visible {
+  outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
+  outline-offset: var(--bw-focus-ring-offset);
+}
+
+.bw-page__drawer-body {
+  padding-block-start: var(--bw-space-3);
+}
+
+@media (width >= --theme(--breakpoint-lg)) {
+  .bw-site:has(> .bw-page__main) {
+    /* Fallbacks keep these local cascade hooks off the emitted-token gate. */
+    --bw-page-start-track: var(--bw-density-sidebar-width, 16rem);
+    --bw-page-end-track: var(--bw-density-sidebar-width, 16rem);
+    display: grid;
+    grid-template-columns: var(--bw-page-start-track, 0px) minmax(0, 1fr) var(--bw-page-end-track, 0px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "header header header"
+      "start main end"
+      "footer footer footer";
+  }
+
+  .bw-site:has(> .bw-page__sidebar--start[data-bw-style="full"]) {
+    grid-template-areas:
+      "start header header"
+      "start main end"
+      "start footer footer";
+  }
+
+  .bw-site:has(> .bw-page__sidebar--end[data-bw-style="full"]) {
+    grid-template-areas:
+      "header header end"
+      "start main end"
+      "footer footer end";
+  }
+
+  .bw-site:has(> .bw-page__sidebar--start[data-bw-style="full"]):has(> .bw-page__sidebar--end[data-bw-style="full"]) {
+    grid-template-areas:
+      "start header end"
+      "start main end"
+      "start footer end";
+  }
+
+  /* Reclaim the track of an absent or empty sidebar. */
+  .bw-site:has(> .bw-page__main):not(:has(> .bw-page__sidebar--start .bw-page__drawer-body > *)) {
+    --bw-page-start-track: 0px;
+  }
+
+  .bw-site:has(> .bw-page__main):not(:has(> .bw-page__sidebar--end .bw-page__drawer-body > *)) {
+    --bw-page-end-track: 0px;
+  }
+
+  .bw-site:has(> .bw-page__main) > .bw-site-header {
+    grid-area: header;
+  }
+
+  .bw-site:has(> .bw-page__main) > .bw-page__main {
+    grid-area: main;
+  }
+
+  .bw-site:has(> .bw-page__main) > .bw-page__sidebar--start {
+    grid-area: start;
+    border-inline-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  }
+
+  .bw-site:has(> .bw-page__main) > .bw-page__sidebar--end {
+    grid-area: end;
+    border-inline-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  }
+
+  .bw-site:has(> .bw-page__main) > .bw-site-footer {
+    grid-area: footer;
+  }
+
+  /* Always open from lg: hide the summary and reveal the closed
+   * ::details-content (the docs rail's fix, icvoss/django-brickwork#451). */
+  .bw-page__drawer-summary {
+    display: none;
+  }
+
+  .bw-page__drawer::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+
+  .bw-page__drawer-body {
+    padding-block-start: 0;
+  }
+
+  .bw-site:has(> .bw-page__main[data-bw-sticky="on"]) > .bw-page__sidebar > .bw-page__drawer {
+    position: sticky;
+    inset-block-start: var(--bw-space-4);
+    max-block-size: calc(100dvh - 2 * var(--bw-space-4));
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}

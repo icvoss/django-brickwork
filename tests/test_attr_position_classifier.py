@@ -249,6 +249,10 @@ _KNOWN_EXEMPT: dict[str, int] = {
     "shell/app.html|data-bw-sidebar-collapse-label|bw_sidebar_collapse_label": 1,
     "shell/app.html|data-bw-sidebar-expand-label|bw_sidebar_expand_label": 1,
     "shell/base.html|data-bw-brand|bw_brand": 1,
+    # Page layout region labels: translated defaults a child block may
+    # replace; autoescaped plain text in a whole-value aria-label.
+    "layout/page.html|aria-label|bw_page_start_label_default": 1,
+    "layout/page.html|aria-label|bw_page_end_label_default": 1,
 }
 
 _EXPECTED: dict[str, Counter[str]] = {

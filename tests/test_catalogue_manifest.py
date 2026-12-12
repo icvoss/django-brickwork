@@ -140,7 +140,7 @@ def test_items_covers_every_shell_component_section_and_archetype() -> None:
 
 
 def test_items_by_kind_filters_correctly() -> None:
-    assert len(items_by_kind("shell")) == 9  # 6 shells, site.html and two layouts (ADR-130)
+    assert len(items_by_kind("shell")) == 11  # 6 shells, site.html and four layouts (ADR-130)
     assert len(items_by_kind("component")) == 99
     assert len(items_by_kind("section")) == 44
     assert len(items_by_kind("archetype")) == 52

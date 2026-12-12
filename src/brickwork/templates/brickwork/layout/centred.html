@@ -1,0 +1,22 @@
+{% extends "brickwork/layout/page.html" %}
+{% comment %}
+Centred layout: a preset of the page layout for task-only pages such as
+sign-in. No site header, no footer, no sidebars; the main content sits in
+the middle of the viewport. A page fills content only.
+
+  {% extends "brickwork/layout/centred.html" %}
+
+Wrap the task in .bw-centred__panel for the raised card used by the
+centred and auth shells.
+
+States: none of its own.
+Accessibility: one <main id="bw-main" tabindex="-1"> and no other landmarks;
+  the skip link still targets main.
+Responsive: main stays centred at every width; the panel is the small modal
+  width at most and shrinks to the available width on small screens.
+{% endcomment %}
+{% block site_header_region %}{% endblock %}
+{% block site_footer_region %}{% endblock %}
+{% block start_sidebar_region %}{% endblock %}
+{% block end_sidebar_region %}{% endblock %}
+{% block main_width %}centred{% endblock %}
