@@ -436,6 +436,38 @@ def bw_options(context: template.Context, **options: object) -> SafeString:
     return mark_safe("")
 
 
+#: Closed options of the page layout (brickwork/layout/page.html). The first
+#: value of each tuple is the default the template writes.
+PAGE_LAYOUT_OPTIONS: Mapping[str, tuple[str, ...]] = {
+    "start_sidebar_style": ("inset", "full"),
+    "end_sidebar_style": ("inset", "full"),
+    "sticky_sidebars": ("on", "off"),
+    "main_width": ("page", "centred"),
+}
+
+
+@register.filter(name="bw_page_option")
+def bw_page_option(value: object, option: str) -> str:
+    """Validate one page-layout option written as a block's text.
+
+    The page layout sets each option from a block a child template overrides,
+    wrapped in ``{% filter bw_page_option:'name' %}``. A block's value cannot be
+    read as a variable, so the filter checks the rendered text instead and
+    raises ``TemplateSyntaxError`` for a value outside the closed set.
+    """
+    try:
+        allowed = PAGE_LAYOUT_OPTIONS[option]
+    except KeyError as exc:
+        names = ", ".join(PAGE_LAYOUT_OPTIONS)
+        msg = f"brickwork/layout/page.html: unknown option {option!r} (options: {names})"
+        raise TemplateSyntaxError(msg) from exc
+    text = force_str(value).strip()
+    if text not in allowed:
+        msg = f"brickwork/layout/page.html: {option}={text!r} is not one of {', '.join(allowed)}"
+        raise TemplateSyntaxError(msg)
+    return text
+
+
 def _is_omitted_appearance(value: object) -> bool:
     if value is None:
         return True
