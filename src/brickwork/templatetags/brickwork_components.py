@@ -443,6 +443,9 @@ PAGE_LAYOUT_OPTIONS: Mapping[str, tuple[str, ...]] = {
     "end_sidebar_style": ("inset", "full"),
     "sticky_sidebars": ("on", "off"),
     "main_width": ("page", "centred"),
+    "page_width": ("full", "contained"),
+    "start_sidebar_role": ("complementary", "navigation"),
+    "end_sidebar_role": ("complementary", "navigation"),
 }
 
 
