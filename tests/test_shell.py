@@ -467,6 +467,7 @@ def test_only_layouts_extend_site_html() -> None:
             extenders.add(path.relative_to(_PACKAGE_ROOT).as_posix())
     assert extenders == {
         "templates/brickwork/layout/docs.html",
+        "templates/brickwork/layout/page.html",
         "marketing/templates/brickwork_marketing/layout/marketing.html",
     }
 

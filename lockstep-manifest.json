@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-09T14:42:20.899Z",
+  "synced_at": "2026-12-12T12:24:56.881Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -22,7 +22,7 @@
       "typography.tokens.json": "1360640ead4cae24614884bf503e88510c8b7a325679f25cbb6df332f3e16ca3"
     },
     "css": {
-      "shell.css": "9ab2496fea825e091597956d3836c11710155b6463070e6492a4ad3a6f0b54bd",
+      "shell.css": "eef6fd49d66a096df4df660b438b96a8cdd24185b640162131ac68aa711daadd",
       "nav.css": "bdb191542a9509e87f107512517e855d400b0a145810284581db882bd9e452b4",
       "components.css": "5681924f2e0c5635ed5094840fa94295bc060c1e0b0f236d9900adf9c9a3711e",
       "marketing.css": "999d2f8a9c2a53a26580940c6198de9b8eacdfd7a3b0ee8e9b2718ab32679391",
@@ -93,7 +93,7 @@
       "brickwork/components/_stat.html": "a9901be3326be484635024731f417f39b140d820c76e9c6452de87e9ddbb54cd",
       "brickwork/components/_stat_comparison.html": "006b677aa679e34b7ebee79fbaecb3f7a45737c2ab8215706a912d3ae9b5b51d",
       "brickwork/components/_stepper.html": "72fa5ec9650f5e5189ac9de4cc8ea15b41155ae7f0d313b4c3bbec738ab7af3a",
-      "brickwork/components/_tabs.html": "0a1121f705d2be580bec05de8242174eb710ca2f8a12792aadda3edc2c7d5137",
+      "brickwork/components/_tabs.html": "b766a90833934401e986a4ea7f815cf5bf5b67e86db75bee165f8ecb3212a59b",
       "brickwork/components/_tag_input.html": "67df7df1110fff861939f49214a65be091bd84aeb86db55c81a3f2b497a29b71",
       "brickwork/components/_theme_switch.html": "ed8ffed53e0c85b5d212e9b9b6828ee8ac7b3a163bf22fc31c499eaf595e9b8f",
       "brickwork/components/_toast.html": "0e0d5088ce8f79330d2dde8dc6d7aace12cfe167fe5b402e05063cd17f6dcab3",
@@ -107,7 +107,9 @@
       "brickwork/forms/_field.html": "9f8b1b6777383ff5b5c195a31d6652058f884a6a587170b091b4cd8783aa44cf",
       "brickwork/forms/_form.html": "d963a2dfd9769aba4142afcaeb4ab4d79eb6a76f78865a18b435977a56e04ba3",
       "brickwork/forms/_form_errors.html": "fe0b4e96c441970b34759cc55c8a0f62f0b6a415e83f1eb798a5c3f008db87a4",
+      "brickwork/layout/centred.html": "40336036110c7cb1a6aa2822b4ad83219943b2ddda276982563d79c519457e8d",
       "brickwork/layout/docs.html": "129398538eae73baa4cbc3c3a03246536e6c1f06afcddd7bf17460e881742489",
+      "brickwork/layout/page.html": "a9448ef923d1eb0e1d841a34a1d5d3297de6078b0b0dc561379a2e160a9bac2a",
       "brickwork/nav/_flyout.html": "f6992dc9415cd9e45de75917a72faf3d88139790690f63b1b9340a20b4f3aed9",
       "brickwork/nav/_nav.html": "f3869ba8dfdbe554c8857d0b0a6f8277a12d6417dd5108a9af5b614f2907ad56",
       "brickwork/nav/_nav_header.html": "5cd70fb62efbf3b3d0a5a0498d2e3604acc92846cbe8e02b9d9839f325d7581c",
@@ -118,7 +120,7 @@
       "brickwork/shell/base.html": "4ffaff318ad7afafdf4a4269d57eccecfd647c338ee9516efdae5b4e239707f3",
       "brickwork/shell/centred.html": "74e9458cd4d9efff96928009c161e262d3dda568c36553f90e7cd167ca3d4192",
       "brickwork/shell/docs.html": "d47776a0cf9335a325834e963034fafffd7fa6846d9ca44b818af7baa17f7b35",
-      "brickwork/shell/site.html": "f9a9ee1206f04b5b06989d9aaabb45584916a54fc421eea444454d790901c303",
+      "brickwork/shell/site.html": "41d96e0c0814ef2e0733ce10dd8847f695ecf7cc58f7b694245786afcfcf6856",
       "brickwork_marketing/components/_bio.html": "4bc10f4a7dfcf90d78db31375f6f12dcbe0c858d623b2ef2557a14dc4553d173",
       "brickwork_marketing/components/_case_list.html": "ef2db570829b866386ea94383c2b8aa09415df66951633bb2989aabe862e5a3b",
       "brickwork_marketing/components/_cta.html": "48cea492598c27e5c09713263ecedb54473fa511c889bbdd45d763ac365a6a10",

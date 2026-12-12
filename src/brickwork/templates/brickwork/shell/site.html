@@ -49,6 +49,8 @@ Named blocks (semver-public, BR-BW-TPL-001), all empty-graceful:
   site_header_attrs               extra attributes on <header> (include a
                                   leading space); default renders the context
                                   variable of the same name
+  site_header_region              the whole <header>; override empty to
+                                  remove it (the centred page layout does)
   site_footer_region              the footer landmark; override empty to
                                   remove it
   site_footer, footer_legal       footer content slot and fine print
@@ -75,6 +77,7 @@ Responsive: .bw-site is a flex column at min-block-size: 100vh (shell.css),
 {% endcomment %}
 {% block shell %}
 <div class="bw-site">
+  {% block site_header_region %}
   {# Site chrome (ADR-113, ADR-130): mirrors brickwork/components/_site_header.html #}
   <header class="bw-site-header {% block site_header_modifiers %}{% if site_header_modifiers %}{{ site_header_modifiers }}{% endif %}{% endblock %}"{% block site_header_attrs %}{% if site_header_attrs %}{{ site_header_attrs }}{% endif %}{% endblock %}>
     <div class="bw-site-header__inner">
@@ -94,6 +97,7 @@ Responsive: .bw-site is a flex column at min-block-size: 100vh (shell.css),
       </div>
     </div>
   </header>
+  {% endblock %}
 
   {% block layout %}{% endblock %}
 

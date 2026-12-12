@@ -174,6 +174,7 @@
       "name": "content",
       "declaredIn": [
         "brickwork/layout/docs.html",
+        "brickwork/layout/page.html",
         "brickwork/shell/app.html",
         "brickwork/shell/auth.html",
         "brickwork/shell/centred.html",
@@ -307,6 +308,52 @@
       ]
     },
     {
+      "name": "end_sidebar",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "end_sidebar_label",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "end_sidebar_region",
+      "declaredIn": [
+        "brickwork/layout/centred.html",
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "end_sidebar_style",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "end_sidebar_summary",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
       "name": "eyebrow",
       "declaredIn": [
         "brickwork_marketing/components/_hero.html"
@@ -429,6 +476,7 @@
       "name": "layout",
       "declaredIn": [
         "brickwork/layout/docs.html",
+        "brickwork/layout/page.html",
         "brickwork/shell/site.html",
         "brickwork_marketing/layout/marketing.html"
       ],
@@ -452,6 +500,16 @@
       ],
       "consumption": [
         "include"
+      ]
+    },
+    {
+      "name": "main_width",
+      "declaredIn": [
+        "brickwork/layout/centred.html",
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
       ]
     },
     {
@@ -721,6 +779,7 @@
       "name": "shell_variant",
       "declaredIn": [
         "brickwork/layout/docs.html",
+        "brickwork/layout/page.html",
         "brickwork/shell/app.html",
         "brickwork/shell/auth.html",
         "brickwork/shell/base.html",
@@ -824,6 +883,7 @@
     {
       "name": "site_footer_region",
       "declaredIn": [
+        "brickwork/layout/centred.html",
         "brickwork/shell/site.html"
       ],
       "consumption": [
@@ -842,6 +902,16 @@
     {
       "name": "site_header_modifiers",
       "declaredIn": [
+        "brickwork/shell/site.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "site_header_region",
+      "declaredIn": [
+        "brickwork/layout/centred.html",
         "brickwork/shell/site.html"
       ],
       "consumption": [
@@ -877,6 +947,61 @@
       ],
       "consumption": [
         "include"
+      ]
+    },
+    {
+      "name": "start_sidebar",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "start_sidebar_label",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "start_sidebar_region",
+      "declaredIn": [
+        "brickwork/layout/centred.html",
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "start_sidebar_style",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "start_sidebar_summary",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "sticky_sidebars",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
       ]
     },
     {

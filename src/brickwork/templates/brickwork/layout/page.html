@@ -1,0 +1,62 @@
+{% extends "brickwork/shell/site.html" %}{% load i18n brickwork_components %}
+{% comment %}
+Page layout: the one configurable page base on the site-chrome parent
+(ADR-130). Every region a page can have is a named block, and a page, an app
+base or a preset layout fills, empties or configures them. It {% extends %}
+"brickwork/shell/site.html" by that literal name, so the project's same-name
+override (L2) still supplies the header and footer content.
+
+  {% extends "brickwork/layout/page.html" %}
+
+Regions, in source order (skip link -> main is first in focus order after the
+header; sidebars follow main so a phone reader reaches the content first):
+  site_header_region   the site header (from site.html). Override it with
+                       nothing to remove the header.
+  content              the page body inside <main id="bw-main">.
+  start_sidebar        content of the start (left in LTR) sidebar. Left
+                       empty, the sidebar is not shown and its track closes.
+  end_sidebar          content of the end (right in LTR) sidebar. Same rule.
+  site_footer_region   the site footer (from site.html). Override it with
+                       nothing to remove the footer.
+  start_sidebar_region / end_sidebar_region
+                       the whole <aside>, for a page that must drop the
+                       element itself rather than leave it empty.
+
+Options are blocks whose text is the value, so a child template sets them by
+overriding the block. Each value is checked at render through
+{% filter bw_page_option %}: an unknown value raises TemplateSyntaxError
+naming the option and the allowed set (closed options, ADR-060 s2).
+  start_sidebar_style  "inset" (default) | "full"
+  end_sidebar_style    "inset" (default) | "full"
+      inset: the sidebar sits between a full-width header and footer.
+      full:  the sidebar runs the full height of the page, with the header,
+             main and footer beside it. Each side is set on its own.
+  sticky_sidebars      "on" (default) | "off": sidebars stay in view while
+                       the main column scrolls, from the lg breakpoint.
+  main_width           "page" (default) | "centred": centred places the main
+                       content in the middle of the viewport (presets/centred).
+  start_sidebar_label / end_sidebar_label
+                       the landmark and phone disclosure label (defaults
+                       "Section navigation" and "On this page").
+
+Width is not a layout option: sections choose contained or full width
+(bw-section, hero, CTA). Sidebar tracks use --bw-density-sidebar-width.
+
+States: none of its own; each phone sidebar is a native <details> disclosure,
+  forced open from lg up. A sidebar with an empty block is not rendered.
+Responsive: below --bw-breakpoint-lg each sidebar is a native <details>
+disclosure after main (no JS); from lg up the grid places header, sidebars,
+main and footer by the options above and the sidebars are always open.
+Accessibility: one <main id="bw-main" tabindex="-1">; each sidebar is a
+labelled <aside>; the grid uses named areas, never `order`, so reading and
+focus order match source order at every width.
+{% endcomment %}
+{% block shell_variant %}page{% endblock %}
+
+{% block layout %}{% translate "Section navigation" as bw_page_start_label_default %}{% translate "On this page" as bw_page_end_label_default %}
+<main id="bw-main" class="bw-page__main" tabindex="-1" data-bw-main="{% filter bw_page_option:'main_width' %}{% block main_width %}page{% endblock %}{% endfilter %}" data-bw-sticky="{% filter bw_page_option:'sticky_sidebars' %}{% block sticky_sidebars %}on{% endblock %}{% endfilter %}">
+  {% block content %}{% endblock %}
+</main>
+{% block start_sidebar_region %}<aside class="bw-page__sidebar bw-page__sidebar--start" data-bw-style="{% filter bw_page_option:'start_sidebar_style' %}{% block start_sidebar_style %}inset{% endblock %}{% endfilter %}" aria-label="{% block start_sidebar_label %}{{ bw_page_start_label_default }}{% endblock %}"><details class="bw-page__drawer"><summary class="bw-page__drawer-summary">{% block start_sidebar_summary %}{{ bw_page_start_label_default }}{% endblock %}</summary><div class="bw-page__drawer-body">{% block start_sidebar %}{% endblock %}</div></details></aside>{% endblock %}
+{% block end_sidebar_region %}<aside class="bw-page__sidebar bw-page__sidebar--end" data-bw-style="{% filter bw_page_option:'end_sidebar_style' %}{% block end_sidebar_style %}inset{% endblock %}{% endfilter %}" aria-label="{% block end_sidebar_label %}{{ bw_page_end_label_default }}{% endblock %}"><details class="bw-page__drawer"><summary class="bw-page__drawer-summary">{% block end_sidebar_summary %}{{ bw_page_end_label_default }}{% endblock %}</summary><div class="bw-page__drawer-body">{% block end_sidebar %}{% endblock %}</div></details></aside>{% endblock %}
+{% endblock %}

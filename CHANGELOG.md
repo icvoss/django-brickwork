@@ -8,6 +8,36 @@ versioning contract).
 
 ## Unreleased
 
+## [4.13.0] - 2026-12-12
+
+The configurable page layout. Additive: existing layouts, shells and classes
+render as before.
+
+### Added
+
+- **Page layout (`brickwork/layout/page.html`):** synced from
+  icvoss/brickwork#386. One configurable page base on the site shell:
+  header, main, start sidebar, end sidebar and footer are blocks, and a
+  sidebar left empty is not shown and gives its track back to main. Below
+  `lg` the sidebars are native `<details>` disclosures after main.
+- **`centred` preset (`brickwork/layout/centred.html`):** no header, footer
+  or sidebars, main centred. For sign-in and similar pages.
+- **`bw_page_option` filter:** the page layout sets each option from a block
+  a child template overrides, wrapped in
+  `{% filter bw_page_option:'<option>' %}`. The filter raises
+  `TemplateSyntaxError` for a value outside the closed set
+  (`start_sidebar_style` and `end_sidebar_style`: `inset` or `full`;
+  `sticky_sidebars`: `on` or `off`; `main_width`: `page` or `centred`).
+- **`site_header_region` block on `brickwork/shell/site.html`:** wraps the
+  whole header so a layout can remove it, matching `site_footer_region`.
+  Renders identically when not overridden.
+
+### Changed
+
+- **`@bwui/tokens` and `@bwui/css` pinned to 0.9.0:** the vendored
+  `brickwork.css` now carries the page layout grid. No existing class
+  changes.
+
 ## [4.12.0] - 2026-12-09
 
 Lockstep with `@bwui` 0.8.1. A minor release that adds the motion and visual layers and the `sliding` argument on `{% bw_tabs %}`. No class, token, template, block or tag argument is renamed or removed.
