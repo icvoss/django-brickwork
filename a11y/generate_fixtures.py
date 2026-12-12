@@ -5815,6 +5815,54 @@ def render_layout_docs(theme: str) -> str:
     return _inline_css(html)
 
 
+def render_layout_page(theme: str) -> str:
+    """The configurable page layout on the site-chrome parent
+    (icvoss/brickwork#386): one banner, one main, a full-height start
+    sidebar and an inset end sidebar, each a labelled <aside> holding a
+    native <details> disclosure, and one contentinfo."""
+    request = RequestFactory().get("/")
+    source = (
+        '{% extends "brickwork/layout/page.html" %}'
+        + _SITE_CHROME
+        + "{% block page_title %}Configuring widget filters{% endblock %}"
+        + "{% block start_sidebar_style %}full{% endblock %}"
+        + '{% block start_sidebar %}<ul><li><a href="/widgets/" aria-current="page">Widgets</a></li>'
+        '<li><a href="/settings/">Settings</a></li></ul>{% endblock %}'
+        + '{% block end_sidebar %}<ul><li><a href="#filters">Filters</a></li>'
+        '<li><a href="#saved">Saved views</a></li></ul>{% endblock %}'
+        + '{% block content %}<div class="bw-prose"><h1>Configuring widget filters</h1>'
+        '<h2 id="filters">Filters</h2><p>Every list page ships a filter bar backed by a plain Django form.</p>'
+        '<h2 id="saved">Saved views</h2><p>Save a filter set to reuse it later.</p></div>{% endblock %}'
+    )
+    ctx = {
+        "request": request,
+        "bw_theme": theme,
+        "bw_density": "comfortable",
+        "bw_dir": "ltr",
+        "footer_groups": _SITE_FOOTER_GROUPS,
+    }
+    html = engines["django"].from_string(source).render(ctx, request=request)
+    return _inline_css(html)
+
+
+def render_layout_centred(theme: str) -> str:
+    """The centred preset of the page layout: no header, footer or
+    sidebars, one main holding a raised sign-in panel."""
+    request = RequestFactory().get("/")
+    source = (
+        '{% extends "brickwork/layout/centred.html" %}'
+        "{% block page_title %}Sign in{% endblock %}"
+        '{% block content %}<div class="bw-centred__panel"><h1>Sign in</h1>'
+        '<form method="post" action="/login/"><p><label for="fx-centred-email">Email</label>'
+        '<input id="fx-centred-email" name="email" type="email" autocomplete="email"></p>'
+        '<p><button class="bw-btn bw-btn--primary" type="submit">Continue</button></p></form>'
+        "</div>{% endblock %}"
+    )
+    ctx = {"request": request, "bw_theme": theme, "bw_density": "comfortable", "bw_dir": "ltr"}
+    html = engines["django"].from_string(source).render(ctx, request=request)
+    return _inline_css(html)
+
+
 def render_docs(theme: str) -> str:
     from django.urls import resolve
 
@@ -6142,6 +6190,8 @@ def main() -> None:
         # renders through both, with every chrome block filled
         _emit(OUT / f"layout-marketing-{theme}.html", render_layout_marketing(theme), written)
         _emit(OUT / f"layout-docs-{theme}.html", render_layout_docs(theme), written)
+        _emit(OUT / f"layout-page-{theme}.html", render_layout_page(theme), written)
+        _emit(OUT / f"layout-centred-{theme}.html", render_layout_centred(theme), written)
         # every example section (3.1.0, plan Phase 6a gate 3), stacked in a
         # real marketing shell so heading order and landmarks are meaningful
         _emit(OUT / f"sections-{theme}.html", render_sections(theme), written)
