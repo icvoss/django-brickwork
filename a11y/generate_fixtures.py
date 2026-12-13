@@ -5818,16 +5818,24 @@ def render_layout_docs(theme: str) -> str:
 def render_layout_page(theme: str) -> str:
     """The configurable page layout on the site-chrome parent
     (icvoss/brickwork#386): one banner, one main, a full-height start
-    sidebar and an inset end sidebar, each a labelled <aside> holding a
-    native <details> disclosure, and one contentinfo."""
+    sidebar with the navigation role (a popover drawer below lg) and an
+    inset complementary end sidebar, at the contained page width
+    (icvoss/brickwork#389), and one contentinfo."""
     request = RequestFactory().get("/")
     source = (
         '{% extends "brickwork/layout/page.html" %}'
         + _SITE_CHROME
         + "{% block page_title %}Configuring widget filters{% endblock %}"
         + "{% block start_sidebar_style %}full{% endblock %}"
-        + '{% block start_sidebar %}<ul><li><a href="/widgets/" aria-current="page">Widgets</a></li>'
-        '<li><a href="/settings/">Settings</a></li></ul>{% endblock %}'
+        + "{% block start_sidebar_role %}navigation{% endblock %}"
+        + "{% block page_width %}contained{% endblock %}"
+        # A navigation sidebar holds a nav list, as {% bw_nav %} renders it:
+        # its rows meet the 24px target size that plain list links do not.
+        + '{% block start_sidebar %}<ul class="bw-nav__list" role="list">'
+        '<li class="bw-nav__item"><a class="bw-nav__link bw-nav__link--active" href="/widgets/" aria-current="page">'
+        '<span class="bw-nav__label">Widgets</span></a></li>'
+        '<li class="bw-nav__item"><a class="bw-nav__link" href="/settings/">'
+        '<span class="bw-nav__label">Settings</span></a></li></ul>{% endblock %}'
         + '{% block end_sidebar %}<ul><li><a href="#filters">Filters</a></li>'
         '<li><a href="#saved">Saved views</a></li></ul>{% endblock %}'
         + '{% block content %}<div class="bw-prose"><h1>Configuring widget filters</h1>'

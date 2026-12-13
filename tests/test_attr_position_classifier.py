@@ -253,6 +253,8 @@ _KNOWN_EXEMPT: dict[str, int] = {
     # replace; autoescaped plain text in a whole-value aria-label.
     "layout/page.html|aria-label|bw_page_start_label_default": 1,
     "layout/page.html|aria-label|bw_page_end_label_default": 1,
+    # The drawer close buttons: one translated "Close" label per sidebar.
+    "layout/page.html|aria-label|bw_page_close_label": 2,
 }
 
 _EXPECTED: dict[str, Counter[str]] = {

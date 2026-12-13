@@ -1663,15 +1663,18 @@
 /* --- Page layout (brickwork/layout/page.html) ------------------------------
  * One configurable page base on the site-chrome parent: header, main, start
  * sidebar, end sidebar and footer are the direct children of .bw-site, in
- * that source order. Below lg the column stacks in source order and each
- * sidebar is a native <details> disclosure after main. From lg up the
+ * that source order. Below lg the column stacks in source order: a
+ * complementary sidebar follows main, and a navigation sidebar is a popover
+ * drawer behind a menu button at the top of main. From lg up the
  * .bw-site grid places the regions by named areas (never `order`, so reading
  * and focus order always match source order).
  *
  * Options arrive as data attributes written by the template:
- *   aside[data-bw-style]   inset | full   per sidebar
+ *   sidebar[role]          complementary | navigation   per sidebar
+ *   sidebar[data-bw-style] inset | full   per sidebar
  *   main[data-bw-sticky]   on | off
  *   main[data-bw-main]     page | centred
+ *   main[data-bw-width]    full | contained
  * Track widths are local hooks over --bw-density-sidebar-width, collapsed to
  * 0 when a sidebar is absent or has no content (the same reclaim rule as the
  * app regions layout, brickwork#703). */
@@ -1699,26 +1702,126 @@
   display: none;
 }
 
-.bw-page__drawer-summary {
+/* The panel is a native popover so a navigation sidebar can be a phone
+ * drawer with no script. Wherever the panel is an in-flow column (every
+ * complementary sidebar, and every sidebar from lg) the UA popover box is
+ * undone. A browser without popover support ignores the attribute and shows
+ * the panel in flow. */
+.bw-page__sidebar[role="complementary"] > .bw-page__panel {
+  display: block;
+  position: static;
+  inset: auto;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.bw-page__panel-head {
   display: flex;
+  justify-content: flex-end;
+}
+
+.bw-page__sidebar[role="complementary"] .bw-page__panel-head {
+  display: none;
+}
+
+.bw-page__close,
+.bw-page__menu {
+  display: inline-flex;
   align-items: center;
+  gap: var(--bw-space-2);
   min-block-size: var(--bw-size-touch-target-min);
+  min-inline-size: var(--bw-size-touch-target-min);
+  justify-content: center;
   padding-inline: var(--bw-space-3);
   border: var(--bw-size-border-hairline) solid var(--bw-color-border);
-  border-radius: var(--bw-radius-md);
-  font-family: var(--bw-text-label-family);
-  font-weight: var(--bw-font-weight-semibold);
+  border-radius: var(--bw-control-radius, var(--bw-radius-md));
+  background: var(--bw-color-surface);
   color: var(--bw-color-fg);
+  font: inherit;
+  font-weight: var(--bw-font-weight-medium);
   cursor: pointer;
 }
 
-.bw-page__drawer-summary:focus-visible {
+.bw-page__close {
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+}
+
+.bw-page__close:focus-visible,
+.bw-page__menu:focus-visible {
   outline: var(--bw-focus-ring-width) var(--bw-focus-ring-style) var(--bw-color-focus-ring);
   outline-offset: var(--bw-focus-ring-offset);
 }
 
-.bw-page__drawer-body {
+/* Phone menu buttons, one per navigation sidebar that has content. */
+.bw-page__menus {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--bw-space-2);
+  padding-inline: var(--bw-density-page-gutter-inline);
   padding-block-start: var(--bw-space-3);
+}
+
+.bw-page__menu {
+  display: none;
+}
+
+@media (width < --theme(--breakpoint-lg)) {
+  .bw-site:has(> .bw-page__sidebar[role="navigation"] .bw-page__drawer-body > *) .bw-page__menus {
+    display: flex;
+  }
+
+  .bw-site:has(> .bw-page__sidebar--start[role="navigation"] .bw-page__drawer-body > *) .bw-page__menu--start,
+  .bw-site:has(> .bw-page__sidebar--end[role="navigation"] .bw-page__drawer-body > *) .bw-page__menu--end {
+    display: inline-flex;
+  }
+
+  /* The drawer lives in the top layer; its in-flow box takes no space. */
+  .bw-page__sidebar[role="navigation"] {
+    padding: 0;
+  }
+}
+
+.bw-page__menu--end {
+  margin-inline-start: auto;
+}
+
+/* The open drawer: full height against its own edge. */
+.bw-page__sidebar[role="navigation"] > .bw-page__panel:popover-open {
+  position: fixed;
+  inset-block: 0;
+  inline-size: min(20rem, 85vw);
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: var(--bw-space-3) var(--bw-density-page-gutter-inline) var(--bw-space-6);
+  overflow-y: auto;
+  border: 0;
+  background: var(--bw-color-surface-raised);
+  color: var(--bw-color-fg);
+  box-shadow: var(--bw-elevation-4);
+}
+
+.bw-page__sidebar--start[role="navigation"] > .bw-page__panel:popover-open {
+  inset-inline: 0 auto;
+  border-inline-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+
+.bw-page__sidebar--end[role="navigation"] > .bw-page__panel:popover-open {
+  inset-inline: auto 0;
+  border-inline-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+}
+
+.bw-page__sidebar[role="navigation"] > .bw-page__panel::backdrop {
+  background: color-mix(in oklab, var(--bw-color-fg) 40%, transparent);
 }
 
 @media (width >= --theme(--breakpoint-lg)) {
@@ -1735,25 +1838,43 @@
       "footer footer footer";
   }
 
-  .bw-site:has(> .bw-page__sidebar--start[data-bw-style="full"]) {
+  .bw-site:has(> .bw-page__sidebar--start[data-bw-style="full"]):not(:has(> .bw-page__main[data-bw-width="contained"])) {
     grid-template-areas:
       "start header header"
       "start main end"
       "start footer footer";
   }
 
-  .bw-site:has(> .bw-page__sidebar--end[data-bw-style="full"]) {
+  .bw-site:has(> .bw-page__sidebar--end[data-bw-style="full"]):not(:has(> .bw-page__main[data-bw-width="contained"])) {
     grid-template-areas:
       "header header end"
       "start main end"
       "footer footer end";
   }
 
-  .bw-site:has(> .bw-page__sidebar--start[data-bw-style="full"]):has(> .bw-page__sidebar--end[data-bw-style="full"]) {
+  .bw-site:has(> .bw-page__sidebar--start[data-bw-style="full"]):has(> .bw-page__sidebar--end[data-bw-style="full"]):not(:has(> .bw-page__main[data-bw-width="contained"])) {
     grid-template-areas:
       "start header end"
       "start main end"
       "start footer end";
+  }
+
+  /* page_width="contained": the sidebars and main share the content width,
+   * centred, so they line up with a contained header and footer, which still
+   * span the viewport. Full-height sidebars need the viewport edge, so in a
+   * contained page both sidebars sit inset. */
+  .bw-site:has(> .bw-page__main[data-bw-width="contained"]) {
+    --bw-page-frame: var(--bw-component-content-max-width-marketing, 80rem);
+    grid-template-columns:
+      minmax(0, 1fr)
+      var(--bw-page-start-track, 0px)
+      minmax(0, calc(var(--bw-page-frame, 80rem) - var(--bw-page-start-track, 0px) - var(--bw-page-end-track, 0px)))
+      var(--bw-page-end-track, 0px)
+      minmax(0, 1fr);
+    grid-template-areas:
+      "header header header header header"
+      ". start main end ."
+      "footer footer footer footer footer";
   }
 
   /* Reclaim the track of an absent or empty sidebar. */
@@ -1787,22 +1908,32 @@
     grid-area: footer;
   }
 
-  /* Always open from lg: hide the summary and reveal the closed
-   * ::details-content (the docs rail's fix, icvoss/django-brickwork#451). */
-  .bw-page__drawer-summary {
+  /* From lg every sidebar is an open column: no menu buttons, no panel
+   * head, and the popover box undone for navigation panels too. */
+  .bw-page__menus {
     display: none;
   }
 
-  .bw-page__drawer::details-content {
-    content-visibility: visible;
+  .bw-page__sidebar > .bw-page__panel {
+    display: block;
+    position: static;
+    inset: auto;
+    inline-size: auto;
     block-size: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+    box-shadow: none;
   }
 
-  .bw-page__drawer-body {
-    padding-block-start: 0;
+  .bw-page__panel-head {
+    display: none;
   }
 
-  .bw-site:has(> .bw-page__main[data-bw-sticky="on"]) > .bw-page__sidebar > .bw-page__drawer {
+  .bw-site:has(> .bw-page__main[data-bw-sticky="on"]) > .bw-page__sidebar > .bw-page__panel {
     position: sticky;
     inset-block-start: var(--bw-space-4);
     max-block-size: calc(100dvh - 2 * var(--bw-space-4));

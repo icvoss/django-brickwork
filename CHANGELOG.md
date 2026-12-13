@@ -8,6 +8,30 @@ versioning contract).
 
 ## Unreleased
 
+## [4.14.0] - 2026-12-13
+
+Page layout width and navigation. The new options are additive; phone
+sidebars change shape (see Changed).
+
+### Added
+
+- **New page layout options:** `bw_page_option` accepts `page_width`
+  (`full`, the default, or `contained`) and `start_sidebar_role` /
+  `end_sidebar_role` (`complementary`, the default, or `navigation`) for
+  `brickwork/layout/page.html` (icvoss/brickwork#389). Contained centres the
+  sidebars and main within the content width; a navigation sidebar is a nav
+  landmark and a popover drawer on phones.
+
+### Changed
+
+- **Page layout synced from icvoss/brickwork#389, and `@bwui/tokens` and
+  `@bwui/css` pinned to 0.10.0:** the vendored `brickwork.css` carries the
+  contained page frame and the navigation drawer. Visible on upgrade: below
+  `lg` the page layout's sidebars are no longer `<details>` disclosures. Each
+  sidebar is a `div` with an explicit landmark role; a `navigation` sidebar
+  opens as a native popover drawer from a menu button at the top of main,
+  and a `complementary` sidebar stacks after main.
+
 ## [4.13.0] - 2026-12-12
 
 The configurable page layout. Additive: existing layouts, shells and classes

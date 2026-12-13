@@ -336,6 +336,15 @@
       ]
     },
     {
+      "name": "end_sidebar_role",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
       "name": "end_sidebar_style",
       "declaredIn": [
         "brickwork/layout/page.html"
@@ -687,6 +696,15 @@
       ]
     },
     {
+      "name": "page_width",
+      "declaredIn": [
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
       "name": "panel",
       "declaredIn": [
         "brickwork/components/_date_picker_chrome.html"
@@ -971,6 +989,15 @@
       "name": "start_sidebar_region",
       "declaredIn": [
         "brickwork/layout/centred.html",
+        "brickwork/layout/page.html"
+      ],
+      "consumption": [
+        "extend"
+      ]
+    },
+    {
+      "name": "start_sidebar_role",
+      "declaredIn": [
         "brickwork/layout/page.html"
       ],
       "consumption": [
