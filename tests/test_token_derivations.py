@@ -131,6 +131,8 @@ _LOCALLY_DECLARED_VARS = frozenset(
         # (and set to 0px when a sidebar is empty).
         "--bw-page-start-track",
         "--bw-page-end-track",
+        # @bwui 0.10.0 contained page frame, declared on the same grid.
+        "--bw-page-frame",
         # @bwui 0.6.0 component-local properties, declared on the component
         # itself: rating, meter, area and bar chart, swatch, delta badge,
         # chart swatch, the syntax highlight palette, the photo hero scrim

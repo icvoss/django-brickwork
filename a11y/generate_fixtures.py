@@ -5818,14 +5818,17 @@ def render_layout_docs(theme: str) -> str:
 def render_layout_page(theme: str) -> str:
     """The configurable page layout on the site-chrome parent
     (icvoss/brickwork#386): one banner, one main, a full-height start
-    sidebar and an inset end sidebar, each a labelled <aside> holding a
-    native <details> disclosure, and one contentinfo."""
+    sidebar with the navigation role (a popover drawer below lg) and an
+    inset complementary end sidebar, at the contained page width
+    (icvoss/brickwork#389), and one contentinfo."""
     request = RequestFactory().get("/")
     source = (
         '{% extends "brickwork/layout/page.html" %}'
         + _SITE_CHROME
         + "{% block page_title %}Configuring widget filters{% endblock %}"
         + "{% block start_sidebar_style %}full{% endblock %}"
+        + "{% block start_sidebar_role %}navigation{% endblock %}"
+        + "{% block page_width %}contained{% endblock %}"
         + '{% block start_sidebar %}<ul><li><a href="/widgets/" aria-current="page">Widgets</a></li>'
         '<li><a href="/settings/">Settings</a></li></ul>{% endblock %}'
         + '{% block end_sidebar %}<ul><li><a href="#filters">Filters</a></li>'
