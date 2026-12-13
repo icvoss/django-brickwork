@@ -5829,8 +5829,13 @@ def render_layout_page(theme: str) -> str:
         + "{% block start_sidebar_style %}full{% endblock %}"
         + "{% block start_sidebar_role %}navigation{% endblock %}"
         + "{% block page_width %}contained{% endblock %}"
-        + '{% block start_sidebar %}<ul><li><a href="/widgets/" aria-current="page">Widgets</a></li>'
-        '<li><a href="/settings/">Settings</a></li></ul>{% endblock %}'
+        # A navigation sidebar holds a nav list, as {% bw_nav %} renders it:
+        # its rows meet the 24px target size that plain list links do not.
+        + '{% block start_sidebar %}<ul class="bw-nav__list" role="list">'
+        '<li class="bw-nav__item"><a class="bw-nav__link bw-nav__link--active" href="/widgets/" aria-current="page">'
+        '<span class="bw-nav__label">Widgets</span></a></li>'
+        '<li class="bw-nav__item"><a class="bw-nav__link" href="/settings/">'
+        '<span class="bw-nav__label">Settings</span></a></li></ul>{% endblock %}'
         + '{% block end_sidebar %}<ul><li><a href="#filters">Filters</a></li>'
         '<li><a href="#saved">Saved views</a></li></ul>{% endblock %}'
         + '{% block content %}<div class="bw-prose"><h1>Configuring widget filters</h1>'
