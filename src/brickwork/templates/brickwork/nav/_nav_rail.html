@@ -102,6 +102,6 @@ registration; only a project that vendors this template itself registers them (#
   {% endif %}
 {% endpartialdef %}
 
-<ul class="bw-nav-rail__list{% if variant == 'icons' %} bw-nav-rail__list--icons{% endif %}" role="list">
+<ul class="bw-nav-rail__list{% if variant == 'icons' %} bw-nav-rail__list--icons{% else %} bw-nav-rail__list--labelled{% endif %}" role="list">
   {% for item in bw_nav_tree %}{% partial nav_rail_item %}{% endfor %}
 </ul>

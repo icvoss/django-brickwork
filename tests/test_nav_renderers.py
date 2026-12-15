@@ -149,7 +149,9 @@ def test_rail_renders_icon_and_visible_label() -> None:
 def test_rail_emits_a_list_not_a_nav_landmark() -> None:
     out = _render("bw_nav_rail", (NavItem(key="h", label="Home", href="/"),))
     assert "<nav" not in out
-    assert '<ul class="bw-nav-rail__list" role="list">' in out
+    # The default labelled variant marks its list so the regions layout can
+    # size the rail track to it (icvoss/django-brickwork#838).
+    assert '<ul class="bw-nav-rail__list bw-nav-rail__list--labelled" role="list">' in out
 
 
 def test_rail_entry_is_a_real_link() -> None:

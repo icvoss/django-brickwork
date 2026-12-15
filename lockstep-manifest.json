@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-12T14:21:55.314Z",
+  "synced_at": "2026-12-14T12:18:44.027Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -22,10 +22,10 @@
       "typography.tokens.json": "1360640ead4cae24614884bf503e88510c8b7a325679f25cbb6df332f3e16ca3"
     },
     "css": {
-      "shell.css": "aa7099f2ecd9cbd95acac694fe7e801fe493b09ec7350b23e68fa650aef834f0",
+      "shell.css": "34ac2fc3c81ba6e7e2859ceeaa455aa415a6b53f356235c5f486064a33843932",
       "nav.css": "bdb191542a9509e87f107512517e855d400b0a145810284581db882bd9e452b4",
       "components.css": "5681924f2e0c5635ed5094840fa94295bc060c1e0b0f236d9900adf9c9a3711e",
-      "marketing.css": "999d2f8a9c2a53a26580940c6198de9b8eacdfd7a3b0ee8e9b2718ab32679391",
+      "marketing.css": "b5a6376d59d01dfba7394b569bc74fe1f7e2d919501b87fd874833d4293b6e21",
       "visual.css": "f64d2bce6d7ba1437656144ae63c866ab6d579d2589cfe74af6ca12e02b53aa4",
       "motion.css": "de9b21413ade5e96ab2c7e12d63d60d360399a78e49c6847e526a44b682b8205",
       "view-transitions.css": "470f9b22b22c25542839a8cffabb061670c11a6e7b52294b8776f9fbf94f0152"
@@ -109,11 +109,11 @@
       "brickwork/forms/_form_errors.html": "fe0b4e96c441970b34759cc55c8a0f62f0b6a415e83f1eb798a5c3f008db87a4",
       "brickwork/layout/centred.html": "40336036110c7cb1a6aa2822b4ad83219943b2ddda276982563d79c519457e8d",
       "brickwork/layout/docs.html": "129398538eae73baa4cbc3c3a03246536e6c1f06afcddd7bf17460e881742489",
-      "brickwork/layout/page.html": "c8c741470d0df7fb2aaf4a5a6cb1fab78edd970958d3b6a836366132f7488be0",
+      "brickwork/layout/page.html": "1563c41f9f45e1352066e68161c2166bf9d35e542929b0df1d8db1e2ac8d548f",
       "brickwork/nav/_flyout.html": "f6992dc9415cd9e45de75917a72faf3d88139790690f63b1b9340a20b4f3aed9",
       "brickwork/nav/_nav.html": "f3869ba8dfdbe554c8857d0b0a6f8277a12d6417dd5108a9af5b614f2907ad56",
       "brickwork/nav/_nav_header.html": "5cd70fb62efbf3b3d0a5a0498d2e3604acc92846cbe8e02b9d9839f325d7581c",
-      "brickwork/nav/_nav_rail.html": "f3aeef51d607ad7936a892bc2c09ae1e7c2863f3bb8549d99fc28bc6310b6969",
+      "brickwork/nav/_nav_rail.html": "6d10beb6eddceb432c67bbac7de65efffda0b5176e137244a0a478c836267e1c",
       "brickwork/shell/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "brickwork/shell/app.html": "b1ee9c091f646bf6304e8a6f7b2364702a00daf3e00243ad4597daa9545a2914",
       "brickwork/shell/auth.html": "22b6c50c805480741f9f6b8e52dcede3ac1d45e753b7774634f8fed0e7289034",

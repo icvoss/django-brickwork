@@ -8,6 +8,20 @@ versioning contract).
 
 ## Unreleased
 
+## [4.14.1] - 2026-12-15
+
+Navigation fixes from @bwui 0.10.1. No API changes.
+
+### Fixed
+
+- **Navigation fixes synced from icvoss/brickwork#392, and `@bwui/tokens`
+  and `@bwui/css` pinned to 0.10.1:** below `lg` the open mobile header menu
+  stacks the `{% bw_nav_header %}` links as full-width rows and an open header
+  taller than the viewport scrolls; opening a page layout drawer focuses its
+  close button; the app shell drawer has a scrim, and tapping it closes the
+  drawer (#839); the labelled `{% bw_nav_rail %}` sizes its regions track and
+  its list carries `bw-nav-rail__list--labelled` (#838).
+
 ## [4.14.0] - 2026-12-13
 
 Page layout width and navigation. The new options are additive; phone

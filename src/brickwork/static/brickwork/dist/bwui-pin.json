@@ -1,6 +1,6 @@
 {
-  "tokens": "0.10.0",
-  "css": "0.10.0",
+  "tokens": "0.10.1",
+  "css": "0.10.1",
   "vendored": [
     "tokens.css",
     "tailwind-theme.css",

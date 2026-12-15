@@ -792,6 +792,23 @@
 .bw-drawer__trigger::-webkit-details-marker {
   display: none;
 }
+/* Scrim under the open drawer (icvoss/django-brickwork#839), as the modal,
+ * slide-over and command palette have. It is the trigger's own ::after, so
+ * a tap on the dimmed page is a tap on the <summary> and closes the drawer
+ * with no JavaScript. It starts under the topbar, beside the panel, so the
+ * trigger stays visible above it. */
+.bw-drawer[open] > .bw-drawer__trigger::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  inset-block-start: var(--bw-density-topbar-height);
+  z-index: var(--bw-z-drawer);
+  background: var(--bw-color-surface-overlay);
+  cursor: default;
+}
+.bw-drawer[open] > .bw-drawer__trigger:hover {
+  background-color: transparent;
+}
 .bw-drawer__panel {
   position: absolute;
   inset-block-start: var(--bw-density-topbar-height); /* sits flush under the topbar */
@@ -804,7 +821,8 @@
   border-inline-end: var(--bw-size-border-hairline) solid var(--bw-color-border);
   box-shadow: var(--bw-elevation-4);
   padding: var(--bw-space-2);
-  z-index: var(--bw-z-drawer);
+  /* Above the scrim, which shares the drawer layer. */
+  z-index: calc(var(--bw-z-drawer) + 1);
 }
 /* Bare consumer lists in the drawer get the nav list reset, so a plain
  * <ul> of links never renders as a bulleted document list. */
@@ -1551,6 +1569,15 @@
 }
 .bw-app[data-layout="regions"]:not(:has(.bw-sidebar)) {
   --bw-shell-sidebar-track: 0px;
+}
+/* The labelled rail sizes its own track (icvoss/django-brickwork#838). Its
+ * list is as wide as its widest label, floored at the collapsed-sidebar
+ * width, which is wider than the icon rail's resting --bw-density-rail-width
+ * the track defaults to, so the labels were clipped. The track follows the
+ * list instead, and every entry takes the width of the widest one. The icon
+ * rail keeps its fixed resting track and expands as an overlay. */
+.bw-app[data-layout="regions"]:has(.bw-rail .bw-nav-rail__list--labelled) {
+  --bw-shell-rail-track: max-content;
 }
 
 /* The icon rail expands as an OVERLAY on the workspace, never by growing the
