@@ -425,6 +425,52 @@ the later icon rule restored the close glyph in the
   background: var(--bw-color-surface-raised);
 }
 
+/* The header link list inside the open mobile menu. {% bw_nav_header %}
+ * renders a wrapping row (.bw-nav-header__list), which the rules above never
+ * stacked: the links sat side by side and the overflow wrapped onto ragged
+ * rows. Below lg the open menu turns the list into one column of full-width
+ * rows on the same rhythm as the action rows, marks the current page with a
+ * row tint, and rules the actions off from the links. Scoped to below lg so
+ * a menu left open while the viewport widens cannot stack the desktop row. */
+@media (width < --theme(--breakpoint-lg)) {
+  .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav .bw-nav-header__list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--bw-space-1);
+  }
+
+  .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav .bw-nav-header__item {
+    display: block;
+  }
+
+  .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav .bw-nav-header__link {
+    inline-size: 100%;
+  }
+
+  .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav .bw-nav-header__link--active,
+  .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav .bw-nav-header__link--active-ancestor {
+    background: var(--bw-color-surface-raised);
+    text-decoration-line: none;
+    box-shadow: inset var(--bw-size-border-nav-marker) 0 0 var(--bw-color-accent);
+  }
+
+  .bw-mobile-nav-toggle[open] ~ .bw-site-header__actions {
+    padding-block-start: var(--bw-space-3);
+    border-block-start: var(--bw-size-border-hairline) solid var(--bw-color-border);
+  }
+
+  /* The header is sticky, so an open menu taller than a short phone's
+   * viewport would push its last actions below the fold with no way to
+   * scroll to them (icvoss/brickworkui.com#63). Cap the open header at the
+   * viewport and let it scroll. */
+  .bw-site-header:has(.bw-mobile-nav-toggle[open]) {
+    max-block-size: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media (width >= --theme(--breakpoint-lg)) {
   .bw-site-header__brand {
     flex-wrap: nowrap;
