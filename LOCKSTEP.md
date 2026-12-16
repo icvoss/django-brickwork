@@ -11,7 +11,7 @@ repository keeps a **release mirror** of source that still lives here, and
 mirrored files here and treat that as source: change the monorepo, then
 sync and, for tokens/CSS, publish `@bwui/*` and bump the pins below.
 
-## Shipped token and CSS artefacts (npm, 0.11.0, django-brickwork 4.15.0)
+## Shipped token and CSS artefacts (npm, 0.11.1, django-brickwork 4.15.1)
 
 The wheel's `static/brickwork/dist/{tokens.css,tailwind-theme.css,tokens.js,token-manifest.json,brickwork.css}`
 are produced from published packages during `npm run build`. django-brickwork
@@ -53,12 +53,13 @@ sticky sidebars, centred main; icvoss/brickwork#386). The 0.10.0 pin adds the co
 width and the phone navigation drawer for navigation sidebars (icvoss/brickwork#389). The 0.10.1 pin
 stacks the open mobile header menu, adds the app shell drawer scrim and sizes the labelled rail track
 (icvoss/brickwork#392). The 0.11.0 pin adds the marketing footer with a brand column and tightens the
-footer link groups (icvoss/brickwork#407).
+footer link groups (icvoss/brickwork#407). The 0.11.1 pin sets three footer groups across on
+phones (icvoss/brickwork#409).
 
 | Package | Pin | Dist files in the wheel |
 |---|---|---|
-| `@bwui/tokens` | `0.11.0` | `tokens.css`, `tailwind-theme.css`, `tokens.js`, `token-manifest.json` (copied) |
-| `@bwui/css` | `0.11.0` | `brickwork.css` (minified with lightningcss; includes index extras and document a11y from [icvoss/brickwork#11](https://github.com/icvoss/brickwork/issues/11), disclosure exit from 0.1.14, plus density / display-icon work from 0.1.15, forge chrome and `.bw-nav__section-fold` from 0.1.16, flyout disclosure, CSS defects and component options from 0.1.17, margin removal, token-driven dark treatments and one focus-ring spelling from 0.1.18, commerce and media picker from 0.1.19, foundation v2 and the gallery gap components from 0.2.0, the navigation raise from 0.2.2, the choice-box contract and colour retune from 0.3.0, thin-component states from 0.4.0, the full component quality pass from 0.5.0, the new components and fixes from 0.6.0, the site-chrome column and sans page titles from 0.7.0, the motion and visual layers from 0.8.0, the parallax and scroll zoom fix from 0.8.1, the page layout grid from 0.9.0, the contained width and navigation drawer from 0.10.0, the navigation fixes from 0.10.1, the marketing footer from 0.11.0) |
+| `@bwui/tokens` | `0.11.1` | `tokens.css`, `tailwind-theme.css`, `tokens.js`, `token-manifest.json` (copied) |
+| `@bwui/css` | `0.11.1` | `brickwork.css` (minified with lightningcss; includes index extras and document a11y from [icvoss/brickwork#11](https://github.com/icvoss/brickwork/issues/11), disclosure exit from 0.1.14, plus density / display-icon work from 0.1.15, forge chrome and `.bw-nav__section-fold` from 0.1.16, flyout disclosure, CSS defects and component options from 0.1.17, margin removal, token-driven dark treatments and one focus-ring spelling from 0.1.18, commerce and media picker from 0.1.19, foundation v2 and the gallery gap components from 0.2.0, the navigation raise from 0.2.2, the choice-box contract and colour retune from 0.3.0, thin-component states from 0.4.0, the full component quality pass from 0.5.0, the new components and fixes from 0.6.0, the site-chrome column and sans page titles from 0.7.0, the motion and visual layers from 0.8.0, the parallax and scroll zoom fix from 0.8.1, the page layout grid from 0.9.0, the contained width and navigation drawer from 0.10.0, the navigation fixes from 0.10.1, the marketing footer from 0.11.0, footer groups on phones from 0.11.1) |
 
 Integrity: `src/brickwork/static/brickwork/dist/bwui-pin.json` records the
 installed versions. CI's frontend-build job runs `npm ci` then `npm run build`
