@@ -8,6 +8,12 @@ versioning contract).
 
 ## Unreleased
 
+## [4.15.0] - 2026-12-16
+
+### Added
+
+Marketing footer from @bwui 0.11.0: a new `brickwork_marketing/components/_marketing_footer.html` include sets an optional brand column (`brand_template`, `tagline`) beside the footer link groups. Footer groups sit two to a row on a phone and keep a column width from `md`, and an opt-in legal row (`bw-site-footer__legal-row`) is available.
+
 ## [4.14.1] - 2026-12-15
 
 Navigation fixes from @bwui 0.10.1. No API changes.

@@ -835,7 +835,8 @@ def render_feedback(theme: str, *, inject_js: bool = False, tooltip_open: bool =
 # callout, list_item. article_meta (#625) and date picker chrome (#628)
 # enrolled on the same page (chrome only; owned engine stays on
 # date-range-picker-*.html).
-# marketing_footer_groups is covered by landing-*.html.
+# marketing_footer (and the marketing_footer_groups it wraps) is covered by
+# landing-*.html.
 
 _PRIMITIVES_PAGE = """<!doctype html>
 <html lang="en" data-theme="__THEME__">
@@ -3843,7 +3844,8 @@ _LANDING_SOURCE = (
     " heading=features_heading lede=features_lede items=features"
     " columns=features_columns %}" + _MKT_STATS + _MKT_TESTIMONIAL + _MKT_CTA + "{% endblock %}"
     "{% block marketing_footer %}"
-    '{% include "brickwork_marketing/components/_marketing_footer_groups.html" with groups=footer_groups %}'
+    '{% include "brickwork_marketing/components/_marketing_footer.html" with groups=footer_groups'
+    ' tagline="Widget management for teams of every size." %}'
     "{% endblock %}"
 )
 
