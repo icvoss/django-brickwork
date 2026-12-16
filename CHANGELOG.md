@@ -8,6 +8,12 @@ versioning contract).
 
 ## Unreleased
 
+## [4.15.1] - 2026-12-16
+
+### Fixed
+
+Footer groups on phones from @bwui 0.11.1: link groups fit as many ~5.75rem columns as the phone allows, so three groups sit on one row from about 360px. No API changes.
+
 ## [4.15.0] - 2026-12-16
 
 ### Added

@@ -584,19 +584,22 @@ so the slot's layout does not shift there. */
 
 /* Footer link groups (#500): responsive columns without elevated card chrome.
  * Distinct from .bw-feature-grid > .bw-feature-card (those cards are for
- * feature bands). Two columns on a phone, since group links are short labels
- * and one column ran a footer past a full screen; from md, as many ~9rem
- * columns as fit. auto-fill, not auto-fit: two or three groups keep a column
- * width instead of each stretching across half the footer. */
+ * feature bands). On a phone, as many ~5.75rem columns as fit: three groups
+ * on one row from about 360px, two on the narrowest phones, since group
+ * links are short labels and one or two columns ran a footer past a full
+ * screen. From md, as many ~9rem columns as fit. auto-fill, not auto-fit:
+ * two or three groups keep a column width instead of each stretching across
+ * half the footer. */
 .bw-marketing-footer__groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--bw-size-gap-xl) * 2) var(--bw-size-gap-lg);
+  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+  gap: calc(var(--bw-size-gap-xl) * 2) var(--bw-size-gap-sm);
 }
 
 @media (width >= --theme(--breakpoint-md)) {
   .bw-marketing-footer__groups {
     grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    column-gap: var(--bw-size-gap-lg);
   }
 }
 
