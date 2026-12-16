@@ -207,6 +207,7 @@ Status values:
 | input_group | Adopted | Lean; prefix/suffix text and icons; no closed appearance axes |
 | list_item | Adopted | `density` |
 | logo_cloud | N/A (defaults) | Quieter spacing authored Phase A |
+| marketing_footer | Adopted | Brand column and link groups (@bwui 0.11.0); tokens and gap scale only |
 | marketing_footer_groups | N/A (local) | P0 shipped; groups/columns are data, not shared surface |
 | methods | N/A (local) | Quiet columns band (#675); not a feature-grid variant; no shared surface |
 | outcomes | N/A (local) | Quiet outcome columns (#696); section foot link; sibling of methods, not a variant |

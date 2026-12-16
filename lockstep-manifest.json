@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-14T12:18:44.027Z",
+  "synced_at": "2026-12-16T12:35:16.239Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -22,10 +22,10 @@
       "typography.tokens.json": "1360640ead4cae24614884bf503e88510c8b7a325679f25cbb6df332f3e16ca3"
     },
     "css": {
-      "shell.css": "34ac2fc3c81ba6e7e2859ceeaa455aa415a6b53f356235c5f486064a33843932",
+      "shell.css": "2eb2f0f76e89398d62433703b8fd8bc8b3cbae8e936d1548494f68c7d08098c7",
       "nav.css": "bdb191542a9509e87f107512517e855d400b0a145810284581db882bd9e452b4",
       "components.css": "5681924f2e0c5635ed5094840fa94295bc060c1e0b0f236d9900adf9c9a3711e",
-      "marketing.css": "b5a6376d59d01dfba7394b569bc74fe1f7e2d919501b87fd874833d4293b6e21",
+      "marketing.css": "1da015b0b69c9e9c0bc30a1ae4cabb88b2f9f2879f3e1485adcf477df65e94ec",
       "visual.css": "f64d2bce6d7ba1437656144ae63c866ab6d579d2589cfe74af6ca12e02b53aa4",
       "motion.css": "de9b21413ade5e96ab2c7e12d63d60d360399a78e49c6847e526a44b682b8205",
       "view-transitions.css": "470f9b22b22c25542839a8cffabb061670c11a6e7b52294b8776f9fbf94f0152"
@@ -133,6 +133,7 @@
       "brickwork_marketing/components/_feature_rows.html": "62fdbe674dd5cba1a2ed7914adf74fbd5b9e4c7585edaf0a61635d8d9daa5813",
       "brickwork_marketing/components/_hero.html": "dc372e107b8e81968186fc7cf5fe209bbf7488b8f1d6df1fa2af19643447e300",
       "brickwork_marketing/components/_logo_cloud.html": "02c53a4af39559c467c9fe31b6dfa98d2739ea64f1fcc981eb7940e4048dec11",
+      "brickwork_marketing/components/_marketing_footer.html": "1dee1e739f06db0326a4f33c043506449e8303c14a175f77d2795798559a5375",
       "brickwork_marketing/components/_marketing_footer_groups.html": "e51dbf87c3debfdde2609fe2841ff49411b47c7c1552a84705aaccae3d43d082",
       "brickwork_marketing/components/_media_text.html": "b95b4e3c1687ebb16fb4f1c5ff2f40a010cc14d409671b328dc02bd487579947",
       "brickwork_marketing/components/_methods.html": "a2c9608e061ff31a33f4009af28a57269dbfaf0d200c89d4257323fcf185bbcb",

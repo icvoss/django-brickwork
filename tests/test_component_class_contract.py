@@ -1235,6 +1235,20 @@ _COMPONENT_RENDERS: dict[str, Callable[[], str]] = {
             },
         ],
     ),
+    "_marketing_footer (marketing: brand column and groups)": lambda: _include(
+        "brickwork_marketing/components/_marketing_footer.html",
+        tagline="Accounting for small teams.",
+        groups=[
+            {
+                "heading": "Product",
+                "links": [{"label": "Features", "href": "/features/"}],
+            },
+            {
+                "heading": "Company",
+                "links": [{"label": "About", "href": "/about/"}],
+            },
+        ],
+    ),
     "_site_header (shared site chrome)": lambda: _include("brickwork/components/_site_header.html"),
     "_site_footer (shared site chrome)": lambda: _include("brickwork/components/_site_footer.html"),
 }

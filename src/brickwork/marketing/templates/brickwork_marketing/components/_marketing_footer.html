@@ -1,0 +1,29 @@
+{% comment %}
+Marketing footer (footer raise 2026-12): a brand column beside the link
+groups, filled into a site shell's {% block site_footer %}. Wraps
+_marketing_footer_groups.html, so the groups keep their own contract.
+
+Required:
+  groups: as _marketing_footer_groups.html: list of {heading,
+      links:[{label, href}], id?}.
+
+Optional:
+  brand_template: a template name rendered at the top of the brand column,
+      usually the same partial the header uses for its mark and wordmark.
+  tagline: one sentence under the brand. Translate it before passing it.
+  When neither is given the brand column is left out and the groups take
+      the full width.
+
+States: none (static link columns).
+Accessibility: the brand column is plain content; each group stays a <nav>
+  labelled by its heading. A brand partial that links home should carry its
+  own accessible name.
+Responsive: brand above two group columns on a phone; brand beside the
+  groups from the lg breakpoint.
+{% endcomment %}<div class="bw-marketing-footer">
+  {% if brand_template or tagline %}<div class="bw-marketing-footer__brand">
+    {% if brand_template %}{% include brand_template %}{% endif %}
+    {% if tagline %}<p class="bw-marketing-footer__tagline">{{ tagline }}</p>{% endif %}
+  </div>{% endif %}
+  {% include "brickwork_marketing/components/_marketing_footer_groups.html" with groups=groups %}
+</div>
