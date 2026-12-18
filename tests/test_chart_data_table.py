@@ -663,11 +663,16 @@ def test_the_scroll_region_is_named_by_the_caption_and_keyboard_focusable(mode: 
     assert region["attrs"]["tabindex"] == "0"
 
 
-def test_hidden_mode_keeps_the_region_out_of_the_tab_order() -> None:
+def test_hidden_mode_keeps_the_wrapper_out_of_the_tab_order_and_landmark_list() -> None:
+    """A visually hidden transcript has no box to scroll: no tab stop, and no
+    region landmark either, which would only duplicate the chart's own name
+    in the landmark list (axe landmark-unique). The caption names the table."""
     out = bw_chart_data_table(caption="Revenue by month", columns=COLUMNS, rows=ROWS, data_table_mode="hidden")
-    region = _region(out)
-    assert region["attrs"]["aria-label"] == "Revenue by month"
-    assert "tabindex" not in region["attrs"]
+    root = _parse(out)
+    assert not _find_by_attr(root, "tabindex")
+    assert not _find_by_attr(root, "role")
+    assert not _find_by_attr(root, "aria-label")
+    assert "<caption" in out and "Revenue by month" in out
 
 
 @pytest.mark.parametrize("payload", [_SCRIPT_PAYLOAD, _BREAKOUT_PAYLOAD])

@@ -2927,7 +2927,15 @@ def bw_chart_data_table(
     region_label = unescape(strip_tags(str(caption))) if isinstance(caption, SafeData) else str(caption)
     table_html = render_to_string(
         "brickwork/components/_chart_data_table.html#table",
-        {"caption": caption, "columns": columns, "rows": rows, "region_label": region_label},
+        {
+            "caption": caption,
+            "columns": columns,
+            "rows": rows,
+            "region_label": region_label,
+            # hidden mode: no scroll region (no role, name or tab stop) for a
+            # transcript with no visual box (icvoss/brickwork a11y sweep).
+            "hidden": data_table_mode == "hidden",
+        },
     )
     return render_to_string(
         "brickwork/components/_chart_data_table.html",

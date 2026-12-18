@@ -36,6 +36,11 @@ Responsive: no breakpoint switch of its own; inherits shell/centred.html's
 
 {% block content %}
 <div class="bw-section-stack">
+  {% comment %}
+  The page's one h1 (WCAG 1.3.1, 2.4.6): screen reader users jump to it to
+  learn where they are. The alert below states the consequence.
+  {% endcomment %}
+  <h1>Delete the Q3 Migration project</h1>
 
   {% include "brickwork/components/_alert.html" with variant="warning" title="Delete the Q3 Migration project?" message="This deletes the project, its 47 tasks, and their attachments. It cannot be undone." %}
 

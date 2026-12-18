@@ -1,4 +1,4 @@
-{% load brickwork_components %}{% comment %}
+{% load i18n brickwork_components %}{% comment %}
 Proof collage (icvoss/django-brickwork#572, ADR-108 reusable primitive): a
 marketing section whose subject is live UI as visual proof, either as a
 kit collage or as a single page-as-proof stage. Structural include.
@@ -30,7 +30,8 @@ surface guard.
 
 States: none (static proof band).
 Accessibility: section heading is an <h2>; each tile label is a <p>; the
-  preview frame supplies its own region label. Covered by
+  preview frame's region is named after the tile label (else "Example N"),
+  so each frame is a distinct landmark. Covered by
   proof-collage-*.html, both themes.
 Responsive: collage is 1 column below 40rem, 2 from sm, 3 from md; page
   layout is a single centred stage at every width.
@@ -54,11 +55,12 @@ registration; only a project that vendors this template itself registers them (#
     <div class="bw-proof-collage__grid" role="list">
       {% for item in items %}
         <div class="bw-proof-collage__tile" role="listitem">
+          {% comment %}Each frame's region gets its own name: the tile label, else "Example N" (axe landmark-unique).{% endcomment %}{% blocktranslate asvar bw_tile_fallback with n=forloop.counter %}Example {{ n }}{% endblocktranslate %}
           {% if item.label %}<p class="bw-proof-collage__label">{{ item.label }}</p>{% endif %}
           {% if layout == "page" %}
-            {% include "brickwork/components/_preview_frame.html" with content=item.content scale="full" scrollable=scrollable %}
+            {% include "brickwork/components/_preview_frame.html" with content=item.content scale="full" scrollable=scrollable label=item.label|default:bw_tile_fallback %}
           {% else %}
-            {% include "brickwork/components/_preview_frame.html" with content=item.content scale="card" scrollable=scrollable %}
+            {% include "brickwork/components/_preview_frame.html" with content=item.content scale="card" scrollable=scrollable label=item.label|default:bw_tile_fallback %}
           {% endif %}
         </div>
       {% endfor %}

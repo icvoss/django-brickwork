@@ -175,7 +175,8 @@ marker into ids and attributes; firstof resolves with failures ignored.
       {% for _ in "xxxxx" %}<div class="bw-skeleton bw-skeleton--row"></div>{% endfor %}
     </div>
   {% elif not rows %}
-    {% firstof empty_heading '' as empty_heading_resolved %}{% firstof empty_body '' as empty_body_resolved %}
+    {% comment %}Default copy so an empty table never renders an empty <h2> and <p> (an empty heading is announced as a heading with no name; archetype axe sweep 2026-12-18).{% endcomment %}{% translate "Nothing to show" as bw_empty_heading_default %}{% translate "There are no records here yet." as bw_empty_body_default %}
+    {% firstof empty_heading bw_empty_heading_default as empty_heading_resolved %}{% firstof empty_body bw_empty_body_default as empty_body_resolved %}
     {% firstof empty_action_href '' as empty_action_href_resolved %}{% firstof empty_action_label '' as empty_action_label_resolved %}
     {% include "brickwork/components/_empty_state.html" with variant="no_data" size="" surface="" heading=empty_heading_resolved body=empty_body_resolved action_href=empty_action_href_resolved action_label=empty_action_label_resolved secondary_action_href="" secondary_action_label="" %}
   {% elif variant == "definition" %}
