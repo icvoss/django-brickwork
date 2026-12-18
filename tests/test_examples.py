@@ -581,7 +581,22 @@ _EXAMPLE_CONTEXTS: dict[str, dict[str, object]] = {
     "app/error-maintenance.html": {**_NAV_CONTEXT},
     # onboarding renders {% bw_form form %}, the same as app/wizard.html.
     "app/onboarding.html": {**_NAV_CONTEXT, "form": _ExampleForm()},
-    "app/status-tracker.html": {**_NAV_CONTEXT},
+    # The view-supplied data the page documents: without it the archetype
+    # fixture scanned an empty table (and its empty <h2>), not the page.
+    "app/status-tracker.html": {
+        **_NAV_CONTEXT,
+        "steps": [
+            {"label": "Scheduled", "status": "complete"},
+            {"label": "Travelling", "status": "complete"},
+            {"label": "On site", "status": "current"},
+            {"label": "Report filed", "status": "upcoming"},
+        ],
+        "visit_facts": [
+            {"label": "Visitor", "value": "Priya Raman"},
+            {"label": "Host", "value": "Jamie Cole"},
+            {"label": "Checked in", "value": "09:42"},
+        ],
+    },
     # Product search (#404): app-shell equivalent of docs/search-results.html.
     # results_state distinguishes empty_query from empty_results from error
     # from loading; conflating the empties is the defect #261 closed for docs.

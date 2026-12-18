@@ -7,7 +7,7 @@
     "frontend-js"
   ],
   "editorial_home": "icvoss/brickwork",
-  "synced_at": "2026-12-16T17:50:34.284Z",
+  "synced_at": "2026-12-18T11:59:39.775Z",
   "units": {
     "tokens": {
       "breakpoint.tokens.json": "343537e2e931ed8730fb0f4eabe8ffd2be73c96083a00e6138bc4d44cb4a388b",
@@ -22,10 +22,10 @@
       "typography.tokens.json": "1360640ead4cae24614884bf503e88510c8b7a325679f25cbb6df332f3e16ca3"
     },
     "css": {
-      "shell.css": "2eb2f0f76e89398d62433703b8fd8bc8b3cbae8e936d1548494f68c7d08098c7",
+      "shell.css": "dc1777787f8143f88afd0278678aecb1448e930b58149d64e893d0432aef19ad",
       "nav.css": "bdb191542a9509e87f107512517e855d400b0a145810284581db882bd9e452b4",
-      "components.css": "5681924f2e0c5635ed5094840fa94295bc060c1e0b0f236d9900adf9c9a3711e",
-      "marketing.css": "205bed0e48216f8b62a7ac91d94b559f58fa617d01ce727211e8e71afb5813a1",
+      "components.css": "b7f976cc1be77512370aa0e263e7ae036131c804a3c1a8783c1c0f52da766bee",
+      "marketing.css": "5cbe0b58667bde3804f2ce4153608a423a610ede1a5c1ecc8e9ecf797fc0f645",
       "visual.css": "f64d2bce6d7ba1437656144ae63c866ab6d579d2589cfe74af6ca12e02b53aa4",
       "motion.css": "de9b21413ade5e96ab2c7e12d63d60d360399a78e49c6847e526a44b682b8205",
       "view-transitions.css": "470f9b22b22c25542839a8cffabb061670c11a6e7b52294b8776f9fbf94f0152"
@@ -47,7 +47,7 @@
       "brickwork/components/_card.html": "dd4f8004656c0a49485e37a78c0cba38472ca44d6522ed54cb841155cafa1847",
       "brickwork/components/_cart_summary.html": "91f6151fc03aaab5e67a46defd622d7bea19499cc7c82245012304ffce913299",
       "brickwork/components/_chart_card.html": "2bc50ab0352a11e3b17ef31c1c979dc0525268ae569bde9e6a52e61b2436d1a2",
-      "brickwork/components/_chart_data_table.html": "f36b834ac3e5ace02b4d72fec75d0f9d415b80195c6640b7045a48efe348b4a7",
+      "brickwork/components/_chart_data_table.html": "a2c3b4fc26daab834dcd14a54e11ec2d1c8536fcd8821ed4c59c962ea05589e3",
       "brickwork/components/_chip.html": "c5935a2e2e169605ec1b427cf32b55dfdeb92dcfeac7c59c2007f0d3ca2c2b0e",
       "brickwork/components/_choice_cards.html": "e6a027695611042648cdb11fdebcd2b89684ef62ac5448711227b0154f9c1a4b",
       "brickwork/components/_code.html": "cdc11c635cb1ee5dfde7d6715f419eb2c6a29f2316e4611a662a6dac62206d3e",
@@ -55,7 +55,7 @@
       "brickwork/components/_command.html": "fd3d5495ab44e615ca3466f5c39f4828ffa4d2a50f67fdf349f9772a80f818da",
       "brickwork/components/_compare.html": "4bd6504266083de8662da362fde8e35b65384d4375459a34c5a4a25e0acdb44b",
       "brickwork/components/_comparison_table.html": "936e6294558637e6f972fa2f186f57b5e8fa78d6f7c78f130171b110df4b74c7",
-      "brickwork/components/_data_table.html": "6f8ace8312316e3213dd7caaed7b91932be16e4db9e32e18928512e17a0f9806",
+      "brickwork/components/_data_table.html": "084d1ada4481318efad6c0bf4be47402be0f13d819ec191710a497ac3d2010ca",
       "brickwork/components/_date_picker_chrome.html": "a90321b210f15ac19abca02c4f1c6a377b12f98793e26237e95ff442445f580e",
       "brickwork/components/_disclosure.html": "5590831690b48db2fc6718562383d71213716d4fb92fb63a3a3313c81f259a06",
       "brickwork/components/_divider.html": "9853083b4d16c9f278bcb8c8abf3609177f66919b5ffab5573f802b8f595f8f2",
@@ -75,7 +75,7 @@
       "brickwork/components/_pager.html": "7f4ef325ca051de6c523b3121fa5ac978626938a1df83af7a78edf715c944730",
       "brickwork/components/_pagination.html": "cdbd003eafd65a86d935ea4c1e1fd33bd8e44fd0bea713a12acace91d39c09ea",
       "brickwork/components/_popover.html": "83cbf0b6ee62e3679cac3328976e8a4476c46baee41bd731e7f4d8b406bfcafc",
-      "brickwork/components/_preview_frame.html": "59c24393a4aca664e86dab21b0ef267b4691f4ed76a564e4ebc87ba8e017fdd9",
+      "brickwork/components/_preview_frame.html": "b917526fe277021ff554e351aeb88cc2ddffafe1a1deb6f7a420090ba82c80a5",
       "brickwork/components/_price.html": "a8ade3f365f0a7af42f79d5980b599c24f3d63bcce60ba8e9866e7e867433ebd",
       "brickwork/components/_product_card.html": "06dd94cdf878b8d151e7316a13e05e7612f6da14ffd8d0a6e5770965e3e69804",
       "brickwork/components/_product_gallery.html": "aa93dbe7bb53cb439fc604842614559ca65292a6292ad675529845264965e485",
@@ -141,10 +141,10 @@
       "brickwork_marketing/components/_outcomes.html": "6d3a45708ed33a614ab217ed526fe377fc3defdfecf25bf930c26335c27354dc",
       "brickwork_marketing/components/_portrait.html": "8abe1376c8ef478d609517417d52707e4cc9936b25e4e9f3e8fa68b465afa5ce",
       "brickwork_marketing/components/_pricing_comparison.html": "c588fa8e47d2a448cf6911f262231f44920b8b2f0e500d00334117d208d34a24",
-      "brickwork_marketing/components/_pricing_table.html": "b919d7ef55c2b15f2af83cc787240842305754127fcc930a751b58119f04e629",
-      "brickwork_marketing/components/_pricing_tier.html": "2e50dc34ac42b9f2561b796c8e91a3fd8912d06b30059211ad0ea7e708ee0492",
+      "brickwork_marketing/components/_pricing_table.html": "6a207754de322b80f6186c6c99ad0d4d2ac0bb4fb05b47f790b91cbc8b81e8a4",
+      "brickwork_marketing/components/_pricing_tier.html": "fe9519241c6e49b23307a67f6045be85315e3eb2625e73cbb474ddd1d02937bf",
       "brickwork_marketing/components/_product_shot.html": "42b435d3fcb4ca1667f6c0ff32a310906d818496a465f92c00adb4f2dfc83ea6",
-      "brickwork_marketing/components/_proof_collage.html": "335bf5ec2fd3aa608e31a8bb4f0594060dea4036b18f45da1253f3a7240f4595",
+      "brickwork_marketing/components/_proof_collage.html": "905b83d264cdbee512b400375154e6c285676dbce9eb3d96d67fa616924a6042",
       "brickwork_marketing/components/_section.html": "708cc9f882a7dcad7498bcada1edc3dd3e3315eb255609cebb39d6bf8e0242ff",
       "brickwork_marketing/components/_section_intro.html": "add85818e149ba48fd270965c479d34220291d12a25adbc61d09f339785df2ff",
       "brickwork_marketing/components/_stat_band.html": "3f1d90f5aafaef3ae838ea7056453d214b38fe0fb9dcdab523f19e3cc3102b12",

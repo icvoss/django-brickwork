@@ -29,12 +29,18 @@ Optional context:
               plus an accent border.
   badge       (str, e.g. "Most popular"): rendered via {% bw_badge %} when
               highlighted.
+  heading_level ("2" | "3" default | "4"): the tier name's heading level.
+              Pick the level one below the nearest heading above the tier,
+              so the outline never skips a level (WCAG 1.3.1; live audit
+              2026-12-11 #24). _pricing_table.html passes "3" under its
+              own <h2> and "2" when it renders no heading.
 
 States: highlighted (default False): raised elevation plus an accent
   border, and its CTA switches from secondary to primary variant. A badge
   only renders when highlighted AND badge is set together; a plain tier
   never shows a badge.
-Accessibility: the tier name is an <h3>; the feature list ticks are
+Accessibility: the tier name is a real heading, <h3> by default (see
+  heading_level); the feature list ticks are
   decorative icons (bw_icon decorative=True), the text carries the
   meaning. Covered by axe.spec.mjs against pricing-*.html
   (marketing/pricing.html, its own shipped tiers) and sections-*.html
@@ -43,12 +49,20 @@ Responsive: no breakpoint switch; no width-dependent CSS on any
   .bw-pricing-tier* selector. Column layout is owned by whatever composes
   it (_pricing_table.html's own responsive grid, or a page's own markup
   for a standalone include).
-{% endcomment %}
+
+Closed options (icvoss/brickwork#320, ADR-060 s2): heading_level is validated here through {% bw_options %},
+so an {% include %} that passes any other value raises TemplateSyntaxError naming the option and
+the allowed set, instead of printing an arbitrary string into the tag name.
+django-brickwork registers these vocabularies for every template it ships
+(appearance.COMPONENT_OPTIONS, icvoss/django-brickwork#800), so a pip install needs no
+registration; only a project that vendors this template itself registers them (#343).
+{% endcomment %}{% firstof heading_level '' as heading_level %}{% bw_options component="brickwork_marketing/components/_pricing_tier.html" heading_level=heading_level %}
+{% firstof heading_level "3" as bw_pricing_tier_level %}
 <div class="bw-pricing-tier{% if highlighted %} bw-pricing-tier--highlighted{% endif %}">
   {% if highlighted and badge %}
     <div class="bw-pricing-tier__badge">{% bw_badge badge variant="info" %}</div>
   {% endif %}
-  <h3 class="bw-pricing-tier__name">{{ name }}</h3>
+  <h{{ bw_pricing_tier_level }} class="bw-pricing-tier__name">{{ name }}</h{{ bw_pricing_tier_level }}>
   {% if description %}<p class="bw-pricing-tier__description">{{ description }}</p>{% endif %}
   <p class="bw-pricing-tier__price">
     <span class="bw-pricing-tier__price-value">{{ price }}</span>

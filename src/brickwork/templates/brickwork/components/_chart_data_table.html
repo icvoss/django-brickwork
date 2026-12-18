@@ -108,9 +108,12 @@ Keyboard scroll (0.6.0): the wrapper is the scroll region, so in "visible"
   and "toggle" mode it is a named region (role="region", named by the
   caption text with tags stripped) with tabindex="0", and a keyboard user
   can focus it and scroll a wide matrix with the arrow keys (WCAG 2.1.1,
-  axe scrollable-region-focusable). The "hidden" branch strips that
-  tabindex again with |cut: a visually hidden box must never take a tab
-  stop. The <table> itself stays inert in every mode.
+  axe scrollable-region-focusable). The "hidden" branch (the tag passes
+  hidden=True to the partial) renders none of role, aria-label and
+  tabindex: a visually hidden box must never take a tab stop, and a
+  landmark for an invisible transcript only adds a duplicate entry to the
+  landmark list (axe landmark-unique). The table keeps its caption as its
+  name. The <table> itself stays inert in every mode.
   The region's name is region_label, which the tag derives from the caption
   as plain text (tags stripped, entities decoded) so that auto-escaping
   escapes it exactly once in attribute position. The template does not use
@@ -125,7 +128,7 @@ django-brickwork registers these vocabularies for every template it ships
 registration; only a project that vendors this template itself registers them (#343).
 {% endcomment %}{% firstof mode '' as mode %}{% bw_options component="brickwork/components/_chart_data_table.html" mode=mode %}
 {% partialdef table %}
-<div class="bw-chart-data-table" role="region" aria-label="{{ region_label }}" tabindex="0">
+<div class="bw-chart-data-table"{% if not hidden %} role="region" aria-label="{{ region_label }}" tabindex="0"{% endif %}>
   <table class="bw-chart-data-table__table">
     <caption class="bw-chart-data-table__caption">{{ caption }}</caption>
     <thead>
@@ -143,4 +146,4 @@ registration; only a project that vendors this template itself registers them (#
   </table>
 </div>
 {% endpartialdef %}
-{% if mode == "toggle" %}{% include "brickwork/components/_disclosure.html" with label=toggle_label content=table_html only %}{% elif mode == "hidden" %}<div class="bw-visually-hidden">{{ table_html|cut:' tabindex="0"' }}</div>{% else %}{{ table_html }}{% endif %}
+{% if mode == "toggle" %}{% include "brickwork/components/_disclosure.html" with label=toggle_label content=table_html only %}{% elif mode == "hidden" %}<div class="bw-visually-hidden">{{ table_html }}</div>{% else %}{{ table_html }}{% endif %}

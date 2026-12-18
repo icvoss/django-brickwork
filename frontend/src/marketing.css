@@ -267,7 +267,7 @@ matching the
  * plain list of links",
 but the exclusion is defensive against a consumer
  * dropping a button in here anyway. */
-.bw-site-header__nav :where(a):not(.bw-btn) {
+.bw-site-header__nav :where(a:not(.bw-btn)) {
   display: inline-flex;
   align-items: center;
   min-block-size: 1.5rem;
@@ -278,8 +278,28 @@ but the exclusion is defensive against a consumer
   transition: var(--bw-transition-colors);
 }
 
+/* The current page in a plain-anchor nav row (aria-current="page"), and the
+ * nav renderer's active row, keep their full ink and accent underline. The
+ * base rule above is zero-specificity inside :where() so the renderer's
+ * scoped .bw-nav-header__link--active rule wins the cascade (live audit
+ * 2026-12-11 #3: with `:not(.bw-btn)` outside :where() the base rule tied on
+ * specificity, sat later in the bundle and removed the active marker), and
+ * this rule gives a consumer's own plain anchors the same signal. More than
+ * colour alone marks the current page (WCAG 1.4.1). */
+.bw-site-header__nav :where(a:not(.bw-btn):hover) {
+  color: var(--bw-color-fg);
+}
+
+.bw-site-header__nav :where(a[aria-current="page"]:not(.bw-btn)) {
+  color: var(--bw-color-fg);
+  text-decoration-line: underline;
+  text-decoration-color: var(--bw-color-accent);
+  text-decoration-thickness: var(--bw-size-border-nav-marker);
+  text-underline-offset: var(--bw-space-1-5);
+}
+
 @media (pointer: coarse) {
-  .bw-site-header__nav :where(a):not(.bw-btn) {
+  .bw-site-header__nav :where(a:not(.bw-btn)) {
     min-block-size: var(--bw-size-touch-target-min);
   }
 }
@@ -389,6 +409,18 @@ the later icon rule restored the close glyph in the
 
 .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav a:hover {
   background: var(--bw-color-surface-raised);
+}
+
+/* The current page keeps its marker in the open phone menu too: the row
+ * rule above resets text-decoration for every link (live audit
+ * 2026-12-11 #3). Background plus underline, never colour alone. */
+.bw-mobile-nav-toggle[open] ~ .bw-site-header__nav a[aria-current="page"],
+.bw-mobile-nav-toggle[open] ~ .bw-site-header__nav a.bw-nav-header__link--active-ancestor {
+  background: var(--bw-component-nav-item-active-bg);
+  text-decoration-line: underline;
+  text-decoration-color: var(--bw-color-accent);
+  text-decoration-thickness: var(--bw-size-border-nav-marker);
+  text-underline-offset: var(--bw-space-1-5);
 }
 
 .bw-mobile-nav-toggle[open] ~ .bw-site-header__nav a:focus-visible,

@@ -1,4 +1,4 @@
-// axe-core accessibility gate (WCAG 2.2 AA) + the no-JS floor assertion.
+// axe-core accessibility gate (WCAG 2.2 AA plus best practice) + the no-JS floor assertion.
 //
 // Runs against the pre-rendered fixtures (a11y/generate_fixtures.py renders the
 // REAL testapp pages through the full shell in light + dark). This is the
@@ -34,6 +34,15 @@ test("fixtures were generated (the sweeps below are not vacuous)", () => {
 
 // WCAG 2.2 AA tag set. axe maps these to the rule subset that gates the build.
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// The whole-page sweep also gates axe's best-practice rules: one h1, heading
+// order, unique landmark names, no empty headings or header cells. They are
+// not WCAG success criteria on their own, but each is how a screen reader user
+// finds their way round a page, and the kit now passes all of them.
+const PAGE_TAGS = [...WCAG_TAGS, "best-practice"];
+// Fixtures that render one component configuration in the marketing shell,
+// not a page with a hero: they have no h1 by design, so page-has-heading-one
+// alone is off for them. Every other rule still applies.
+const NO_H1_FIXTURES = /^(cta-width|marketing-reveal)-(light|dark)\.html$/;
 
 for (const page of pages) {
   test(`axe WCAG 2.2 AA: ${page}`, async ({ page: pw }) => {
@@ -57,7 +66,9 @@ for (const page of pages) {
           .map((a) => a.finished),
       ),
     );
-    const results = await new AxeBuilder({ page: pw }).withTags(WCAG_TAGS).analyze();
+    const builder = new AxeBuilder({ page: pw }).withTags(PAGE_TAGS);
+    if (NO_H1_FIXTURES.test(page)) builder.disableRules(["page-has-heading-one"]);
+    const results = await builder.analyze();
     // Fail with the concrete violations so a regression is actionable.
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });

@@ -81,12 +81,16 @@ the toggle as a sibling of the nav via marketing_nav_region.
 
   Exactly one tier should be highlighted, and a highlighted tier is the only
   one whose badge renders.
+
+  heading_level="2": the tiers sit straight under the hero's h1 here, so
+  their names are h2s. Under a section heading of your own, leave it out and
+  they render as h3s. Never skip a level (WCAG 1.3.1).
   {% endcomment %}
   <section class="bw-pricing-table-section">
     <div class="bw-pricing-table">
-      {% include "brickwork_marketing/components/_pricing_tier.html" with name="Solo" price="£9" period="/month" description="For one person invoicing a handful of clients." features=solo_features cta_label="Start free trial" cta_href="/accounts/signup/?plan=solo" %}
-      {% include "brickwork_marketing/components/_pricing_tier.html" with name="Team" price="£29" period="/month" description="For a finance function of two to ten." features=team_features cta_label="Start free trial" cta_href="/accounts/signup/?plan=team" highlighted=True badge="Most popular" %}
-      {% include "brickwork_marketing/components/_pricing_tier.html" with name="Scale" price="£89" period="/month" description="Multi-entity, multi-currency, audit trails." features=scale_features cta_label="Talk to sales" cta_href="/contact/" %}
+      {% include "brickwork_marketing/components/_pricing_tier.html" with heading_level="2" name="Solo" price="£9" period="/month" description="For one person invoicing a handful of clients." features=solo_features cta_label="Start free trial" cta_href="/accounts/signup/?plan=solo" %}
+      {% include "brickwork_marketing/components/_pricing_tier.html" with heading_level="2" name="Team" price="£29" period="/month" description="For a finance function of two to ten." features=team_features cta_label="Start free trial" cta_href="/accounts/signup/?plan=team" highlighted=True badge="Most popular" %}
+      {% include "brickwork_marketing/components/_pricing_tier.html" with heading_level="2" name="Scale" price="£89" period="/month" description="Multi-entity, multi-currency, audit trails." features=scale_features cta_label="Talk to sales" cta_href="/contact/" %}
     </div>
     <p class="bw-pricing-table__note">Prices exclude VAT. Annual billing saves two months.</p>
   </section>

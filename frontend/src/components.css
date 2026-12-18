@@ -8553,14 +8553,18 @@ input.bw-input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
   line-height: var(--bw-text-body-lg-line-height);
 }
 
-.bw-prose :where(a) {
+/* :not(.bw-btn) (live audit 2026-12-11 #5): a button composed into prose
+ * keeps its own ink. The prose link rule ties .bw-btn--primary on
+ * specificity and sits later, so it painted accent ink on the accent fill
+ * and the label vanished. Inside :where() the exclusion adds no weight. */
+.bw-prose :where(a:not(.bw-btn)) {
   color: var(--bw-color-accent);
   /* Underlined, not colour-only: WCAG 1.4.1 does not accept hue alone as the
    * signal that a run of text inside a paragraph is a link. */
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
-.bw-prose :where(a):hover {
+.bw-prose :where(a:not(.bw-btn)):hover {
   color: var(--bw-color-accent-hover);
 }
 

@@ -42,8 +42,9 @@ Accessibility: a real <table> with a visible <caption> as its accessible
   name, <th scope="col"> column headers and <th scope="row"> per-row
   headers, so a screen reader announces which entry each cell belongs to.
   The horizontal-scroll container is tabindex="0" and
-  role="region" aria-labelledby, so it is keyboard-reachable, not
-  mouse/touch-only. Covered by axe.spec.mjs against sections-*.html, which
+  role="region" with its own aria-label, so it is keyboard-reachable, not
+  mouse/touch-only. Its name differs from the section's ("... table"):
+  two landmarks with one name are indistinguishable in a landmark list. Covered by axe.spec.mjs against sections-*.html, which
   renders this exact file, both themes.
 Responsive: no named breakpoint. The table itself never reflows (a table
   cannot become one column without ceasing to be a table); instead its
@@ -55,7 +56,7 @@ Responsive: no named breakpoint. The table itself never reflows (a table
   <div class="bw-listing-section__intro">
     <h2 class="bw-listing-section__heading" id="listing-compact-table-heading">Documentation index</h2>
   </div>
-  <div class="bw-listing-table__scroll" tabindex="0" role="region" aria-labelledby="listing-compact-table-heading">
+  <div class="bw-listing-table__scroll" tabindex="0" role="region" aria-label="Documentation index table">
     <table class="bw-listing-table">
       <caption class="bw-listing-table__caption">Every page in the handbook, most recently updated first.</caption>
       <thead>

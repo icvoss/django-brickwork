@@ -30,6 +30,12 @@ const TOKENS_CSS_PATH = join(ROOT, "src", "brickwork", "static", "brickwork", "d
 const CATALOGUE_MANIFEST_PATH = join(ROOT, "src", "brickwork", "static", "brickwork", "dist", "catalogue-manifest.json");
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// Whole pages also gate axe's best-practice rules (one h1, heading order,
+// unique landmark names, no empty headings or header cells), as in
+// axe.spec.mjs. examples/base.html is the one exception for the h1 rule: it is
+// a raw document skeleton whose content block the consumer fills.
+const PAGE_TAGS = [...WCAG_TAGS, "best-practice"];
+const SKELETON_FIXTURES = /^base-(light|dark)\.html$/;
 
 // --- Width source: --bw-breakpoint-sm/md/lg/xl on the shipped tokens.css ---
 // (ADR-079 section 6, the authoritative supported-width matrix). Read live,
@@ -189,7 +195,9 @@ for (const archetype of archetypes) {
               .map((a) => a.finished),
           ),
         );
-        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        const builder = new AxeBuilder({ page }).withTags(PAGE_TAGS);
+        if (SKELETON_FIXTURES.test(file)) builder.disableRules(["page-has-heading-one"]);
+        const results = await builder.analyze();
         expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
       });
     }

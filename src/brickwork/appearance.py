@@ -317,6 +317,9 @@ COMPONENT_OPTIONS: Final[dict[str, dict[str, frozenset[str]]]] = {
         "reveal": MARKETING_REVEALS,
     },
     "brickwork_marketing/components/_portrait.html": {"align": frozenset({"start", "end"})},
+    # heading_level keeps the tier names in the page outline (WCAG 1.3.1):
+    # _pricing_table.html passes "3" under its own h2 and "2" without one.
+    "brickwork_marketing/components/_pricing_tier.html": {"heading_level": HEADING_LEVELS},
     "brickwork_marketing/components/_product_shot.html": {"window": frozenset({"none", "light"})},
     "brickwork_marketing/components/_proof_collage.html": {"layout": frozenset({"collage", "page"})},
     "brickwork_marketing/components/_section.html": {
